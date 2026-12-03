@@ -203,3 +203,6 @@ function lyne_keyboard_import(path, out, lst)
         file:close()
     end
 end
+
+-- Force software cursor for multi-GPU / mixed refresh
+hl.config({ cursor = { no_hardware_cursors = 1 } })

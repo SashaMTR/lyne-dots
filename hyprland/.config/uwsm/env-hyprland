@@ -39,3 +39,4 @@ export AQ_FORCE_LINEAR_BLIT=0
 if [ -f "$HOME/.config/uwsm/env.d/hyprland_hardware.sh" ]; then
     . "$HOME/.config/uwsm/env.d/hyprland_hardware.sh"
 fi
+export AQ_LOG_LEVEL=info

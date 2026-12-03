@@ -36,3 +36,6 @@ local path = os.getenv("PATH") or ""
 if not (":" .. path .. ":"):find(":" .. localBin .. ":", 1, true) then
     hl.env("PATH", localBin .. ":" .. path)
 end
+
+-- Reduce aquamarine input log spam
+hl.env("AQ_LOG_LEVEL", "info")
