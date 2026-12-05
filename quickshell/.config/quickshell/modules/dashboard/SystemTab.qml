@@ -60,6 +60,13 @@ ColumnLayout {
             accent: Config.accentColor
         }
 
+        StatChip {
+            visible: BatteryService.hasBattery
+            icon: BatteryService.getBatteryIcon()
+            text: BatteryService.percentage + "%" + (BatteryService.timeText !== "" ? " · " + BatteryService.timeText : "")
+            accent: BatteryService.percentage <= 15 ? Config.errorColor : (BatteryService.isCharging ? Config.successColor : Config.accentColor)
+        }
+
         // Hand off to Mission Center for per-process / per-device detail
         ActionButton {
             icon: "󰏌"
@@ -124,6 +131,11 @@ ColumnLayout {
             NetworkCard {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+            }
+
+            RuneCard {
+                Layout.fillWidth: true
+                active: root.active
             }
         }
     }
