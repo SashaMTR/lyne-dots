@@ -15,6 +15,7 @@ import "./modules/settings/"
 import "./modules/launcher/"
 import "./modules/wallpaper/"
 import "./modules/osd/"
+import "./modules/voice/"
 import "./modules/welcome/"
 import "./components/"
 
@@ -113,6 +114,9 @@ ShellRoot {
 
     // Notifications (the window only maps while there are popups)
     NotificationOverlay {}
+
+    // Voice HUD (listening / thinking / speaking)
+    VoiceHud {}
 
     // Lock Screen
     Loader {
