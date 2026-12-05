@@ -47,3 +47,6 @@ __pycache__/
 
 # Dolphin folder settings
 .directory
+
+# Local backups
+*.bak*

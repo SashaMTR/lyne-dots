@@ -47,6 +47,7 @@ hl.config({
         -- https://wiki.hypr.land/Configuring/Basics/Variables/#blur
         blur = {
             enabled  = true,
+            new_optimizations = true,
             size     = 8,
             passes   = 2,
             brightness = 1.0,
