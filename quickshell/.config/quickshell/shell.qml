@@ -16,6 +16,7 @@ import "./modules/launcher/"
 import "./modules/wallpaper/"
 import "./modules/osd/"
 import "./modules/voice/"
+import "./modules/privacy/"
 import "./modules/welcome/"
 import "./components/"
 
@@ -69,18 +70,47 @@ ShellRoot {
     }
 
     IdleMonitor {
+        timeout: Math.max(1, IdleService.dpmsTimeout - 10)
+        enabled: IdleService.dpmsTimeout > 11 && !IdleService.caffeineEnabled && !IdleService.mediaPlaying && IdleService.dpmsEnabled && !StateService.isLoading
+        respectInhibitors: true
+
+        onIsIdleChanged: {
+            if (isIdle) {
+                Quickshell.execDetached(["/usr/local/bin/screen-predim", "dim"]);
+            } else {
+                Quickshell.execDetached(["/usr/local/bin/screen-predim", "restore"]);
+            }
+        }
+    }
+
+    IdleMonitor {
         timeout: IdleService.dpmsTimeout
         enabled: IdleService.dpmsTimeout > 0 && !IdleService.caffeineEnabled && !IdleService.mediaPlaying && IdleService.dpmsEnabled && !StateService.isLoading
         respectInhibitors: true
 
         onIsIdleChanged: {
             if (isIdle) {
-                console.log("[Idle] DPMS timeout, displays off");
+                console.log("[Idle] DPMS timeout, locking and displays off");
+                IdleService.lock();
                 IdleService.dpmsOff();
             } else {
                 console.log("[Idle] User returned, displays on");
                 IdleService.dpmsOn();
             }
+        }
+    }
+
+    // A video starting while the panel is pre-dimmed restores it.
+    Connections {
+        target: IdleService
+
+        function onMediaPlayingChanged() {
+            if (IdleService.mediaPlaying)
+                Quickshell.execDetached(["/usr/local/bin/screen-predim", "restore"]);
+        }
+        function onCaffeineEnabledChanged() {
+            if (IdleService.caffeineEnabled)
+                Quickshell.execDetached(["/usr/local/bin/screen-predim", "restore"]);
         }
     }
 
@@ -117,6 +147,9 @@ ShellRoot {
 
     // Voice HUD (listening / thinking / speaking)
     VoiceHud {}
+
+    // Camera/microphone activity HUD
+    PrivacyHud {}
 
     // Lock Screen
     Loader {

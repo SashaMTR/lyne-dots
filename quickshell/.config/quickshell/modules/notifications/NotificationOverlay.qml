@@ -26,8 +26,9 @@ PanelWindow {
 
     screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
 
-    // Stays mapped a bit after the last popup so its exit animation can play
-    visible: hasPopups || lingerTimer.running
+    // Stays mapped a bit after the last popup so its exit animation can play;
+    // hidden while the session is locked so no preview appears over the lock
+    visible: (hasPopups || lingerTimer.running) && !LockService.locked
     onHasPopupsChanged: {
         if (!hasPopups)
             lingerTimer.restart();
