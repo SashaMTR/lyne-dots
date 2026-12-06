@@ -153,10 +153,13 @@ end
 -- Special workspaces (WhatsApp, music, scratchpad) are bound in conf/specials.lua
 
 -- --- Direct Access (1-10) + Move Window (1-10) ---
+-- Physical top-row keycodes (10 = 1 ... 18 = 9, 19 = 0), not keysyms:
+-- on AZERTY the unshifted number row sends & é " ' ( - è _ ç à, so a
+-- SUPER + 2 keysym bind would never match the physical 2 key.
 for i = 1, 10 do
-    local key = i % 10 -- 10 maps to key 0
-    bind("workspace-" .. i,         "Workspaces", "Go to workspace " .. i,          mainMod .. " + " .. key,         function() workspaces.go(i) end)
-    bind("move-to-workspace-" .. i, "Workspaces", "Move window to workspace " .. i, mainMod .. " + SHIFT + " .. key, function() workspaces.move(i) end)
+    local code = 9 + (i % 10) -- 1 -> code:10, 10 -> code:19
+    bind("workspace-" .. i,         "Workspaces", "Go to workspace " .. i,          mainMod .. " + code:" .. code,         function() workspaces.go(i) end)
+    bind("move-to-workspace-" .. i, "Workspaces", "Move window to workspace " .. i, mainMod .. " + SHIFT + code:" .. code, function() workspaces.move(i) end)
 end
 
 -- --- Navigation (Next/Previous) ---
