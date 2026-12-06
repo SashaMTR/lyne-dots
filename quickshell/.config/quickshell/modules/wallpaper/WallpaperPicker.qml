@@ -569,11 +569,14 @@ PanelWindow {
                                 Text {
                                     width: parent.width
                                     text: modelData.label
+                                    wrapMode: Text.Wrap
+                                    maximumLineCount: 2
+                                    elide: Text.ElideRight
+                                    lineHeight: 0.9
                                     font.family: Config.font
                                     font.pixelSize: Config.fontSizeSmall
                                     font.bold: colorOption.selected
                                     color: colorOption.preview.text
-                                    elide: Text.ElideRight
                                 }
                             }
 
