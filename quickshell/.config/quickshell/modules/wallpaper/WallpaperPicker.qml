@@ -38,11 +38,35 @@ PanelWindow {
     // generated wallpaper.
     readonly property string defaultPreset: "mono"
     property string colorChoice: "auto"
-    readonly property string colorLabel: {
-        if (colorChoice === "auto")
-            return I18n.tr("Colors: Auto");
-        const name = colorChoice.startsWith("preset:") ? colorChoice.substring(7) : defaultPreset;
-        return I18n.tr("Colors: %1", ThemeService.themePreviews[name]?.name ?? name);
+    // Auto, Default (Mono) and every preset as visible swatch cards. Clicking
+    // one applies its colors immediately so the change is seen right away.
+    readonly property var colorOptions: {
+        const out = [
+            {
+                id: "auto",
+                label: I18n.tr("Auto"),
+                kind: "auto"
+            },
+            {
+                id: "preset:" + defaultPreset,
+                label: I18n.tr("Default"),
+                kind: "preset",
+                theme: defaultPreset
+            }
+        ];
+        const names = ThemeService.availableThemes;
+        for (let i = 0; i < names.length; i++) {
+            const name = names[i];
+            if (name === defaultPreset)
+                continue;
+            out.push({
+                id: "preset:" + name,
+                label: ThemeService.themePreviews[name]?.name ?? name,
+                kind: "preset",
+                theme: name
+            });
+        }
+        return out;
     }
 
     visible: true
@@ -62,22 +86,40 @@ PanelWindow {
         WallpaperPickerService.hide();
     }
 
+    // Colors are applied live by selecting a swatch; applying only sets the
+    // wallpaper and closes.
     function applySelected() {
-        const target = WallpaperPickerService.selectedPath;
-        const same = target !== "" && target === WallpaperService.currentWallpaper;
-        if (colorChoice === "auto") {
-            // The wallpaper is applied first; _wallpaperApplied runs matugen
-            // on the new one. Same wallpaper: run it here.
-            ThemeService.setAutoMode(false);
-            WallpaperPickerService.applySelected();
-            if (same)
-                ThemeService.runMatugen(target);
-        } else {
-            const presetName = colorChoice.startsWith("preset:") ? colorChoice.substring(7) : defaultPreset;
-            ThemeService.setPresetMode(presetName, true);
-            WallpaperPickerService.applySelected();
-        }
+        WallpaperPickerService.applySelected();
         hide();
+    }
+
+    function selectColor(action: string) {
+        colorChoice = action;
+        if (action === "auto") {
+            ThemeService.setAutoMode(false);
+            const path = WallpaperPickerService.selectedPath;
+            if (path !== "")
+                ThemeService.runMatugen(path);
+        } else {
+            const name = action.startsWith("preset:") ? action.substring(7) : defaultPreset;
+            ThemeService.setPresetMode(name, true);
+        }
+    }
+
+    // While browsing in Auto, follow the selected wallpaper's colors
+    onSelectedPathChanged: {
+        if (colorChoice === "auto" && selectedPath !== "")
+            autoPreviewTimer.restart();
+    }
+
+    Timer {
+        id: autoPreviewTimer
+
+        interval: 450
+        onTriggered: {
+            if (colorChoice === "auto" && root.selectedPath !== "")
+                ThemeService.runMatugen(root.selectedPath);
+        }
     }
 
     function handleKey(event) {
@@ -424,48 +466,136 @@ PanelWindow {
                 color: Config.subtextColor
             }
 
-            // Where the colors come from: Auto (matugen), Default (Mono) or
-            // any preset. It is applied with the wallpaper, not immediately.
-            Item {
-                id: colorButton
+        }
 
-                width: parent.width
-                height: 26
 
-                Row {
-                    id: colorRow
+        // Visible color presets: clicking one applies its palette live
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: footer.y + footer.height + 12
+            visible: WallpaperPickerService.items.length > 0
+            text: I18n.tr("Colors")
+            font.family: Config.font
+            font.pixelSize: Config.fontSizeSmall
+            font.letterSpacing: 1.2
+            color: Config.mutedColor
+        }
 
-                    anchors.centerIn: parent
-                    spacing: 7
+        Flickable {
+            id: colorStrip
 
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "\u{f03d8}"
-                        font.family: Config.font
-                        font.pixelSize: Config.fontSizeSmall
-                        color: Config.accentColor
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: footer.y + footer.height + 36
+            visible: WallpaperPickerService.items.length > 0
+            width: Math.min(root.width - 48, colorOptionsRow.width)
+            height: 72
+            contentWidth: colorOptionsRow.width
+            contentHeight: height
+            interactive: contentWidth > width
+            boundsBehavior: Flickable.StopAtBounds
+            clip: true
+
+            Row {
+                id: colorOptionsRow
+
+                spacing: 10
+
+                Repeater {
+                    model: root.colorOptions
+
+                    Item {
+                        id: colorOption
+
+                        required property var modelData
+
+                        readonly property bool selected: root.colorChoice === modelData.id
+                        readonly property var preview: modelData.kind === "auto" ? ({
+                                background: root.displayPalette[0],
+                                accent: root.displayPalette[1],
+                                text: root.displayPalette[2]
+                            }) : (ThemeService.themePreviews[modelData.theme]?.palette ?? ({
+                                background: Config.surface1Color,
+                                accent: Config.accentColor,
+                                text: Config.textColor
+                            }))
+
+                        width: 132
+                        height: 68
+                        scale: selected ? 1.04 : 1
+
+                        Behavior on scale {
+                            NumberAnimation {
+                                duration: Config.animDurationShort
+                            }
+                        }
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: 12
+                            color: Qt.alpha(colorOption.preview.background, 0.95)
+                            border.width: colorOption.selected ? 2 : 1
+                            border.color: colorOption.selected ? Config.accentColor : Qt.alpha(Config.textColor, 0.18)
+
+                            Column {
+                                anchors.fill: parent
+                                anchors.margins: 10
+                                spacing: 6
+
+                                Row {
+                                    spacing: 5
+
+                                    Rectangle {
+                                        width: 16
+                                        height: 16
+                                        radius: 8
+                                        color: colorOption.preview.background
+                                        border.width: 1
+                                        border.color: Qt.alpha(Config.textColor, 0.35)
+                                    }
+                                    Rectangle {
+                                        width: 16
+                                        height: 16
+                                        radius: 8
+                                        color: colorOption.preview.accent
+                                    }
+                                    Rectangle {
+                                        width: 16
+                                        height: 16
+                                        radius: 8
+                                        color: colorOption.preview.text
+                                    }
+                                }
+
+                                Text {
+                                    width: parent.width
+                                    text: modelData.label
+                                    font.family: Config.font
+                                    font.pixelSize: Config.fontSizeSmall
+                                    font.bold: colorOption.selected
+                                    color: colorOption.preview.text
+                                    elide: Text.ElideRight
+                                }
+                            }
+
+                            Text {
+                                visible: colorOption.selected
+                                anchors.top: parent.top
+                                anchors.right: parent.right
+                                anchors.margins: 8
+                                text: "\u{f012c}"
+                                font.family: Config.font
+                                font.pixelSize: Config.fontSizeSmall
+                                color: colorOption.preview.accent
+                            }
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.selectColor(modelData.id)
+                        }
                     }
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: root.colorLabel
-                        font.family: Config.font
-                        font.pixelSize: Config.fontSizeSmall
-                        color: Config.subtextColor
-                    }
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "\u{f0140}"
-                        font.family: Config.font
-                        font.pixelSize: Config.fontSizeSmall
-                        color: Config.mutedColor
-                    }
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: colorsMenu.openAt(colorButton, root.colorChoice)
                 }
             }
         }
@@ -557,41 +687,6 @@ PanelWindow {
                 text: empty.generating ? I18n.tr("Generating…") : I18n.tr("Generate lyne-dots wallpaper")
                 onClicked: WallpaperService.generateThemeWallpapers(WallpaperPickerService.themeName)
             }
-        }
-    }
-
-    // Color source menu: Auto, Default and every preset
-    ContextMenu {
-        id: colorsMenu
-
-        items: [
-            {
-                label: I18n.tr("Auto (from wallpaper)"),
-                icon: "\u{f03d8}",
-                detail: I18n.tr("Material You"),
-                action: "auto",
-                checked: root.colorChoice === "auto"
-            },
-            {
-                label: I18n.tr("Default"),
-                icon: "\u{f03d8}",
-                detail: ThemeService.themePreviews[root.defaultPreset]?.name ?? root.defaultPreset,
-                action: "preset:" + root.defaultPreset,
-                checked: root.colorChoice === "preset:" + root.defaultPreset
-            },
-            {
-                label: I18n.tr("Presets"),
-                icon: "\u{f03d8}",
-                children: ThemeService.availableThemes.map(name => ({
-                        label: ThemeService.themePreviews[name]?.name ?? name,
-                        action: "preset:" + name,
-                        checked: root.colorChoice === "preset:" + name
-                    }))
-            }
-        ]
-
-        onTriggered: (action, target) => {
-            root.colorChoice = action;
         }
     }
 
