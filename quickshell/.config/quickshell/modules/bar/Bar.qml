@@ -106,7 +106,7 @@ Scope {
                     readonly property real past: Config.shadowPad
 
                     anchors.fill: parent
-                    visible: !Config.barFloating && !Config.barIslands && Config.shadowEnabled
+                    visible: !Config.barFloating && !Config.barIslands && Config.shadowEnabled && Config.barBackground !== "transparent"
 
                     Rectangle {
                         x: -dockedShadow.past
@@ -139,7 +139,7 @@ Scope {
                     y: bar.cornerY
                     size: Config.barCornerSize
                     flipped: Config.barOnBottom
-                    color: Config.backgroundTransparentColor
+                    color: Config.barBackgroundColor
                 }
 
                 ConcaveCorner {
@@ -147,7 +147,7 @@ Scope {
                     y: bar.cornerY
                     size: Config.barCornerSize
                     flipped: Config.barOnBottom
-                    color: Config.backgroundTransparentColor
+                    color: Config.barBackgroundColor
                     mirrored: true
                 }
 
@@ -165,10 +165,10 @@ Scope {
                         anchors.fill: parent
                         visible: !Config.barIslands
                         radius: Config.barFloating ? Config.radiusLarge : 0
-                        color: Config.backgroundTransparentColor
+                        color: Config.barBackgroundColor
 
                         PanelShadow {
-                            visible: Config.barFloating && Config.shadowEnabled
+                            visible: Config.barFloating && Config.shadowEnabled && Config.barBackground !== "transparent"
                             radius: parent.radius
                         }
                     }

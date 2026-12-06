@@ -128,6 +128,10 @@ Singleton {
     // GEOMETRY & LAYOUT
     // ========================================================================
     readonly property int barHeight: getState("bar.height", 33)
+    // Bar background: "theme" (translucent theme tint), "transparent" or
+    // "amoled" (pure black)
+    readonly property string barBackground: getState("bar.background", "theme")
+    readonly property color barBackgroundColor: barBackground === "amoled" ? "#000000" : barBackground === "transparent" ? "transparent" : backgroundTransparentColor
     readonly property bool barAutoHide: getState("bar.autoHide", false)
     // Screen edge the bar sits on: "top" or "bottom"
     readonly property bool barOnBottom: getState("bar.position", "top") === "bottom"

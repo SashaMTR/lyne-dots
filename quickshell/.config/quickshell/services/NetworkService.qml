@@ -13,6 +13,9 @@ Singleton {
     property var savedSsids: []
     property bool wifiEnabled: true
     property string wifiInterface: ""
+    // Last active AP seen: keeps the bar icon steady while a scan is in
+    // flight or briefly omits the connected BSSID.
+    property var activeApCache: null
     property string connectingSsid: ""
     property string connectivity: "unknown" // none | portal | limited | full | unknown
     // The connected cable: { device, connection } or null. The bar, the
@@ -31,6 +34,11 @@ Singleton {
         // Only "portal" is the real captive portal state.
         // "limited" fires on many normal networks where the NM check URL is blocked.
         return !!activeNetwork && connectivity === "portal";
+    }
+
+    onWifiEnabledChanged: {
+        if (!wifiEnabled)
+            activeApCache = null;
     }
 
     onConnectivityChanged: {
@@ -90,7 +98,7 @@ Singleton {
         return "";
     }
 
-    readonly property var activeNetwork: accessPoints.find(ap => ap.active) ?? null
+    readonly property var activeNetwork: accessPoints.find(ap => ap.active) ?? activeApCache
 
     // IP / gateway / DNS of the active Wi-Fi connection and of the cable
     // (plus its speed), fetched on demand (Wi-Fi page)
@@ -122,6 +130,7 @@ Singleton {
     function disconnect() {
         if (wifiInterface !== "") {
             console.log("Disconnecting interface: " + wifiInterface);
+            root.activeApCache = null;
             disconnectProc.command = ["nmcli", "dev", "disconnect", wifiInterface];
             disconnectProc.running = true;
         }
@@ -203,6 +212,11 @@ Singleton {
     }
 
     // Detect Wifi Interface
+    onWifiInterfaceChanged: {
+        if (wifiInterface !== "")
+            refreshWifiState();
+    }
+
     Process {
         id: findInterfaceProc
         command: ["nmcli", "-g", "DEVICE,TYPE", "device"]
@@ -251,7 +265,11 @@ Singleton {
     // Disconnect
     Process {
         id: disconnectProc
-        onExited: getNetworksProc.running = true
+        onExited: {
+            root.activeApCache = null;
+            root.refreshWifiState();
+            getNetworksProc.running = true;
+        }
     }
 
     // Forget Network
@@ -281,7 +299,30 @@ Singleton {
         interval: root._viewers > 0 ? 10000 : 60000
         running: root.wifiEnabled
         repeat: true
-        onTriggered: getNetworksProc.running = true
+        onTriggered: {
+            getNetworksProc.running = true;
+            root.refreshWifiState();
+        }
+    }
+
+    // The connected Wi-Fi state, independent of scan results: clears the
+    // sticky active AP when the link is really down.
+    function refreshWifiState() {
+        if (wifiInterface !== "" && !wifiStateProc.running)
+            wifiStateProc.running = true;
+    }
+
+    Process {
+        id: wifiStateProc
+        command: wifiInterface !== "" ? ["nmcli", "-t", "-f", "GENERAL.STATE,GENERAL.CONNECTION", "device", "show", wifiInterface] : []
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const stateLine = text.split("\n").find(l => l.startsWith("GENERAL.STATE:")) ?? "";
+                const state = stateLine.substring("GENERAL.STATE:".length).trim();
+                if (!(state.startsWith("100") || state.startsWith("connected")))
+                    root.activeApCache = null;
+            }
+        }
     }
 
     // Wired state, refreshed on every NetworkManager event
@@ -329,6 +370,7 @@ Singleton {
             wiredProc.running = true;
             connectivityProc.running = true;
             statusProc.running = true;
+            root.refreshWifiState();
         }
     }
 
@@ -421,7 +463,7 @@ Singleton {
             onStreamFinished: {
                 const lines = text.trim().split("\n");
                 var tempParams = [];
-                const seen = new Set();
+                const seen = new Map();
 
                 lines.forEach(line => {
                     if (line.length < 5)
@@ -442,13 +484,9 @@ Singleton {
 
                     if (!ssid)
                         return;
-                    if (seen.has(ssid))
-                        return; // Avoid visual duplicates
-                    seen.add(ssid);
 
                     const isSaved = root.savedSsids.includes(ssid);
-
-                    tempParams.push({
+                    const entry = {
                         ssid: ssid,
                         signal: signal,
                         active: inUse,
@@ -459,7 +497,16 @@ Singleton {
                         channel: channel,
                         rate: rate,
                         band: root.bandName(freq)
-                    });
+                    };
+                    const existing = seen.get(ssid);
+                    if (existing !== undefined) {
+                        // Second BSSID of the same SSID: keep the active one
+                        if (inUse && !tempParams[existing].active)
+                            tempParams[existing] = entry;
+                        return;
+                    }
+                    seen.set(ssid, tempParams.length);
+                    tempParams.push(entry);
                 });
 
                 // Sort: Connected > Saved > Signal
@@ -475,6 +522,9 @@ Singleton {
                     return b.signal - a.signal;
                 });
 
+                const active = tempParams.find(ap => ap.active);
+                if (active)
+                    root.activeApCache = active;
                 root.accessPoints = tempParams;
             }
         }

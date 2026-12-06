@@ -43,6 +43,26 @@ ColumnLayout {
             label: I18n.tr("Template")
         }
 
+        SelectRow {
+            label: I18n.tr("Background")
+            description: I18n.tr("Theme tint, fully transparent, or pure black for AMOLED screens")
+            path: "bar.background"
+            options: [
+                {
+                    label: I18n.tr("Theme"),
+                    value: "theme"
+                },
+                {
+                    label: I18n.tr("Transparent"),
+                    value: "transparent"
+                },
+                {
+                    label: I18n.tr("AMOLED"),
+                    value: "amoled"
+                }
+            ]
+        }
+
         ToggleRow {
             label: I18n.tr("Attach to the bar")
             description: Config.barIslands || Config.barFloating ? I18n.tr("Popups grow out of the screen edge with rounded joins (the bar has no continuous edge in its current style): Quick Settings, the dashboard and the launcher (dropdown, sidebar and spotlight next to the bar)") : I18n.tr("Popups grow out of the bar with rounded joins: Quick Settings, the dashboard and the launcher (dropdown, sidebar and spotlight next to the bar)")

@@ -17,10 +17,10 @@ Rectangle {
     implicitWidth: row.implicitWidth + sidePadding * 2
     implicitHeight: Config.barIslandHeight
     radius: height / 2
-    color: framed ? Config.backgroundTransparentColor : "transparent"
+    color: framed ? Config.barBackgroundColor : "transparent"
 
     PanelShadow {
-        visible: root.framed && Config.shadowEnabled
+        visible: root.framed && Config.shadowEnabled && Config.barBackground !== "transparent"
         radius: root.radius
     }
 
