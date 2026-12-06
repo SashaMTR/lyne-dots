@@ -70,7 +70,7 @@ ShellRoot {
 
     IdleMonitor {
         timeout: IdleService.dpmsTimeout
-        enabled: IdleService.dpmsTimeout > 0 && !IdleService.caffeineEnabled && !IdleService.mediaPlaying && !IdleService.systemInhibited && IdleService.dpmsEnabled && !StateService.isLoading
+        enabled: IdleService.dpmsTimeout > 0 && !IdleService.caffeineEnabled && !IdleService.mediaPlaying && IdleService.dpmsEnabled && !StateService.isLoading
         respectInhibitors: true
 
         onIsIdleChanged: {
