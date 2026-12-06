@@ -56,15 +56,16 @@ start() {
     mkdir -p "$dir" || exit 1
     local file="$dir/Enregistrement_$(date +%Y-%m-%d_%H-%M-%S).mp4"
     local fps="${LYNE_RECORDER_FPS:-60}"
+    local audio="${LYNE_RECORDER_AUDIO:-default_output|default_input}"
 
-    local -a args=(-w screen -c mp4 -f "$fps" -a default_output -q high -cursor yes -o "$file")
+    local -a args=(-w screen -c mp4 -f "$fps" -a "$audio" -q high -cursor yes -o "$file")
     if [ "$mode" = "region" ]; then
         if [ -z "$region" ]; then
             echo "recording=0"
             echo "error=no region selected"
             exit 2
         fi
-        args=(-w region -region "$region" -c mp4 -f "$fps" -a default_output -q high -cursor yes -o "$file")
+        args=(-w region -region "$region" -c mp4 -f "$fps" -a "$audio" -q high -cursor yes -o "$file")
     elif [ "$mode" != "screen" ]; then
         usage
         exit 2

@@ -6,7 +6,7 @@ import Quickshell
 import Quickshell.Io
 
 // Screen recording through gpu-screen-recorder (scripts/recorder.sh): full
-// screen or a slurp region, system audio, 60 fps, saved as MP4 in
+// screen or a slurp region, system + microphone audio, 60 fps, saved as MP4 in
 // ~/Vidéos/Enregistrements. A recording survives a shell reload: the state
 // is re-read from the runtime files on start.
 Singleton {

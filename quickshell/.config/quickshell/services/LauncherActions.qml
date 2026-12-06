@@ -51,7 +51,7 @@ Singleton {
         {
             id: "record-screen",
             name: RecorderService.recording ? I18n.tr("Stop the recording") : I18n.tr("Record the screen"),
-            comment: RecorderService.recording ? I18n.tr("%1 · %2", RecorderService.formatted, RecorderService.fileName) : I18n.tr("Full screen, system audio, saved in Vidéos/Enregistrements"),
+            comment: RecorderService.recording ? I18n.tr("%1 · %2", RecorderService.formatted, RecorderService.fileName) : I18n.tr("Full screen, system and microphone audio, saved in Vidéos/Enregistrements"),
             glyph: "󰻂",
             keywords: ["record", "capture", "video", "screen"],
             run: () => RecorderService.toggle()
