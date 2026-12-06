@@ -33,6 +33,18 @@ PanelWindow {
     readonly property int cardWidth: Math.round(Math.max(320, Math.min(width * 0.38, height * 0.78)))
     readonly property int cardHeight: Math.round(cardWidth * 9 / 16)
 
+    // Color source used when applying: "auto" (matugen from the wallpaper)
+    // or "preset:<theme>". Default is the Mono preset, matching the default
+    // generated wallpaper.
+    readonly property string defaultPreset: "mono"
+    property string colorChoice: "auto"
+    readonly property string colorLabel: {
+        if (colorChoice === "auto")
+            return I18n.tr("Colors: Auto");
+        const name = colorChoice.startsWith("preset:") ? colorChoice.substring(7) : defaultPreset;
+        return I18n.tr("Colors: %1", ThemeService.themePreviews[name]?.name ?? name);
+    }
+
     visible: true
     anchors {
         top: true
@@ -51,7 +63,20 @@ PanelWindow {
     }
 
     function applySelected() {
-        WallpaperPickerService.applySelected();
+        const target = WallpaperPickerService.selectedPath;
+        const same = target !== "" && target === WallpaperService.currentWallpaper;
+        if (colorChoice === "auto") {
+            // The wallpaper is applied first; _wallpaperApplied runs matugen
+            // on the new one. Same wallpaper: run it here.
+            ThemeService.setAutoMode(false);
+            WallpaperPickerService.applySelected();
+            if (same)
+                ThemeService.runMatugen(target);
+        } else {
+            const presetName = colorChoice.startsWith("preset:") ? colorChoice.substring(7) : defaultPreset;
+            ThemeService.setPresetMode(presetName, true);
+            WallpaperPickerService.applySelected();
+        }
         hide();
     }
 
@@ -398,6 +423,91 @@ PanelWindow {
                 font.pixelSize: Config.fontSizeSmall
                 color: Config.subtextColor
             }
+
+            // Where the colors come from: Auto (matugen), Default (Mono) or
+            // any preset. It is applied with the wallpaper, not immediately.
+            Item {
+                id: colorButton
+
+                width: parent.width
+                height: 26
+
+                Row {
+                    id: colorRow
+
+                    anchors.centerIn: parent
+                    spacing: 7
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "\u{f03d8}"
+                        font.family: Config.font
+                        font.pixelSize: Config.fontSizeSmall
+                        color: Config.accentColor
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.colorLabel
+                        font.family: Config.font
+                        font.pixelSize: Config.fontSizeSmall
+                        color: Config.subtextColor
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "\u{f0140}"
+                        font.family: Config.font
+                        font.pixelSize: Config.fontSizeSmall
+                        color: Config.mutedColor
+                    }
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: colorsMenu.openAt(colorButton, root.colorChoice)
+                }
+            }
+        }
+
+        // Add downloaded wallpapers from anywhere, not only the empty state
+        Item {
+            id: addWallpapersButton
+
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.margins: 48
+            width: addWallpapersRow.width
+            height: 26
+
+            Row {
+                id: addWallpapersRow
+
+                anchors.centerIn: parent
+                spacing: 7
+
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "\u{f087c}"
+                    font.family: Config.font
+                    font.pixelSize: Config.fontSizeSmall
+                    color: Config.subtextColor
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: I18n.tr("Add wallpapers")
+                    font.family: Config.font
+                    font.pixelSize: Config.fontSizeSmall
+                    color: Config.subtextColor
+                }
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: WallpaperPickerService.addWallpapers()
+            }
         }
 
         // Nothing to show, with a way out when there is one
@@ -450,6 +560,41 @@ PanelWindow {
         }
     }
 
+    // Color source menu: Auto, Default and every preset
+    ContextMenu {
+        id: colorsMenu
+
+        items: [
+            {
+                label: I18n.tr("Auto (from wallpaper)"),
+                icon: "\u{f03d8}",
+                detail: I18n.tr("Material You"),
+                action: "auto",
+                checked: root.colorChoice === "auto"
+            },
+            {
+                label: I18n.tr("Default"),
+                icon: "\u{f03d8}",
+                detail: ThemeService.themePreviews[root.defaultPreset]?.name ?? root.defaultPreset,
+                action: "preset:" + root.defaultPreset,
+                checked: root.colorChoice === "preset:" + root.defaultPreset
+            },
+            {
+                label: I18n.tr("Presets"),
+                icon: "\u{f03d8}",
+                children: ThemeService.availableThemes.map(name => ({
+                        label: ThemeService.themePreviews[name]?.name ?? name,
+                        action: "preset:" + name,
+                        checked: root.colorChoice === "preset:" + name
+                    }))
+            }
+        ]
+
+        onTriggered: (action, target) => {
+            root.colorChoice = action;
+        }
+    }
+
     // Wallpaper menu: favorite, make it the current theme's, open Settings
     ContextMenu {
         id: menu
@@ -493,6 +638,7 @@ PanelWindow {
 
     onShownChanged: {
         if (shown) {
+            colorChoice = ThemeService.isAutoMode ? "auto" : "preset:" + ThemeService.currentThemeName;
             Qt.callLater(() => search.forceActiveFocus());
         } else {
             search.text = "";

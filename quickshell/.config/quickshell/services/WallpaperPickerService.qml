@@ -208,10 +208,6 @@ Singleton {
         WallpaperService.refreshWallpapers();
         _listThemeWallpapers();
         _listAllThemeWallpapers();
-        // With no personal wallpapers, show the generated themes instead of
-        // an empty All tab; the All tab is one click away.
-        if (saved === "all" && WallpaperService.wallpapers.length === 0)
-            filter = "themes";
         visible = true;
         selectCurrent();
         _centerOnLoad = true;

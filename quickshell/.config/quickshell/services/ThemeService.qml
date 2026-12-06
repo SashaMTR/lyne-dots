@@ -168,25 +168,32 @@ Singleton {
     // restoring: re-applying the saved preset (startup, state reload) must
     // not replace the opacity or the wallpaper the user picked; only
     // switching presets does
-    function applyTheme(themeName, restoring = false) {
+    function applyTheme(themeName, restoring = false, keepWallpaper = false) {
         console.log("[Theme] Loading theme:", themeName);
         loadThemeProc.run(["cat", themesDir + "/" + themeName + ".json"], {
             themeName,
-            restoring
+            restoring,
+            keepWallpaper
         });
     }
 
-    function setPresetMode(themeName) {
+    // keepWallpaper: apply the colors only, leave the wallpaper in place (the
+    // wallpaper picker applies its own after choosing a preset)
+    function setPresetMode(themeName, keepWallpaper = false) {
         console.log("[Theme] Switching to preset mode:", themeName);
         themeMode = "preset";
         setState("theme.mode", "preset");
-        applyTheme(themeName);
+        applyTheme(themeName, false, keepWallpaper);
     }
 
-    function setAutoMode() {
+    // runColors false: the caller applies a wallpaper next, whose
+    // _wallpaperApplied runs matugen itself (avoids a flash from the old one)
+    function setAutoMode(runColors = true) {
         console.log("[Theme] Switching to auto (Material You) mode");
         themeMode = "auto";
         setState("theme.mode", "auto");
+        if (!runColors)
+            return;
         const wallpaper = getState("wallpaper.current", "");
         if (wallpaper) {
             runMatugen(wallpaper);
@@ -274,7 +281,7 @@ Singleton {
     // INTERNAL
     // ========================================================================
 
-    function _applyThemeData(themeName, data, restoring) {
+    function _applyThemeData(themeName, data, restoring, keepWallpaper = false) {
         // 1. Update palette (triggers Config.qml rebinding)
         if (data.palette) {
             root.palette = data.palette;
@@ -308,8 +315,8 @@ Singleton {
         // 7. Zen Browser (profiles where it's on in Settings)
         ZenService.applyPalette(data.palette);
 
-        // 8. Apply theme wallpaper
-        if (!restoring)
+        // 8. Apply theme wallpaper (not when the picker keeps its own)
+        if (!restoring && !keepWallpaper)
             _applyWallpaper(data.wallpaper);
 
         // 9. Apply GTK/Qt colors from palette
@@ -665,7 +672,7 @@ Singleton {
             if (exitCode === 0) {
                 try {
                     const data = JSON.parse(_buffer.trim());
-                    root._applyThemeData(request.themeName, data, request.restoring);
+                    root._applyThemeData(request.themeName, data, request.restoring, request.keepWallpaper ?? false);
                 } catch (e) {
                     console.error("[Theme] Failed to parse theme:", e);
                 }
@@ -945,6 +952,23 @@ Singleton {
                     console.error("[Theme] Failed to parse matugen terminal colors:", e);
                 }
             }
+        }
+    }
+
+    // Theme control for the wallpaper picker and scripts
+    IpcHandler {
+        target: "theme"
+
+        function auto(): void {
+            root.setAutoMode();
+        }
+
+        function preset(name: string): void {
+            root.setPresetMode(name);
+        }
+
+        function keep(name: string): void {
+            root.setPresetMode(name, true);
         }
     }
 
