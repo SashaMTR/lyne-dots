@@ -291,8 +291,9 @@ Singleton {
                 return I18n.tr("No answer on %1", "/dev/i2c-" + bus);
             return root.detecting ? I18n.tr("Detecting…") : I18n.tr("Doesn't support DDC/CI");
         }
-        // The panel can go black at 0; monitors keep their own floor
-        readonly property real minimum: method === "backlight" ? 0.05 : 0
+        // The panel can go black at 0; 1% is the requested floor.
+        // External monitors keep their own floor.
+        readonly property real minimum: method === "backlight" ? 0.01 : 0
         property real brightness: 1
         // First value read from the hardware
         property bool ready: false
