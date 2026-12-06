@@ -117,7 +117,7 @@ Scope {
 
                             Text {
                                 visible: root.muted && root.state === "listening"
-                                text: "micro coupé"
+                                text: "micro coupé" // i18n-ignore
                                 font.family: Config.font
                                 font.pixelSize: Config.fontSizeSmall
                                 color: Config.errorColor

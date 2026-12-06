@@ -311,6 +311,12 @@
     "audio": {
         "maxVolume": 100
     },
+    "focus": {
+        "dnd": true
+    },
+    "recorder": {
+        "folder": ""
+    },
     "brightness": {
         "target": "focused",
         "step": 5,

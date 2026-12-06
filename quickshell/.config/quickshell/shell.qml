@@ -35,6 +35,12 @@ ShellRoot {
     // Keeps hypr/local/settings.lua in sync with state.json
     property string _hyprlandSettings: HyprlandSettingsService.lua
 
+    // Keeps the USBGuard watcher alive even before its Settings page opens
+    property bool _usbGuard: UsbGuardService.available
+
+    // Loads the maintenance service (and its IPC) before the page is opened
+    property bool _maintenance: MaintenanceService.loaded
+
     // Checks for a lyne-dots update a minute after the start
     property bool _updateReady: UpdateService.checking
 
@@ -394,6 +400,29 @@ ShellRoot {
             else
                 WindowManagerService.openAfterClose("", () => SettingsService.open(""), 0);
         }
+    }
+
+    // Shortcuts: screen recording (full screen / region)
+    GlobalShortcut {
+        name: "recorder_toggle"
+        description: "Start or stop screen recording" // i18n-ignore
+
+        onPressed: RecorderService.toggle()
+    }
+
+    GlobalShortcut {
+        name: "recorder_region"
+        description: "Record a screen region" // i18n-ignore
+
+        onPressed: RecorderService.startRegion()
+    }
+
+    // Shortcut: focus timer (Pomodoro). Starts 25 minutes, then a break
+    GlobalShortcut {
+        name: "focus_timer"
+        description: "Focus timer" // i18n-ignore
+
+        onPressed: FocusService.toggle()
     }
 
     // Shortcut: next window layout (dwindle → master → scrolling)

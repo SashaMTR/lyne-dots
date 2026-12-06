@@ -215,6 +215,31 @@ Singleton {
             toggle: () => PowerProfileService.cycle()
         },
         Tile {
+            tileId: "batteryCare"
+            label: I18n.tr("Battery 80%")
+            icon: BatteryCareService.enabled ? "󰂀" : "󰂄"
+            status: BatteryCareService.stateText
+            active: BatteryCareService.enabled
+            available: BatteryService.hasBattery && BatteryCareService.available
+            toggle: () => BatteryCareService.toggle()
+        },
+        Tile {
+            tileId: "focus"
+            label: I18n.tr("Focus timer")
+            icon: "󰔛"
+            status: FocusService.active ? FocusService.label + " · " + FocusService.formatted : I18n.tr("25 minutes")
+            active: FocusService.active
+            toggle: () => FocusService.toggle()
+        },
+        Tile {
+            tileId: "recorder"
+            label: I18n.tr("Screen recording")
+            icon: RecorderService.recording ? "󰻂" : "󰻃"
+            status: RecorderService.recording ? RecorderService.formatted : RecorderService.starting ? I18n.tr("Selecting…") : I18n.tr("Ready")
+            active: RecorderService.recording
+            toggle: () => RecorderService.toggle()
+        },
+        Tile {
             tileId: "mic"
             label: I18n.tr("Microphone")
             icon: AudioService.sourceIcon

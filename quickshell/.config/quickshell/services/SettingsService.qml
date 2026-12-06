@@ -233,6 +233,13 @@ Singleton {
             category: "System"
         },
         {
+            id: "maintenance",
+            label: I18n.noop("Maintenance"),
+            icon: "󰚰",
+            description: I18n.noop("System updates, the critical backup, SMART, failed services and USBGuard"),
+            category: "System"
+        },
+        {
             id: "about",
             label: I18n.noop("About"),
             icon: "\u{f02fd}",

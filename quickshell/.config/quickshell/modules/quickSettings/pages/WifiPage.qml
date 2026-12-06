@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
 import Quickshell
+import Quickshell.Io
 import qs.config
 import qs.services
 import "../../../components/"
@@ -99,6 +100,15 @@ Item {
                 return I18n.tr("Not connected");
             }
             onBackClicked: root.backRequested()
+
+            ActionButton {
+                visible: root.current !== null && (root.current.ssid ?? "") !== ""
+                size: header.boxSize
+                icon: "󰫎"
+                textColor: Config.subtextColor
+                hoverTextColor: Config.accentColor
+                onClicked: qrPopup.openFor(root.current.ssid)
+            }
 
             // With a cable the Wi-Fi controls move to the Wi-Fi networks
             // card, so this switch doesn't read as the whole network's
@@ -223,6 +233,12 @@ Item {
                             icon: "\u{f059f}", // md-web
                             action: "login"
                         });
+                    if ((root.current?.ssid ?? "") !== "")
+                        items.push({
+                            text: I18n.tr("Share"),
+                            icon: "󰫎",
+                            action: "qr"
+                        });
                     items.push({
                         text: I18n.tr("Disconnect"),
                         icon: "\u{f05aa}", // md-wifi_off
@@ -249,6 +265,8 @@ Item {
                         NetworkService.disconnect();
                     else if (action === "copyIp")
                         Quickshell.execDetached(["wl-copy", "--", connectedCard.ip]);
+                    else if (action === "qr")
+                        qrPopup.openFor(root.current.ssid);
                     else if (action === "forget")
                         NetworkService.forget(root.current.ssid);
                 }
@@ -406,6 +424,22 @@ Item {
                     onClicked: NetworkService.toggleWifi()
                 }
             }
+        }
+    }
+
+    WifiQrPopup {
+        id: qrPopup
+        parent: root
+        x: Math.round((root.width - width) / 2)
+        y: Math.round(Config.fontSizeNormal * 8)
+    }
+
+    IpcHandler {
+        target: "wifi"
+
+        function qr(): void {
+            if (root.current !== null)
+                qrPopup.openFor(root.current.ssid);
         }
     }
 }

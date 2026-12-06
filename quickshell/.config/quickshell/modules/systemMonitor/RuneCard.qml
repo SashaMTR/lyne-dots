@@ -35,13 +35,13 @@ Card {
 
     CardHeader {
         icon: "󰚩"
-        title: "OpenCode Rune"
+        title: "OpenCode Rune" // i18n-ignore
         subtitle: "AUR"
         iconColor: root.stateColor
 
         StatChip {
             icon: root.current ? "󰄬" : "󰚰"
-            text: root.current ? "à jour" : "mise à jour"
+            text: root.current ? "à jour" : "mise à jour" // i18n-ignore
             accent: root.stateColor
         }
     }

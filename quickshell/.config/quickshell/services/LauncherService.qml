@@ -67,6 +67,20 @@ Singleton {
             placeholder: I18n.tr("Search apps…  (> actions, = calculator)")
         },
         {
+            id: "windows",
+            prefix: "@",
+            label: I18n.tr("Windows"),
+            icon: "󰖯",
+            placeholder: I18n.tr("Search open windows…")
+        },
+        {
+            id: "files",
+            prefix: "/",
+            label: I18n.tr("Files"),
+            icon: "󰈙",
+            placeholder: I18n.tr("Search files in your home…")
+        },
+        {
             id: "actions",
             prefix: ">",
             label: I18n.tr("Actions"),
@@ -301,6 +315,76 @@ Singleton {
         })
 
     // ========================================================================
+    // WINDOWS
+    // ========================================================================
+
+    // Live list of Hyprland toplevels, read only while the launcher is in
+    // use. Focusing goes through hyprctl so it also works from the surface's
+    // own process, not just Hyprland's IPC objects.
+    readonly property var windowItems: {
+        if (!indexed)
+            return [];
+        void root._refreshToken;
+        const list = [];
+        for (const tl of Hyprland.toplevels.values) {
+            const address = String(tl.address ?? "");
+            if (address === "")
+                continue;
+            const appId = tl.wayland?.appId || tl.lastIpcObject?.class || "";
+            const title = tl.title || tl.lastIpcObject?.title || appId;
+            const ws = tl.workspace?.id ?? 0;
+            list.push({
+                id: "window-" + address,
+                name: title,
+                comment: [appId, ws > 0 ? I18n.tr("Workspace %1", ws) : ""].filter(s => s !== "").join(" · "),
+                glyph: "󰖯",
+                windowAddress: address,
+                run: () => Quickshell.execDetached(["hyprctl", "dispatch", "focuswindow", "address:" + address])
+            });
+        }
+        return list.sort((a, b) => a.comment.localeCompare(b.comment) || a.name.localeCompare(b.name));
+    }
+
+    readonly property var windowIndex: windowItems.map(item => ({
+                item: item,
+                id: item.id,
+                fields: [_field(item.name, 1, true), _field(item.comment, 0.45, false)]
+            }))
+
+    readonly property var windowMatches: mode.id === "windows" ? (term === "" ? windowItems.map(item => ({
+                item: item,
+                id: item.id,
+                positions: []
+            })) : _search(windowIndex, () => 0)) : []
+
+    // ========================================================================
+    // FILES
+    // ========================================================================
+
+    // fd is run only when something is typed; results are plain launcher
+    // items, so Enter opens the file with the default app.
+    property var fileItems: []
+    property bool filesLoading: false
+    property string filesTerm: ""
+    property string filesError: ""
+
+    readonly property string home: Quickshell.env("HOME")
+
+    function searchFiles(text: string): void {
+        filesTerm = text;
+        if (text === "") {
+            fileItems = [];
+            filesError = "";
+            filesLoading = false;
+            return;
+        }
+        filesLoading = true;
+        filesError = "";
+        fileProc.command = ["fd", "--type", "f", "--hidden", "--exclude", ".git", "--exclude", ".cache", "--exclude", "node_modules", "--exclude", ".local/share/Trash", "--exclude", "target", "--max-results", "50", "--absolute-path", "--", text, home];
+        fileProc.running = true;
+    }
+
+    // ========================================================================
     // RESULTS
     // ========================================================================
 
@@ -313,6 +397,10 @@ Singleton {
             return calcItems;
         case "clipboard":
             return filteredClips;
+        case "windows":
+            return windowMatches.map(m => m.item);
+        case "files":
+            return fileItems;
         default:
             return filteredApps;
         }
@@ -325,7 +413,7 @@ Singleton {
     // Matched name chars per item id, for highlighting
     readonly property var namePositions: {
         const map = {};
-        for (const m of [...appMatches, ...actionMatches, ...clipMatches])
+        for (const m of [...appMatches, ...actionMatches, ...clipMatches, ...windowMatches])
             map[m.id] = m.positions;
         return map;
     }
@@ -425,6 +513,13 @@ Singleton {
             query = modes.find(m => m.id === id)?.prefix ?? "";
         else
             showMode(id);
+    }
+
+    // Opens in a mode with a query already typed (IPC and tests)
+    function showQuery(id: string, text: string): void {
+        const entry = modes.find(m => m.id === id) ?? modes[0];
+        showMode(entry.id);
+        query = entry.prefix + text;
     }
 
     function hide() {
@@ -682,6 +777,15 @@ Singleton {
     // --- Calculator: qalc runs a moment after typing stops ---
 
     onTermChanged: {
+        if (mode.id === "files") {
+            if (term === "") {
+                fileItems = [];
+                filesError = "";
+                filesLoading = false;
+            } else {
+                fileDelay.restart();
+            }
+        }
         if (mode.id === "calc" && term !== "")
             calcDelay.restart();
         else if (term === "") {
@@ -738,10 +842,68 @@ Singleton {
         }
     }
 
+    // --- Files: fd runs a moment after typing stops ---
+
+    Timer {
+        id: fileDelay
+        interval: 180
+        onTriggered: {
+            if (mode.id === "files" && term !== "")
+                root.searchFiles(term);
+        }
+    }
+
+    Process {
+        id: fileProc
+
+        stdout: StdioCollector {
+            id: fileOut
+        }
+        stderr: StdioCollector {
+            id: fileErr
+        }
+
+        onExited: code => {
+            // A newer query is already waiting
+            if (root.filesTerm !== root.term)
+                return;
+            root.filesLoading = false;
+            if (code === 127) {
+                root.fileItems = [];
+                root.filesError = I18n.tr("fd isn't installed (package fd)");
+                return;
+            }
+            if (code !== 0) {
+                root.fileItems = [];
+                root.filesError = fileErr.text.trim() || I18n.tr("File search failed");
+                return;
+            }
+            const home = root.home;
+            root.fileItems = fileOut.text.trim().split("\n").filter(line => line !== "").map(line => ({
+                id: "file-" + line,
+                name: line.split("/").pop(),
+                comment: line.startsWith(home + "/") ? "~/" + line.slice(home.length + 1) : line,
+                glyph: "󰈙",
+                filePath: line,
+                run: () => Quickshell.execDetached(["xdg-open", line])
+            }));
+            root.filesError = "";
+        }
+    }
+
     // The history is read when the clipboard mode opens (not while typing)
     onModeIdChanged: {
         if (modeId === "clipboard" && visible)
             ClipboardService.refresh();
+        if (modeId === "files") {
+            if (term === "") {
+                fileItems = [];
+                filesError = "";
+                filesLoading = false;
+            } else {
+                fileDelay.restart();
+            }
+        }
     }
 
     // Reset selection and confirmation when the query or selection changes
@@ -765,6 +927,14 @@ Singleton {
 
         function toggle(): void {
             root.toggle();
+        }
+
+        function mode(id: string): void {
+            root.showMode(id);
+        }
+
+        function search(id: string, text: string): void {
+            root.showQuery(id, text);
         }
     }
 }

@@ -65,6 +65,7 @@ FloatingWindow {
             apps: appsPage,
             autostart: autostartPage,
             profile: profilePage,
+            maintenance: maintenancePage,
             about: aboutPage
         })
 
@@ -369,6 +370,11 @@ FloatingWindow {
     Component {
         id: profilePage
         ProfilePage {}
+    }
+
+    Component {
+        id: maintenancePage
+        MaintenancePage {}
     }
 
     Component {

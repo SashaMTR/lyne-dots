@@ -224,6 +224,9 @@ bind("dashboard-weather",  "Shell", "Dashboard (Weather)",  "", hl.dsp.global("q
 -- Notification history (the bell's popup): no keys by default either
 bind("notifications",      "Shell", "Notifications",        "", hl.dsp.global("quickshell:notifications"))
 bind("reload",            "Shell", "Reload Quickshell", mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("lyne reload"))
+bind("focus-timer",       "Shell", "Focus timer (25 min)", mainMod .. " + ALT + F", hl.dsp.global("quickshell:focus_timer"))
+bind("recorder-toggle",   "Shell", "Record the screen", mainMod .. " + ALT + R", hl.dsp.global("quickshell:recorder_toggle"))
+bind("recorder-region",   "Shell", "Record a screen region", mainMod .. " + ALT + SHIFT + R", hl.dsp.global("quickshell:recorder_region"))
 
 -- ==============================================================================
 -- KEYBOARD

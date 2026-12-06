@@ -240,6 +240,10 @@ Scope {
                             visible: TrayService.hasItems
                         }
 
+                        FocusIndicator {}
+
+                        RecorderIndicator {}
+
                         QuickSettingsButton {}
 
                         NotificationButton {}

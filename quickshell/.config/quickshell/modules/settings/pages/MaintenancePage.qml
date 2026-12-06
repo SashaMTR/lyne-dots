@@ -1,0 +1,251 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Layouts
+import qs.config
+import qs.services
+import "../rows/"
+import "../../../components/"
+
+// Settings › System › Maintenance: one place for the state of the machine,
+// the updates, the critical backup, SMART and USBGuard.
+ColumnLayout {
+    id: root
+
+    spacing: Config.spacing * 3
+
+    Component.onCompleted: {
+        MaintenanceService.refresh();
+        UsbGuardService.refresh();
+    }
+
+    readonly property var status: MaintenanceService.data
+    readonly property real diskPercent: (status.diskTotal ?? 0) > 0 ? (status.diskUsed / status.diskTotal) * 100 : 0
+
+    // ================= UPDATES =================
+    SettingsGroup {
+        title: I18n.tr("Updates")
+
+        SettingRow {
+            label: I18n.tr("System packages")
+            description: MaintenanceService.loading ? I18n.tr("Checking the repositories…") : MaintenanceService.totalUpdates === 0 ? I18n.tr("Everything is up to date") : I18n.tr("%1 repository and %2 AUR updates", MaintenanceService.repoUpdates, MaintenanceService.aurUpdates)
+            descriptionColor: MaintenanceService.totalUpdates > 0 ? Config.warningColor : Config.subtextColor
+            path: ""
+
+            leading: Text {
+                text: MaintenanceService.totalUpdates > 0 ? "󰚰" : "󰄬"
+                font.family: Config.font
+                font.pixelSize: Config.fontSizeIcon
+                color: MaintenanceService.totalUpdates > 0 ? Config.warningColor : Config.successColor
+            }
+
+            ActionButton {
+                icon: "󰑐"
+                text: I18n.tr("Check")
+                opacity: MaintenanceService.loading ? 0.6 : 1
+                onClicked: MaintenanceService.refresh()
+            }
+
+            ActionButton {
+                visible: MaintenanceService.totalUpdates > 0
+                icon: "󰚰"
+                text: I18n.tr("Update")
+                baseColor: Config.accentColor
+                hoverColor: Qt.lighter(Config.accentColor, 1.1)
+                textColor: Config.textReverseColor
+                onClicked: MaintenanceService.updateSystem()
+            }
+        }
+
+        InfoRow {
+            label: I18n.tr("Repositories")
+            value: MaintenanceService.repoUpdates + " " + I18n.trn("package", "packages", MaintenanceService.repoUpdates)
+        }
+
+        InfoRow {
+            label: "AUR"
+            value: MaintenanceService.aurUpdates + " " + I18n.trn("package", "packages", MaintenanceService.aurUpdates)
+        }
+    }
+
+    // ================= BACKUP =================
+    SettingsGroup {
+        title: I18n.tr("Critical backup")
+
+        SettingRow {
+            label: I18n.tr("Last backup")
+            description: MaintenanceService.backupPath === "" ? I18n.tr("No backup found") : MaintenanceService.ageText(status.backupAge ?? 0) + " · " + MaintenanceService.formatBytes(status.backupSize ?? 0)
+            descriptionColor: (status.backupAge ?? 0) > 86400 * 7 ? Config.warningColor : Config.subtextColor
+
+            leading: Text {
+                text: "󰁯"
+                font.family: Config.font
+                font.pixelSize: Config.fontSizeIcon
+                color: (status.backupAge ?? 0) > 86400 * 7 ? Config.warningColor : Config.accentColor
+            }
+
+            ActionButton {
+                icon: "󰆓"
+                text: I18n.tr("Back up now")
+                opacity: MaintenanceService.busy ? 0.6 : 1
+                onClicked: MaintenanceService.backup()
+            }
+
+            ActionButton {
+                icon: "󰉋"
+                text: I18n.tr("Open")
+                onClicked: MaintenanceService.openBackupFolder()
+            }
+        }
+
+        InfoRow {
+            label: I18n.tr("Archive")
+            value: MaintenanceService.backupPath !== "" ? MaintenanceService.backupPath.split("/").pop() : ""
+        }
+    }
+
+    // ================= DISK =================
+    SettingsGroup {
+        title: I18n.tr("Disk and health")
+
+        InfoRow {
+            label: I18n.tr("SMART")
+            value: MaintenanceService.smart
+        }
+
+        InfoRow {
+            label: I18n.tr("Disk")
+            value: MaintenanceService.formatBytes(status.diskUsed ?? 0) + " / " + MaintenanceService.formatBytes(status.diskTotal ?? 0) + " (" + Math.round(root.diskPercent) + "%)"
+        }
+
+        SettingRow {
+            label: I18n.tr("Package cache")
+            description: I18n.tr("Old downloaded packages kept by pacman")
+
+            leading: Text {
+                text: "󰋊"
+                font.family: Config.font
+                font.pixelSize: Config.fontSizeIcon
+                color: Config.subtextColor
+            }
+
+            ActionButton {
+                icon: "󰃢"
+                text: I18n.tr("Clean")
+                onClicked: MaintenanceService.cleanup()
+            }
+
+            Text {
+                text: MaintenanceService.formatBytes(status.pkgCache ?? 0)
+                font.family: Config.font
+                font.pixelSize: Config.fontSizeNormal
+                color: Config.subtextColor
+            }
+        }
+
+        SettingRow {
+            label: I18n.tr("Trash")
+            description: I18n.trn("%n item", "%n items", status.trashCount ?? 0)
+
+            leading: Text {
+                text: "󰩹"
+                font.family: Config.font
+                font.pixelSize: Config.fontSizeIcon
+                color: Config.subtextColor
+            }
+
+            ActionButton {
+                icon: "󰃢"
+                text: I18n.tr("Empty")
+                onClicked: MaintenanceService.emptyTrash()
+            }
+
+            Text {
+                text: MaintenanceService.formatBytes(status.trashSize ?? 0)
+                font.family: Config.font
+                font.pixelSize: Config.fontSizeNormal
+                color: Config.subtextColor
+            }
+        }
+    }
+
+    // ================= SYSTEM =================
+    SettingsGroup {
+        title: I18n.tr("System")
+
+        InfoRow {
+            label: I18n.tr("Failed services")
+            value: MaintenanceService.failedUnits === 0 ? I18n.tr("None") : String(MaintenanceService.failedUnits)
+        }
+
+        InfoRow {
+            label: I18n.tr("Reboot required")
+            value: MaintenanceService.rebootRequired ? I18n.tr("Yes") : I18n.tr("No")
+        }
+
+        InfoRow {
+            label: I18n.tr("Kernel")
+            value: status.kernel ?? ""
+        }
+    }
+
+    // ================= USBGUARD =================
+    SettingsGroup {
+        title: I18n.tr("USBGuard")
+        visible: UsbGuardService.available
+
+        InfoRow {
+            label: I18n.tr("Guard")
+            value: UsbGuardService.active ? I18n.tr("Active") : I18n.tr("Stopped")
+        }
+
+        InfoRow {
+            label: I18n.tr("Blocked devices")
+            value: String(UsbGuardService.blockedCount)
+        }
+
+        Repeater {
+            model: UsbGuardService.blocked
+
+            SettingRow {
+                required property var modelData
+
+                label: modelData.name
+                description: modelData.vendorProduct + (modelData.port !== "" ? " · " + modelData.port : "")
+
+                leading: Text {
+                    text: "󰕓"
+                    font.family: Config.font
+                    font.pixelSize: Config.fontSizeIcon
+                    color: Config.warningColor
+                }
+
+                ActionButton {
+                    icon: "󰄬"
+                    text: I18n.tr("Allow")
+                    baseColor: Config.accentColor
+                    hoverColor: Qt.lighter(Config.accentColor, 1.1)
+                    textColor: Config.textReverseColor
+                    onClicked: UsbGuardService.allow(modelData.id)
+                }
+            }
+        }
+
+        SettingRow {
+            visible: UsbGuardService.blockedCount === 0
+            label: I18n.tr("No blocked device")
+            description: I18n.tr("A popup appears when a new USB device is blocked by the guard")
+            path: ""
+        }
+    }
+
+    // ================= FEEDBACK =================
+    Text {
+        Layout.fillWidth: true
+        visible: MaintenanceService.lastError !== "" || MaintenanceService.message !== ""
+        text: MaintenanceService.lastError !== "" ? MaintenanceService.lastError : MaintenanceService.message
+        wrapMode: Text.WordWrap
+        font.family: Config.font
+        font.pixelSize: Config.fontSizeSmall
+        color: MaintenanceService.lastError !== "" ? Config.errorColor : Config.successColor
+    }
+}

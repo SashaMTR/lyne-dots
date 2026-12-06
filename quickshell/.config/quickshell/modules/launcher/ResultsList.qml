@@ -78,6 +78,33 @@ ListView {
                 text: term === "" ? I18n.tr("Type an expression, e.g. 2^10 or 5 km to mi") : I18n.tr("Calculating…")
             };
         }
+        if (mode === "windows") {
+            return {
+                icon: "󰖯",
+                text: term === "" ? I18n.tr("Type to search the open windows") : I18n.tr("No window matches “%1”", term)
+            };
+        }
+        if (mode === "files") {
+            if (LauncherService.filesError !== "")
+                return {
+                    icon: "\u{f0028}",
+                    text: LauncherService.filesError
+                };
+            if (LauncherService.filesLoading)
+                return {
+                    icon: "󰈙",
+                    text: I18n.tr("Searching…")
+                };
+            if (term === "")
+                return {
+                    icon: "󰈙",
+                    text: I18n.tr("Type a file name, a folder or a path")
+                };
+            return {
+                icon: "󰈙",
+                text: I18n.tr("No file matches “%1”", term)
+            };
+        }
         if (mode === "clipboard") {
             if (ClipboardService.missing)
                 return {

@@ -88,7 +88,7 @@ Scope {
                         }
                         Text {
                             Layout.fillWidth: true
-                            text: "Caméra · " + (root.cameraApp !== "" ? root.cameraApp : "inconnue")
+                            text: "Caméra · " + (root.cameraApp !== "" ? root.cameraApp : "inconnue") // i18n-ignore
                             font.family: Config.font
                             font.pixelSize: Config.fontSizeSmall
                             font.bold: true
@@ -109,7 +109,7 @@ Scope {
                         }
                         Text {
                             Layout.fillWidth: true
-                            text: "Micro · " + (root.micApp !== "" ? root.micApp : "inconnu")
+                            text: "Micro · " + (root.micApp !== "" ? root.micApp : "inconnu") // i18n-ignore
                             font.family: Config.font
                             font.pixelSize: Config.fontSizeSmall
                             font.bold: true

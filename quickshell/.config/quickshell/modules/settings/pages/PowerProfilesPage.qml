@@ -125,6 +125,53 @@ ColumnLayout {
         }
     }
 
+    // Lenovo's EC stops charging around 80% (BatteryCareService). The value
+    // lives in the EC and survives reboots; the switch writes it through sudo.
+    SettingsGroup {
+        title: I18n.tr("Battery care")
+        visible: BatteryService.hasBattery && BatteryCareService.available
+
+        SettingRow {
+            label: I18n.tr("Limit charging to 80%")
+            description: I18n.tr("Keeps the battery out of the top range and prolongs its life. Charging pauses near 80% and resumes if it drops below.")
+
+            leading: Text {
+                text: BatteryCareService.enabled ? "󰂀" : "󰂄"
+                font.family: Config.font
+                font.pixelSize: Config.fontSizeIcon
+                color: BatteryCareService.enabled ? Config.successColor : Config.subtextColor
+            }
+
+            QsSwitch {
+                checked: BatteryCareService.enabled
+                onToggled: {
+                    BatteryCareService.setEnabled(checked);
+                    checked = Qt.binding(() => BatteryCareService.enabled);
+                }
+            }
+        }
+
+        InfoRow {
+            label: I18n.tr("State")
+            value: BatteryCareService.stateText
+        }
+
+        InfoRow {
+            label: I18n.tr("Charge")
+            value: BatteryCareService.level + "%"
+        }
+
+        InfoRow {
+            label: I18n.tr("Cycles")
+            value: BatteryCareService.cycles > 0 ? BatteryCareService.cycles : "—"
+        }
+
+        InfoRow {
+            label: I18n.tr("Health")
+            value: BatteryCareService.health > 0 ? BatteryCareService.health + "%" : "—"
+        }
+    }
+
     SettingsGroup {
         title: I18n.tr("Quick Settings")
         visible: PowerProfileService.available

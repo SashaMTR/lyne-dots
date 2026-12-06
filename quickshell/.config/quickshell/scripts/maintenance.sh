@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+# Maintenance helpers for Settings › System › Maintenance. The status is
+# JSON so the QML side doesn't have to parse several commands.
+set -u
+export LC_ALL=C
+
+status_dir="$HOME/linux-migration"
+backup_dir="$status_dir/backups/auto"
+aur_helper="${2:-yay}"
+
+json_status() {
+    local repo=0 aur=0
+    local repo_out=""
+    if command -v checkupdates >/dev/null 2>&1; then
+        repo_out=$(timeout 45 checkupdates 2>/dev/null || true)
+        repo=$(printf '%s\n' "$repo_out" | sed '/^$/d' | wc -l)
+    fi
+    local helper
+    for helper in "$aur_helper" paru yay; do
+        if command -v "$helper" >/dev/null 2>&1; then
+            aur=$(timeout 45 "$helper" -Qua 2>/dev/null | sed '/^$/d' | wc -l)
+            break
+        fi
+    done
+
+    local backup="" backup_age=0 backup_size=0
+    backup=$(ls -t "$backup_dir"/critical-*.tar.gz 2>/dev/null | head -1 || true)
+    if [ -n "$backup" ] && [ -e "$backup" ]; then
+        backup_age=$(( $(date +%s) - $(stat -c %Y "$backup") ))
+        backup_size=$(stat -c %s "$backup")
+    fi
+
+    local smart="unknown"
+    if command -v smartctl >/dev/null 2>&1; then
+        local smart_out
+        smart_out=$(sudo -n smartctl -H /dev/nvme0n1 2>/dev/null || true)
+        case "$smart_out" in
+            *"PASSED"*) smart="PASSED" ;;
+            *"FAILED"*) smart="FAILED" ;;
+        esac
+    fi
+
+    local failed_system failed_user
+    failed_system=$(systemctl --failed --no-legend --no-pager 2>/dev/null | sed '/^$/d' | wc -l)
+    failed_user=$(systemctl --user --failed --no-legend --no-pager 2>/dev/null | sed '/^$/d' | wc -l)
+
+    local reboot=0
+    if [ -e /run/reboot-required ] || [ -e /var/run/reboot-required ]; then
+        reboot=1
+    fi
+    local running pkg
+    running=$(uname -r)
+    pkg=$(pacman -Q linux-cachyos 2>/dev/null | awk '{print $2}')
+    if [ -n "$pkg" ] && [[ "$running" != "$pkg"* ]]; then
+        reboot=1
+    fi
+
+    local disk_used disk_total disk_free
+    read -r disk_used disk_total disk_free <<<"$(df -B1 / | awk 'NR==2 {print $3, $2, $4}')"
+
+    local trash_size=0 trash_count=0 pkg_cache=0
+    if command -v du >/dev/null 2>&1; then
+        trash_size=$(du -sb "$HOME/.local/share/Trash" 2>/dev/null | cut -f1)
+        pkg_cache=$(du -sb /var/cache/pacman/pkg 2>/dev/null | cut -f1)
+    fi
+    if command -v gio >/dev/null 2>&1; then
+        trash_count=$(gio trash --list 2>/dev/null | sed '/^$/d' | wc -l)
+    fi
+
+    jq -n \
+        --argjson repo "$repo" \
+        --argjson aur "$aur" \
+        --arg backup "$backup" \
+        --argjson backupAge "$backup_age" \
+        --argjson backupSize "$backup_size" \
+        --arg smart "$smart" \
+        --argjson failedSystem "$failed_system" \
+        --argjson failedUser "$failed_user" \
+        --argjson reboot "$reboot" \
+        --argjson diskUsed "${disk_used:-0}" \
+        --argjson diskTotal "${disk_total:-0}" \
+        --argjson diskFree "${disk_free:-0}" \
+        --argjson trashSize "${trash_size:-0}" \
+        --argjson trashCount "${trash_count:-0}" \
+        --argjson pkgCache "${pkg_cache:-0}" \
+        --arg kernel "$running" \
+        --argjson uptime "$(cut -d. -f1 /proc/uptime)" \
+        '{repo: $repo, aur: $aur, backup: $backup, backupAge: $backupAge, backupSize: $backupSize, smart: $smart, failedSystem: $failedSystem, failedUser: $failedUser, reboot: $reboot, diskUsed: $diskUsed, diskTotal: $diskTotal, diskFree: $diskFree, trashSize: $trashSize, trashCount: $trashCount, pkgCache: $pkgCache, kernel: $kernel, uptime: $uptime}'
+}
+
+case "${1:-}" in
+    status)
+        json_status
+        ;;
+    cleanup)
+        if command -v paccache >/dev/null 2>&1; then
+            sudo -n paccache -rk1 >/dev/null 2>&1 || true
+        fi
+        sudo -n journalctl --vacuum-size=256M >/dev/null 2>&1 || true
+        echo "ok"
+        ;;
+    empty-trash)
+        if command -v gio >/dev/null 2>&1; then
+            gio trash --empty >/dev/null 2>&1 || true
+        fi
+        echo "ok"
+        ;;
+    backup)
+        if [ -x /usr/local/bin/backup-critical-configs.sh ]; then
+            sudo -n /usr/local/bin/backup-critical-configs.sh 2>&1 | tail -n 2
+        elif [ -x "$status_dir/backup-critical-configs.sh" ]; then
+            bash "$status_dir/backup-critical-configs.sh" 2>&1 | tail -n 2
+        else
+            echo "backup script not found" >&2
+            exit 1
+        fi
+        ;;
+    *)
+        echo "usage: maintenance.sh status [aur-helper] | cleanup | empty-trash | backup" >&2
+        exit 2
+        ;;
+esac

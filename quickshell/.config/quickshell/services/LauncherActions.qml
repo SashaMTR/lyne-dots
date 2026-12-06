@@ -49,6 +49,22 @@ Singleton {
             run: () => LauncherService.toggleMode("clipboard")
         },
         {
+            id: "record-screen",
+            name: RecorderService.recording ? I18n.tr("Stop the recording") : I18n.tr("Record the screen"),
+            comment: RecorderService.recording ? I18n.tr("%1 · %2", RecorderService.formatted, RecorderService.fileName) : I18n.tr("Full screen, system audio, saved in Vidéos/Enregistrements"),
+            glyph: "󰻂",
+            keywords: ["record", "capture", "video", "screen"],
+            run: () => RecorderService.toggle()
+        },
+        {
+            id: "record-region",
+            name: I18n.tr("Record a screen region"),
+            comment: I18n.tr("Select an area with the mouse, then record it"),
+            glyph: "󰩬",
+            keywords: ["record", "region", "area", "video"],
+            run: () => RecorderService.startRegion()
+        },
+        {
             id: "wallpaper",
             name: I18n.tr("Random wallpaper"),
             comment: I18n.tr("Pick another wallpaper from your library"),
@@ -82,6 +98,14 @@ Singleton {
             glyph: VpnKeepAwakeService.active ? "\u{f023}" : "\u{f09c}",
             keywords: ["vpn", "xray", "awake", "lid", "veille", "suspend"],
             run: () => VpnKeepAwakeService.toggle()
+        },
+        {
+            id: "focus",
+            name: FocusService.active ? I18n.tr("Stop the focus timer") : I18n.tr("Start a focus timer"),
+            comment: FocusService.active ? I18n.tr("%1 · %2 left", FocusService.label, FocusService.formatted) : I18n.tr("25 minutes without notifications, then a 5 minute break"),
+            glyph: "󰔛",
+            keywords: ["pomodoro", "focus", "timer", "concentration", "study"],
+            run: () => FocusService.toggle()
         },
         {
             id: "night-light",

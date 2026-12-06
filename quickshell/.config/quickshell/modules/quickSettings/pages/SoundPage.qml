@@ -43,6 +43,27 @@ Item {
             current: AudioService.source
             isSink: false
         }
+
+        // Per-app volume and mute, for every app currently playing sound
+        Card {
+            visible: AudioService.appStreams.length > 0
+            Layout.fillWidth: true
+
+            CardHeader {
+                icon: "󰓃"
+                title: I18n.tr("Applications")
+                subtitle: I18n.trn("%n app", "%n apps", AudioService.appStreams.length)
+            }
+
+            Repeater {
+                model: AudioService.appStreams
+
+                AppVolumeRow {
+                    required property var modelData
+                    stream: modelData
+                }
+            }
+        }
     }
 
     component DeviceSection: Card {

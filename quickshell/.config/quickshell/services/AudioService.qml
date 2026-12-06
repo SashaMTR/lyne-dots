@@ -29,6 +29,14 @@ Singleton {
     readonly property bool micInUse: micStreams.length > 0
     readonly property var micApps: [...new Set(micStreams.map(n => n.properties["application.name"] || n.name))]
 
+    // Playback streams: one per app that is currently making sound. They
+    // need a bound node for their volume and mute properties.
+    readonly property var _playbackNodes: Pipewire.nodes.values.filter(n => n.isStream && n.isSink && n.audio)
+    PwObjectTracker {
+        objects: root._playbackNodes
+    }
+    readonly property var appStreams: _playbackNodes.filter(n => n.properties["media.class"] === "Stream/Output/Audio" || n.properties["media.class"] === undefined)
+
     // Hardware devices (streams from apps are left out)
     readonly property var sinks: Pipewire.nodes.values.filter(n => n.audio && n.isSink && !n.isStream)
     readonly property var sources: Pipewire.nodes.values.filter(n => n.audio && !n.isSink && !n.isStream)
@@ -48,6 +56,35 @@ Singleton {
         if (name.includes("headphone") || name.includes("headset") || name.includes("bluez"))
             return "\u{f02cb}"; // md-headphones
         return "\u{f04c3}"; // md-speaker
+    }
+
+
+    // Name an app stream: PipeWire's application.name is the friendliest
+    function streamName(node): string {
+        return node?.properties["application.name"] || node?.properties["media.name"] || node?.description || node?.name || I18n.tr("Application");
+    }
+
+    function streamIcon(node): string {
+        const name = (streamName(node) + " " + (node?.properties["application.process.binary"] ?? "")).toLowerCase();
+        if (name.includes("firefox") || name.includes("zen") || name.includes("chrome") || name.includes("chromium"))
+            return "\u{f02d1}"; // md-web
+        if (name.includes("mpv") || name.includes("vlc") || name.includes("spotify") || name.includes("music"))
+            return "\u{f075a}"; // md-music
+        if (name.includes("discord") || name.includes("telegram") || name.includes("whatsapp"))
+            return "\u{f04d3}"; // md-chat
+        return "\u{f057e}"; // md-volume_high
+    }
+
+    function setStreamVolume(node, newVolume: real): void {
+        if (node?.audio) {
+            node.audio.muted = false;
+            node.audio.volume = Math.max(0, Math.min(1.5, newVolume));
+        }
+    }
+
+    function toggleStreamMute(node): void {
+        if (node?.audio)
+            node.audio.muted = !node.audio.muted;
     }
 
     function setDefaultSink(node) {
