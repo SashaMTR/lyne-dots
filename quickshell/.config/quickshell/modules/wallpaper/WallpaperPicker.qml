@@ -96,6 +96,7 @@ PanelWindow {
         case Qt.Key_1:
         case Qt.Key_2:
         case Qt.Key_3:
+        case Qt.Key_4:
             if (!(event.modifiers & Qt.AltModifier) || event.key - Qt.Key_1 >= filters.length)
                 return;
             WallpaperPickerService.setFilter(filters[event.key - Qt.Key_1].id);
