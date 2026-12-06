@@ -52,11 +52,59 @@ Singleton {
             icon: "\u{f02d1}"
         },
         {
+            id: "themes",
+            label: I18n.tr("Themes"),
+            icon: "\u{f03d8}"
+        },
+        {
             id: "theme",
             label: I18n.tr("Theme"),
             icon: "\u{f03d8}"
         }
     ]
+
+    // Dominant colors of a wallpaper (three hex strings), cached. The picker
+    // asks for the selected one; the script works on the cached thumbnail.
+    property var palettes: ({})
+    property string _palettePath: ""
+    property string _runningPath: ""
+    property string _palettePending: ""
+    readonly property string paletteScript: Qt.resolvedUrl("../scripts/wallpaper-palette.sh").toString().replace("file://", "")
+
+    function palette(path: string): var {
+        if (!path)
+            return [];
+        const cached = palettes[path];
+        if (cached !== undefined)
+            return cached;
+        _queuePalette(path);
+        return [];
+    }
+
+    function _queuePalette(path: string) {
+        if (paletteProc.running) {
+            _palettePending = path;
+            return;
+        }
+        // The thumbnail is small and exists for images and videos alike once
+        // it has been made; for an image, fall back to the full still.
+        const thumb = WallpaperService.thumbSource(path);
+        const still = thumb !== "" ? thumb.replace("file://", "") : WallpaperService.posterOf(path);
+        if (!still) {
+            _palettePending = path;
+            return;
+        }
+        _palettePath = path;
+        _runningPath = path;
+        paletteProc.command = [paletteScript, still];
+        paletteProc.running = true;
+    }
+
+    function _storePalette(path: string, colors: var) {
+        const next = Object.assign({}, palettes);
+        next[path] = colors;
+        palettes = next;
+    }
 
     // Themes made from the wallpaper (auto mode) have no folder of their own
     readonly property string themeName: ThemeService.isAutoMode ? "" : ThemeService.currentThemeName
@@ -64,6 +112,8 @@ Singleton {
     // WallpaperService.themeWallpapers, which follows the theme open in
     // Settings › Theme
     property var themeWallpapers: []
+    // Every generated theme wallpaper, for the Themes tab
+    property var allThemeWallpapers: []
 
     readonly property var source: {
         switch (filter) {
@@ -71,6 +121,8 @@ Singleton {
             return WallpaperService.wallpapers.filter(w => WallpaperService.isFavorite(w));
         case "theme":
             return themeWallpapers;
+        case "themes":
+            return allThemeWallpapers;
         default:
             {
                 const favorites = WallpaperService.wallpapers.filter(w => WallpaperService.isFavorite(w));
@@ -155,6 +207,11 @@ Singleton {
         filter = saved === "theme" && themeName === "" ? "all" : saved;
         WallpaperService.refreshWallpapers();
         _listThemeWallpapers();
+        _listAllThemeWallpapers();
+        // With no personal wallpapers, show the generated themes instead of
+        // an empty All tab; the All tab is one click away.
+        if (saved === "all" && WallpaperService.wallpapers.length === 0)
+            filter = "themes";
         visible = true;
         selectCurrent();
         _centerOnLoad = true;
@@ -262,6 +319,83 @@ Singleton {
         listThemeProc.running = true;
     }
 
+    function _listAllThemeWallpapers() {
+        listAllThemesProc._buffer = [];
+        listAllThemesProc.command = ["bash", "-c", "ls -1 \"$1\"/*/*.{" + WallpaperService.listGlob + "} 2>/dev/null | sort", "bash", WallpaperService.themeWallpaperDir];
+        listAllThemesProc.running = true;
+    }
+
+    Process {
+        id: listAllThemesProc
+
+        property var _buffer: []
+
+        stdout: SplitParser {
+            onRead: data => {
+                if (data.trim() !== "")
+                    listAllThemesProc._buffer.push(data.trim());
+            }
+        }
+        onExited: {
+            root.allThemeWallpapers = _buffer;
+            if (root._centerOnLoad && root.filter === "themes") {
+                const i = _buffer.indexOf(WallpaperService.currentWallpaper);
+                if (i >= 0) {
+                    root.selectedIndex = i;
+                    root._heldPath = WallpaperService.currentWallpaper;
+                }
+            }
+        }
+    }
+
+    Process {
+        id: paletteProc
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let colors = text.trim().split(/\s+/).filter(c => /^#[0-9a-fA-F]{6}$/.test(c)).slice(0, 3);
+                if (colors.length === 0) {
+                    root._storePalette(root._runningPath, []);
+                    return;
+                }
+                const lum = c => parseInt(c.substring(1, 3), 16) * 0.299 + parseInt(c.substring(3, 5), 16) * 0.587 + parseInt(c.substring(5, 7), 16) * 0.114;
+                colors = colors.slice().sort((a, b) => lum(a) - lum(b));
+                while (colors.length < 3)
+                    colors.push(colors[colors.length - 1]);
+                root._storePalette(root._runningPath, colors);
+            }
+        }
+        onExited: {
+            root._palettePath = "";
+            if (root._palettePending !== "") {
+                const next = root._palettePending;
+                root._palettePending = "";
+                root._queuePalette(next);
+            }
+        }
+    }
+
+    // A video's poster or a thumbnail can appear after the palette was asked
+    Connections {
+        target: WallpaperService
+
+        function onThumbsChanged() {
+            if (root._palettePending !== "") {
+                const next = root._palettePending;
+                root._palettePending = "";
+                root._queuePalette(next);
+            }
+        }
+
+        function onPostersChanged() {
+            if (root._palettePending !== "") {
+                const next = root._palettePending;
+                root._palettePending = "";
+                root._queuePalette(next);
+            }
+        }
+    }
+
     Process {
         id: listThemeProc
 
@@ -275,8 +409,13 @@ Singleton {
         }
         onExited: {
             root.themeWallpapers = _buffer;
-            if (root._centerOnLoad && root.filter === "theme")
-                root.selectCurrent();
+            if (root._centerOnLoad && root.filter === "theme") {
+                const i = _buffer.indexOf(WallpaperService.currentWallpaper);
+                if (i >= 0) {
+                    root.selectedIndex = i;
+                    root._heldPath = WallpaperService.currentWallpaper;
+                }
+            }
         }
     }
 
@@ -320,6 +459,8 @@ Singleton {
         function onThemeWallpapersGenerated(themeName: string, ok: bool) {
             if (themeName === root.themeName)
                 root._listThemeWallpapers();
+            if (root.visible)
+                root._listAllThemeWallpapers();
         }
     }
 
@@ -348,6 +489,26 @@ Singleton {
 
         function toggle(): void {
             root.toggle();
+        }
+
+        function next(): void {
+            root.move(1);
+        }
+
+        function prev(): void {
+            root.move(-1);
+        }
+
+        function apply(): void {
+            root.applySelected();
+        }
+
+        function setFilter(id: string): void {
+            root.setFilter(id);
+        }
+
+        function paletteCache(): string {
+            return JSON.stringify(root.palettes);
         }
     }
 }

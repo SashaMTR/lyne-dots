@@ -21,6 +21,10 @@ Item {
     // Outlined in a surface color when not the current one (the wallpaper
     // picker's keyboard focus)
     property bool highlighted: false
+    // Border color of the highlighted state (the picker uses a light one)
+    property color highlightColor: Config.surface3Color
+    // The check badge of the wallpaper in use (the picker hides it)
+    property bool showCurrentBadge: true
     property bool selected: false
     // Page is in multi-select mode: clicks toggle the selection
     property bool selecting: false
@@ -288,7 +292,7 @@ Item {
         radius: Config.radiusLarge
         color: "transparent"
         border.width: root.current || root.highlighted ? 2 : 0
-        border.color: root.current ? Config.accentColor : Config.surface3Color
+        border.color: root.current ? Config.accentColor : root.highlightColor
     }
 
     // Pulse of a new wallpaper
@@ -335,7 +339,7 @@ Item {
     }
 
     Rectangle {
-        visible: root.current && root.badge === ""
+        visible: root.current && root.badge === "" && root.showCurrentBadge
         x: Config.padding
         y: Config.padding
         width: root.badgeSize
