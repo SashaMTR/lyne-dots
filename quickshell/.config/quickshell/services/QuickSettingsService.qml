@@ -195,6 +195,15 @@ Singleton {
             toggle: () => IdleService.toggleCaffeine()
         },
         Tile {
+            tileId: "vpnKeepAwake"
+            label: I18n.tr("VPN awake")
+            // md-lock / md-lock_open
+            icon: VpnKeepAwakeService.active ? "\u{f023}" : "\u{f09c}"
+            status: VpnKeepAwakeService.active ? I18n.tr("Sleep blocked") : I18n.tr("Off")
+            active: VpnKeepAwakeService.active
+            toggle: () => VpnKeepAwakeService.toggle()
+        },
+        Tile {
             tileId: "powerProfile"
             label: I18n.tr("Power profile")
             icon: PowerProfileService.icon(PowerProfileService.profile)

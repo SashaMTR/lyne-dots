@@ -76,6 +76,14 @@ Singleton {
             run: () => IdleService.toggleCaffeine()
         },
         {
+            id: "vpn-keepawake",
+            name: VpnKeepAwakeService.active ? I18n.tr("Turn off VPN keep-awake") : I18n.tr("Keep awake for VPN"),
+            comment: VpnKeepAwakeService.active ? I18n.tr("The lid won't suspend; the VPN stays reachable") : I18n.tr("Block lid suspend while the VPN server is needed"),
+            glyph: VpnKeepAwakeService.active ? "\u{f023}" : "\u{f09c}",
+            keywords: ["vpn", "xray", "awake", "lid", "veille", "suspend"],
+            run: () => VpnKeepAwakeService.toggle()
+        },
+        {
             id: "night-light",
             name: BrightnessService.nightLightEnabled ? I18n.tr("Turn off Night light") : I18n.tr("Turn on Night light"),
             comment: BrightnessService.nightLightEnabled ? I18n.tr("The screen is warmer") : I18n.tr("Warmer colors for the evening"),
