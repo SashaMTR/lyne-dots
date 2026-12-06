@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Manual VPN keep-awake: block lid suspend while the Xray server is needed.
+set -uo pipefail
+unit=vpn-keepawake.service
+
+notify() {
+    notify-send -a "VPN" "$1" "$2" 2>/dev/null || true
+}
+
+on_ac() {
+    local p
+    for p in /sys/class/power_supply/A*/online; do
+        [ -r "$p" ] || continue
+        [ "$(cat "$p")" = "1" ] && return 0
+    done
+    return 1
+}
+
+case "${1:-status}" in
+    on)
+        if ! on_ac && [ "${2:-}" != "--force" ]; then
+            echo "Sur batterie : la veille reste possible. Utilise 'vpn-keepawake on --force' pour la bloquer quand même."
+            notify "VPN keep-awake" "Sur batterie : veille non bloquée (utiliser --force en CLI)"
+            exit 1
+        fi
+        if systemctl --user start "$unit" 2>/dev/null; then
+            notify "VPN keep-awake" "Veille bloquée : le serveur VPN reste joignable"
+            if on_ac; then
+                echo "VPN keep-awake actif (secteur)"
+            else
+                echo "VPN keep-awake actif (batterie, forcé)"
+            fi
+        else
+            notify "VPN keep-awake" "Échec de l'activation"
+            echo "Échec de l'activation de $unit" >&2
+            exit 1
+        fi
+        ;;
+    off)
+        systemctl --user stop "$unit" 2>/dev/null || true
+        notify "VPN keep-awake" "Veille autorisée"
+        echo "VPN keep-awake arrêté"
+        ;;
+    status)
+        state=$(systemctl --user is-active "$unit" 2>/dev/null || true)
+        clients=$(ss -Htn state established '( sport = :443 )' 2>/dev/null | wc -l)
+        if on_ac; then power=secteur; else power=batterie; fi
+        echo "mode: ${state:-inactive}"
+        echo "alimentation: $power"
+        echo "connexions VPN (443): $clients"
+        systemd-inhibit --list --no-pager 2>/dev/null | grep -i 'vpn' | head -3 || true
+        ;;
+    *)
+        echo "usage: vpn-keepawake [on [--force]|off|status]" >&2
+        exit 1
+        ;;
+esac

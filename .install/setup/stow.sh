@@ -25,13 +25,14 @@ STOW_DIRS=(
     "zsh"           # Shell
     "tmux"          # Multiplexer
     "local"         # Local scripts
+    "systemd"       # User services (VPN keep-awake)
     "fastfetch"     # System info
     "kde"           # KDE globals (terminal, fonts, icons)
     "theming"       # Qt5/Qt6/GTK theme configuration
 )
 
 # Linked on every install: the shell itself and the lyne CLI
-STOW_ALWAYS=(hyprland quickshell local)
+STOW_ALWAYS=(hyprland quickshell local systemd)
 
 # The packages that come with an installer category (none for the others)
 stow_category_packages() {
@@ -139,6 +140,7 @@ check_stow() {
 create_dirs() {
     log_info "Creating required directories..."
     mkdir -p "$HOME/.config"
+    mkdir -p "$HOME/.config/systemd/user"
     mkdir -p "$HOME/.local/scripts"
     mkdir -p "$HOME/.local/bin"
 }
@@ -170,6 +172,9 @@ get_stow_targets() {
             for file in "$DOTFILES_DIR/local/.local/bin"/*; do
                 [[ -e "$file" ]] && targets+=("$HOME/.local/bin/$(basename "$file")")
             done
+            ;;
+        "systemd")
+            targets+=("$HOME/.config/systemd/user/vpn-keepawake.service")
             ;;
         "kde")
             targets+=("$HOME/.config/kdeglobals")

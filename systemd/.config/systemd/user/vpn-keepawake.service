@@ -1,0 +1,13 @@
+[Unit]
+Description=VPN keep-awake (block lid suspend)
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/systemd-inhibit --what=sleep:handle-lid-switch --mode=block --who=VPN --why="Mode VPN keep-awake" /usr/bin/sleep infinity
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=graphical-session.target

@@ -38,7 +38,7 @@ Singleton {
     }
 
     function toggle(): void {
-        Quickshell.execDetached(["/usr/local/bin/vpn-keepawake", active ? "off" : "on"]);
+        Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/vpn-keepawake", active ? "off" : "on"]);
         afterToggle.start();
     }
 
