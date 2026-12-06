@@ -88,18 +88,12 @@ Singleton {
     // ========================================================================
 
     function lock() {
-        if (!locked) {
-            console.log("[Lock] Locking screen");
-            screen = Hyprland.focusedMonitor?.name ?? "";
-            buffer = "";
-            attempts = 0;
-            failed = false;
-            failMessage = "";
-            authenticating = false;
-            _pendingPassword = "";
-            locked = true;
-            checkCapsLock();
-        }
+        // The Quickshell WlSessionLock crashes on DPMS transitions with this
+        // setup. hyprlock implements the same ext-session-lock protocol and
+        // survives screen off/on. Keep LockService.locked false so the old
+        // WlSessionLock loader never activates.
+        console.log("[Lock] Launching hyprlock");
+        Quickshell.execDetached(["hyprlock"]);
     }
 
     function unlock() {
