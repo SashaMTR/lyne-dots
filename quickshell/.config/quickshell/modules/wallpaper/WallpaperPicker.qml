@@ -36,7 +36,21 @@ PanelWindow {
     // Color source used when applying: "auto" (matugen from the wallpaper)
     // or "preset:<theme>". Default is the Mono preset, matching the default
     // generated wallpaper.
-    readonly property string defaultPreset: "mono"
+    // Follow the selected wallpaper's brightness: dark themes on dark,
+    // light themes on light. The fallback is the current theme's mode while
+    // the palette is being read.
+    readonly property bool wallpaperDark: {
+        if (palette.length === 0)
+            return ThemeService.isDarkMode;
+        let sum = 0;
+        for (let i = 0; i < palette.length; i++) {
+            const c = Qt.color(palette[i]);
+            sum += 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
+        }
+        return sum / palette.length < 0.5;
+    }
+    readonly property string wallpaperScheme: wallpaperDark ? "dark" : "light"
+    readonly property string defaultPreset: wallpaperDark ? "mono" : "mono-light"
     property string colorChoice: "auto"
     // Auto, Default (Mono) and every preset as visible swatch cards. Clicking
     // one applies its colors immediately so the change is seen right away.
@@ -55,9 +69,12 @@ PanelWindow {
             }
         ];
         const names = ThemeService.availableThemes;
+        const want = wallpaperDark ? "dark" : "light";
         for (let i = 0; i < names.length; i++) {
             const name = names[i];
             if (name === defaultPreset)
+                continue;
+            if ((ThemeService.themePreviews[name]?.variant ?? "dark") !== want)
                 continue;
             out.push({
                 id: "preset:" + name,
@@ -86,9 +103,18 @@ PanelWindow {
         WallpaperPickerService.hide();
     }
 
-    // Colors are applied live by selecting a swatch; applying only sets the
-    // wallpaper and closes.
+    // Colors are applied live by selecting a swatch; applying sets the final
+    // theme (in case nothing was clicked yet), then the wallpaper and closes.
     function applySelected() {
+        const target = WallpaperPickerService.selectedPath;
+        if (colorChoice === "auto") {
+            ThemeService.setAutoMode(false);
+            if (target !== "")
+                ThemeService.runMatugen(target, wallpaperScheme);
+        } else {
+            const name = colorChoice.startsWith("preset:") ? colorChoice.substring(7) : defaultPreset;
+            ThemeService.setPresetMode(name, true);
+        }
         WallpaperPickerService.applySelected();
         hide();
     }
@@ -99,14 +125,23 @@ PanelWindow {
             ThemeService.setAutoMode(false);
             const path = WallpaperPickerService.selectedPath;
             if (path !== "")
-                ThemeService.runMatugen(path);
+                ThemeService.runMatugen(path, wallpaperScheme);
         } else {
             const name = action.startsWith("preset:") ? action.substring(7) : defaultPreset;
             ThemeService.setPresetMode(name, true);
         }
     }
 
-    // While browsing in Auto, follow the selected wallpaper's colors
+    function syncColorChoice() {
+        if (ThemeService.isAutoMode) {
+            colorChoice = "auto";
+        } else {
+            const current = "preset:" + ThemeService.currentThemeName;
+            colorChoice = colorOptions.some(o => o.id === current) ? current : "preset:" + defaultPreset;
+        }
+    }
+
+    // While browsing in Auto, follow the selected wallpaper's colors and mode
     onSelectedPathChanged: {
         if (colorChoice === "auto" && selectedPath !== "")
             autoPreviewTimer.restart();
@@ -118,8 +153,28 @@ PanelWindow {
         interval: 450
         onTriggered: {
             if (colorChoice === "auto" && root.selectedPath !== "")
-                ThemeService.runMatugen(root.selectedPath);
+                ThemeService.runMatugen(root.selectedPath, root.wallpaperScheme);
         }
+    }
+
+    // Dark wallpaper -> only dark presets (and Mono default); light wallpaper
+    // -> only light presets (and Mono Light). A palette that resolves later
+    // refreshes Auto; a filtered-out preset falls back to the new Default
+    // (without applying until the user clicks or validates).
+    onWallpaperDarkChanged: {
+        if (shown && colorChoice === "auto" && selectedPath !== "")
+            ThemeService.runMatugen(selectedPath, wallpaperScheme);
+    }
+
+    onColorOptionsChanged: {
+        if (!shown)
+            return;
+        if (colorChoice === "auto" && !ThemeService.isAutoMode) {
+            syncColorChoice();
+            return;
+        }
+        if (colorChoice !== "auto" && !colorOptions.some(o => o.id === colorChoice))
+            colorChoice = "preset:" + defaultPreset;
     }
 
     function handleKey(event) {
@@ -736,7 +791,7 @@ PanelWindow {
 
     onShownChanged: {
         if (shown) {
-            colorChoice = ThemeService.isAutoMode ? "auto" : "preset:" + ThemeService.currentThemeName;
+            syncColorChoice();
             Qt.callLater(() => search.forceActiveFocus());
         } else {
             search.text = "";
@@ -745,8 +800,10 @@ PanelWindow {
 
     Component.onCompleted: {
         WindowManagerService.popupMapped("WallpaperPicker");
-        if (shown)
+        if (shown) {
+            syncColorChoice();
             Qt.callLater(() => search.forceActiveFocus());
+        }
     }
     Component.onDestruction: WindowManagerService.popupUnmapped("WallpaperPicker")
 

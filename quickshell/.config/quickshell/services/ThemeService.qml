@@ -238,9 +238,15 @@ Singleton {
 
     // A video wallpaper gives its colors through its poster
     // (wallpaper-poster.sh prints an image's own path)
-    function runMatugen(wallpaperPath: string) {
-        console.log("[Theme] Running matugen on:", wallpaperPath);
-        matugenProc.run(["sh", "-c", "still=$(\"$1\" \"$2\") || exit 1; shift 2; exec matugen image \"$still\" \"$@\"", "sh", WallpaperService.posterScript, wallpaperPath, "-m", colorScheme, "-c", matugenConfigPath, "--prefer", "saturation"]);
+    function runMatugen(wallpaperPath, scheme = "") {
+        if (scheme !== "" && scheme !== colorScheme) {
+            colorScheme = scheme;
+            setState("theme.scheme", scheme);
+            _applyGtkThemeSwitch();
+        }
+        const mode = scheme !== "" ? scheme : colorScheme;
+        console.log("[Theme] Running matugen on:", wallpaperPath, "scheme:", mode);
+        matugenProc.run(["sh", "-c", "still=$(\"$1\" \"$2\") || exit 1; shift 2; exec matugen image \"$still\" \"$@\"", "sh", WallpaperService.posterScript, wallpaperPath, "-m", mode, "-c", matugenConfigPath, "--prefer", "saturation"]);
     }
 
     function listThemes() {
