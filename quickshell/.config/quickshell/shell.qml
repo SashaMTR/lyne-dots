@@ -90,8 +90,7 @@ ShellRoot {
 
         onIsIdleChanged: {
             if (isIdle) {
-                console.log("[Idle] DPMS timeout, locking and displays off");
-                IdleService.lock();
+                console.log("[Idle] DPMS timeout, displays off");
                 IdleService.dpmsOff();
             } else {
                 console.log("[Idle] User returned, displays on");
