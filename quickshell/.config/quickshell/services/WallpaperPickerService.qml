@@ -58,7 +58,7 @@ Singleton {
         },
         {
             id: "theme",
-            label: I18n.tr("Theme"),
+            label: I18n.tr("This theme"),
             icon: "\u{f03d8}"
         }
     ]

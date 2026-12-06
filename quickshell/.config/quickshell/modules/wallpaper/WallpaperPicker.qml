@@ -81,6 +81,12 @@ PanelWindow {
         case Qt.Key_Backtab:
             WallpaperPickerService.move(-1);
             break;
+        case Qt.Key_PageUp:
+            WallpaperPickerService.move(-5);
+            break;
+        case Qt.Key_PageDown:
+            WallpaperPickerService.move(5);
+            break;
         case Qt.Key_Home:
             WallpaperPickerService.selectFirst();
             break;
