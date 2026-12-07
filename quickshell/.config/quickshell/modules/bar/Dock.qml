@@ -64,7 +64,7 @@ Scope {
                 width: Math.min(dock.width - Config.spacing * 2, row.implicitWidth + Config.padding * 4)
                 height: dock.height - Config.padding * 2
                 radius: Config.radiusLarge
-                color: Config.cardColor
+                color: Config.barBackground === "glass" ? Qt.alpha(Config.surface0Color, 0.55) : Config.cardColor
                 border.width: Config.barBackground === "glass" ? 1 : 0
                 border.color: Config.barGlassBorder
 

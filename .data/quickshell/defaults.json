@@ -370,8 +370,8 @@
         "analogClock": true,
         "positions": {
             "clock": { "x": 0.02, "y": 0.10 },
-            "info": { "x": 0.02, "y": 0.32 },
-            "media": { "x": 0.02, "y": 0.56 }
+            "info": { "x": 0.72, "y": 0.10 },
+            "media": { "x": 0.02, "y": 0.72 }
         }
     },
     "effects": {

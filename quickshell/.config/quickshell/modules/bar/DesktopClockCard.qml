@@ -10,6 +10,9 @@ Card {
     id: root
 
     implicitWidth: Config.fontSizeNormal * 23
+    color: Qt.alpha(Config.surface0Color, 0.55)
+    border.width: 1
+    border.color: Config.barGlassBorder
 
     RowLayout {
         Layout.fillWidth: true
