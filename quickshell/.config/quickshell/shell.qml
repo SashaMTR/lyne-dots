@@ -205,6 +205,9 @@ ShellRoot {
     // Edge pulses for OSD and notifications
     EdgeGlow {}
 
+    // Rounded physical screen corners
+    ScreenCorners {}
+
     // Optional click-through widgets on the wallpaper
     DesktopWidgets {}
 
@@ -303,6 +306,13 @@ ShellRoot {
         active: WindowOverviewService.visible
 
         WindowOverview {}
+    }
+
+    // Compact Alt+Tab window switcher
+    LazyLoader {
+        active: WindowSwitcherService.visible
+
+        WindowSwitcher {}
     }
 
     // Settings window (imported statically: Quickshell only resolves the
@@ -506,6 +516,16 @@ ShellRoot {
         description: "Window overview" // i18n-ignore
 
         onPressed: WindowOverviewService.toggle()
+    }
+
+    // Shortcut: Alt+Tab window switcher. Pressed opens/cycles, released
+    // focuses the highlighted window (like holding Alt+Tab)
+    GlobalShortcut {
+        name: "window_switcher"
+        description: "Window switcher" // i18n-ignore
+
+        onPressed: WindowSwitcherService.toggleOrCycle()
+        onReleased: WindowSwitcherService.activate()
     }
 
     // Shortcut: game mode

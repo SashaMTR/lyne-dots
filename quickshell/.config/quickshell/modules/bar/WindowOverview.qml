@@ -36,12 +36,16 @@ Scope {
             property int selected: 0
             readonly property var windows: Hyprland.toplevels.values.filter(t => t.address)
 
+            function selector(address): string {
+                return "address:0x" + String(address ?? "").replace(/^0x/, "");
+            }
+
             function activate(index: int): void {
                 const tl = windows[index];
-                if (!tl)
-                    return;
-                Hyprland.dispatch('hl.dsp.focus({ window = "address:' + tl.address + '" })');
-                WindowOverviewService.close();
+                if (tl)
+                    WindowOverviewService.focus(overlay.selector(tl.address));
+                else
+                    WindowOverviewService.close();
             }
 
             function move(delta: int): void {

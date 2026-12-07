@@ -153,9 +153,13 @@ Singleton {
     // Optional dock and desktop widgets
     readonly property bool dockEnabled: getState("dock.enabled", true)
     readonly property bool dockAutoHide: getState("dock.autoHide", true)
+    readonly property bool dockMagnify: getState("dock.magnify", true)
     readonly property bool desktopWidgets: getState("desktopWidgets.enabled", false)
     // Subtle screen-edge pulse on OSD/notification
     readonly property bool edgeGlow: getState("effects.edgeGlow", true)
+    // Round the physical screen corners with a click-through overlay
+    readonly property bool screenCorners: getState("effects.screenCorners", true)
+    readonly property int screenCornerRadius: getState("effects.screenCornerRadius", 14)
     // Floating islands inside the bar and the buttons inside them
     readonly property int barIslandHeight: barHeight - padding
     readonly property int barButtonHeight: barIslandHeight - Math.round(padding * 2 / 3)
@@ -163,6 +167,10 @@ Singleton {
     // "buttons" (the clock plus optional buttons, each opening its dashboard tab)
     readonly property bool barCenterClock: getState("bar.centerStyle", "clock") === "clock"
     readonly property bool barCenterIsland: getState("bar.centerStyle", "clock") === "island"
+    // Dynamic island extras: notifications expand it briefly; lyrics show
+    // while it is open and something plays
+    readonly property bool barIslandNotifications: getState("bar.island.notifications", true)
+    readonly property bool barIslandLyrics: getState("bar.island.lyrics", true)
     readonly property bool barShowMedia: !barCenterClock && !barCenterIsland && getState("bar.showMedia", true)
     readonly property bool barShowSystem: !barCenterClock && !barCenterIsland && getState("bar.showSystem", false)
     readonly property bool barShowWeather: !barCenterClock && !barCenterIsland && getState("bar.showWeather", false)

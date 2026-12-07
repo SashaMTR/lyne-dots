@@ -231,6 +231,7 @@ bind("replay-save",       "Shell", "Save the last 30 seconds", mainMod .. " + AL
 bind("replay-toggle",     "Shell", "Instant replay on/off", mainMod .. " + ALT + SHIFT + S", hl.dsp.global("quickshell:replay_toggle"))
 bind("game-mode",         "Shell", "Game mode on/off", mainMod .. " + ALT + G", hl.dsp.global("quickshell:game_mode"))
 bind("window-overview",   "Shell", "Window overview", mainMod .. " + ALT + TAB", hl.dsp.global("quickshell:window_overview"))
+bind("window-switcher",   "Shell", "Window switcher", "ALT + TAB",               hl.dsp.global("quickshell:window_switcher"))
 
 -- ==============================================================================
 -- KEYBOARD

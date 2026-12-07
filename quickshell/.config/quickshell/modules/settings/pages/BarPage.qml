@@ -295,6 +295,20 @@ ColumnLayout {
         }
 
         ToggleRow {
+            label: I18n.tr("Notification pulse")
+            description: I18n.tr("Open the island for a few seconds when a notification arrives")
+            path: "bar.island.notifications"
+            enabled: Config.barCenterIsland
+        }
+
+        ToggleRow {
+            label: I18n.tr("Lyrics")
+            description: I18n.tr("Show the current lyric line while the island is open and something plays")
+            path: "bar.island.lyrics"
+            enabled: Config.barCenterIsland
+        }
+
+        ToggleRow {
             label: I18n.tr("Media")
             description: I18n.tr("Cover and spectrum of what's playing, title on hover; opens the dashboard's Media tab")
             path: "bar.showMedia"
@@ -602,6 +616,13 @@ ColumnLayout {
             enabled: Config.dockEnabled
             path: "dock.autoHide"
         }
+
+        ToggleRow {
+            label: I18n.tr("Magnify icons")
+            description: I18n.tr("Grow the icon under the pointer and its neighbours")
+            enabled: Config.dockEnabled
+            path: "dock.magnify"
+        }
     }
 
     SettingsGroup {
@@ -621,6 +642,22 @@ ColumnLayout {
             label: I18n.tr("Edge glow")
             description: I18n.tr("A short light pulse on the screen edges for volume, brightness and notifications")
             path: "effects.edgeGlow"
+        }
+
+        ToggleRow {
+            label: I18n.tr("Rounded screen corners")
+            description: I18n.tr("Mask the four physical corners like a phone bezel; click-through")
+            path: "effects.screenCorners"
+        }
+
+        SliderRow {
+            label: I18n.tr("Corner radius")
+            description: I18n.tr("How far the rounded corners reach")
+            path: "effects.screenCornerRadius"
+            enabled: Config.screenCorners
+            from: 0
+            to: 28
+            format: v => v + "px"
         }
     }
 

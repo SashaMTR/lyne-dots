@@ -36,6 +36,15 @@ Scope {
 
             readonly property bool shown: !Config.dockAutoHide || hover.hovered
 
+            // Dock magnification: icons near the pointer grow, the rest stay
+            function magnify(item): real {
+                if (!Config.dockMagnify || !panelHover.hovered)
+                    return 1;
+                const center = item.mapToItem(panel, item.width / 2, 0).x;
+                const distance = Math.abs(panelHover.point.position.x - center);
+                return 1 + 0.3 * Math.max(0, 1 - distance / (item.width * 2.4));
+            }
+
             mask: Region {
                 x: 0
                 y: dock.shown ? 0 : dock.height - 2
@@ -66,6 +75,10 @@ Scope {
                     }
                 }
 
+                HoverHandler {
+                    id: panelHover
+                }
+
                 RowLayout {
                     id: row
 
@@ -73,10 +86,21 @@ Scope {
                     spacing: Config.padding
 
                     Rectangle {
+                        id: launcherIcon
+
                         implicitWidth: Config.fontSizeIconLarge + Config.padding * 2
                         implicitHeight: implicitWidth
                         radius: Config.radiusLarge
                         color: launcherMouse.containsMouse ? Config.surface2Color : "transparent"
+                        transformOrigin: Item.Bottom
+                        scale: dock.magnify(launcherIcon)
+
+                        Behavior on scale {
+                            NumberAnimation {
+                                duration: Config.animDurationShort
+                                easing.type: Easing.OutCubic
+                            }
+                        }
 
                         Text {
                             anchors.centerIn: parent
@@ -109,6 +133,15 @@ Scope {
                             implicitHeight: implicitWidth
                             radius: Config.radiusLarge
                             color: iconMouse.containsMouse ? Config.surface2Color : "transparent"
+                            transformOrigin: Item.Bottom
+                            scale: dock.magnify(iconButton)
+
+                            Behavior on scale {
+                                NumberAnimation {
+                                    duration: Config.animDurationShort
+                                    easing.type: Easing.OutCubic
+                                }
+                            }
 
                             Image {
                                 anchors.centerIn: parent
@@ -194,7 +227,8 @@ Scope {
 
     function activate(item): void {
         if (item.address !== "") {
-            Hyprland.dispatch('hl.dsp.focus({ window = "address:' + item.address + '" })');
+            const address = "address:0x" + String(item.address).replace(/^0x/, "");
+            Hyprland.dispatch('hl.dsp.focus({ window = "' + address + '" })');
             return;
         }
         if (item.entry)

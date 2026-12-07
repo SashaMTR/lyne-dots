@@ -462,7 +462,7 @@ Singleton {
                 comment: [appId, ws > 0 ? I18n.tr("Workspace %1", ws) : ""].filter(s => s !== "").join(" · "),
                 glyph: "󰖯",
                 windowAddress: address,
-                run: () => Quickshell.execDetached(["hyprctl", "dispatch", "focuswindow", "address:" + address])
+                run: () => Hyprland.dispatch('hl.dsp.focus({ window = "address:0x' + address.replace(/^0x/, "") + '" })')
             });
         }
         return list.sort((a, b) => a.comment.localeCompare(b.comment) || a.name.localeCompare(b.name));

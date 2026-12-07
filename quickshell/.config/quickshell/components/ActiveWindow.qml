@@ -32,6 +32,10 @@ Item {
         return String(address ?? "").replace(/^0x/, "");
     }
 
+    function selector(address): string {
+        return "address:0x" + root.bareAddress(address);
+    }
+
     // Clicking the desktop sends an empty "activewindowv2" but leaves
     // Hyprland.activeToplevel set, so the focused monitor tracks it here
     property bool focusCleared: false
@@ -121,7 +125,7 @@ Item {
             const address = target?.address ?? "";
             if (address === "")
                 return;
-            const selector = 'window = "address:' + address + '"';
+            const selector = 'window = "' + root.selector(address) + '"';
             if (action === "float")
                 Hyprland.dispatch('hl.dsp.window.float({ action = "toggle", ' + selector + ' })');
             else if (action === "fullscreen")

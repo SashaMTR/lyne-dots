@@ -64,6 +64,10 @@
         "margin": 8,
         "attachPopups": true,
         "centerStyle": "clock",
+        "island": {
+            "notifications": true,
+            "lyrics": true
+        },
         "showMedia": true,
         "showSystem": false,
         "showWeather": false,
@@ -353,13 +357,16 @@
     },
     "dock": {
         "enabled": true,
-        "autoHide": true
+        "autoHide": true,
+        "magnify": true
     },
     "desktopWidgets": {
         "enabled": false
     },
     "effects": {
-        "edgeGlow": true
+        "edgeGlow": true,
+        "screenCorners": true,
+        "screenCornerRadius": 14
     },
     "brightness": {
         "target": "focused",
