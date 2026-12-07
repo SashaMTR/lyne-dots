@@ -81,6 +81,20 @@ Singleton {
             placeholder: I18n.tr("Search files in your home…")
         },
         {
+            id: "tools",
+            prefix: "!",
+            label: I18n.tr("Tools"),
+            icon: "󰒓",
+            placeholder: I18n.tr("Password, QR code, emoji…")
+        },
+        {
+            id: "recent",
+            prefix: "~",
+            label: I18n.tr("Recent"),
+            icon: "󰋚",
+            placeholder: I18n.tr("Search recent files…")
+        },
+        {
             id: "snippets",
             prefix: "#",
             label: I18n.tr("Snippets"),
@@ -322,6 +336,76 @@ Singleton {
         })
 
     // ========================================================================
+    // TOOLS
+    // ========================================================================
+
+    readonly property var toolItems: [
+        {
+            id: "tool-password",
+            name: I18n.tr("Generate a password"),
+            comment: I18n.tr("Copy a random 32-character password"),
+            glyph: "󰈯",
+            run: () => ToolsService.generatePassword()
+        },
+        {
+            id: "tool-qr",
+            name: I18n.tr("QR code from the clipboard"),
+            comment: I18n.tr("Create a QR image and open it"),
+            glyph: "󰐲",
+            run: () => ToolsService.qrFromClipboard()
+        },
+        ...ToolsService.emojis.map(emoji => ({
+            id: "emoji-" + emoji.name,
+            name: emoji.name,
+            comment: I18n.tr("Copy this emoji"),
+            glyph: emoji.glyph,
+            run: () => ToolsService.copyEmoji(emoji)
+        }))
+    ]
+
+    readonly property var toolIndex: toolItems.map(item => ({
+                item: item,
+                id: item.id,
+                fields: [_field(item.name, 1, true), _field(item.comment, 0.35, false)]
+            }))
+
+    readonly property var toolMatches: mode.id === "tools" ? (term === "" ? toolItems.map(item => ({
+                item: item,
+                id: item.id,
+                positions: []
+            })) : _search(toolIndex, () => 0)) : []
+
+    // ========================================================================
+    // RECENT FILES
+    // ========================================================================
+
+    property var recentItems: []
+    property bool recentLoading: false
+    property string recentError: ""
+
+    readonly property string recentScript: Qt.resolvedUrl("../scripts/recent-files.sh").toString().replace("file://", "")
+
+    function loadRecent(): void {
+        if (recentProc.running)
+            return;
+        recentLoading = true;
+        recentError = "";
+        recentProc.running = true;
+    }
+
+    readonly property var recentIndex: recentItems.map(item => ({
+                item: item,
+                id: item.id,
+                fields: [_field(item.name, 1, true), _field(item.comment, 0.5, false)]
+            }))
+
+    readonly property var recentMatches: mode.id === "recent" ? (term === "" ? recentItems.map(item => ({
+                item: item,
+                id: item.id,
+                positions: []
+            })) : _search(recentIndex, () => 0)) : []
+
+    // ========================================================================
     // WINDOWS
     // ========================================================================
 
@@ -431,6 +515,10 @@ Singleton {
             return filteredClips;
         case "snippets":
             return snippetMatches.map(m => m.item);
+        case "recent":
+            return recentMatches.map(m => m.item);
+        case "tools":
+            return toolMatches.map(m => m.item);
         case "windows":
             return windowMatches.map(m => m.item);
         case "files":
@@ -447,7 +535,7 @@ Singleton {
     // Matched name chars per item id, for highlighting
     readonly property var namePositions: {
         const map = {};
-        for (const m of [...appMatches, ...actionMatches, ...clipMatches, ...windowMatches, ...snippetMatches])
+        for (const m of [...appMatches, ...actionMatches, ...clipMatches, ...windowMatches, ...snippetMatches, ...recentMatches, ...toolMatches])
             map[m.id] = m.positions;
         return map;
     }
@@ -537,6 +625,8 @@ Singleton {
         visible = true;
         if (id === "clipboard")
             ClipboardService.refresh();
+        if (id === "recent")
+            loadRecent();
     }
 
     // Closes if open in that mode, else opens (or switches) to it
@@ -876,6 +966,36 @@ Singleton {
         }
     }
 
+    // --- Recent files: the xbel list is read once per launcher open ---
+
+    Process {
+        id: recentProc
+        command: ["python3", root.recentScript]
+        stdout: StdioCollector {
+            id: recentOut
+        }
+        stderr: StdioCollector {
+            id: recentErr
+        }
+        onExited: code => {
+            root.recentLoading = false;
+            if (code !== 0) {
+                root.recentError = recentErr.text.trim() || I18n.tr("Recent files unavailable");
+                return;
+            }
+            const home = Quickshell.env("HOME");
+            root.recentItems = recentOut.text.trim().split("\n").filter(line => line !== "").map(line => ({
+                id: "recent-" + line,
+                name: line.split("/").pop(),
+                comment: line.startsWith(home + "/") ? "~/" + line.slice(home.length + 1) : line,
+                glyph: "󰋚",
+                filePath: line,
+                run: () => Quickshell.execDetached(["xdg-open", line])
+            }));
+            root.recentError = "";
+        }
+    }
+
     // --- Files: fd runs a moment after typing stops ---
 
     Timer {
@@ -929,6 +1049,8 @@ Singleton {
     onModeIdChanged: {
         if (modeId === "clipboard" && visible)
             ClipboardService.refresh();
+        if (modeId === "recent" && visible)
+            loadRecent();
         if (modeId === "files") {
             if (term === "") {
                 fileItems = [];

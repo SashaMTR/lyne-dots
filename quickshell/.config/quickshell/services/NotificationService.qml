@@ -44,6 +44,18 @@ Singleton {
     readonly property int activePopupCount: popups.length
 
     property bool dndEnabled: StateService.get("notifications.dnd", false)
+    readonly property var dndExceptions: StateService.get("notifications.dndExceptions", [])
+
+    function isException(appName: string): bool {
+        return dndExceptions.includes(appName);
+    }
+
+    function setException(appName: string, on: bool): void {
+        if (appName === "")
+            return;
+        const list = on ? [...new Set([...dndExceptions, appName])] : dndExceptions.filter(a => a !== appName);
+        StateService.set("notifications.dndExceptions", list);
+    }
 
     // Quiet hours: DND turns itself on inside the window, and only turns off
     // at the end when it was the one that turned it on.
@@ -305,7 +317,7 @@ Singleton {
 
             // Notifications restored after a reload go straight to history,
             // and so do new ones while it is open (critical ones still pop up)
-            if (!notif.lastGeneration && (critical || (!root.dndEnabled && !root.historyOpen)))
+            if (!notif.lastGeneration && (critical || (!root.historyOpen && (root.isException(data.appName) || !root.dndEnabled))))
                 data.showPopup();
             else if (data.isTransient)
                 data.close();
@@ -789,6 +801,14 @@ Singleton {
 
         function checkQuiet(): void {
             root.checkQuiet();
+        }
+
+        function allow(appName: string, on: bool): void {
+            root.setException(appName, on);
+        }
+
+        function exceptions(): string {
+            return JSON.stringify(root.dndExceptions);
         }
     }
 }

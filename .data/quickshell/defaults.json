@@ -198,7 +198,8 @@
         "dnd": false,
         "quietEnabled": true,
         "quietStart": 23,
-        "quietEnd": 8
+        "quietEnd": 8,
+        "dndExceptions": []
     },
     "idle": {
         "caffeine": false,

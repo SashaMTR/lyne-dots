@@ -53,6 +53,16 @@ ShellRoot {
     // Session layouts and their IPC
     property int _sessions: SessionLayoutService.layouts.length
 
+    // Tools launcher and IPC
+    property int _tools: ToolsService.emojis.length
+
+    // Game mode state and IPC
+    property bool _gameMode: GameModeService.active
+
+    // Services and snapshots IPC, loaded before their Settings pages
+    property int _services: SystemdService.units.length
+    property int _snapshots: SnapshotService.count
+
     // Clipboard snippets mode
     property int _snippets: SnippetService.snippets.length
 
@@ -445,6 +455,14 @@ ShellRoot {
         description: "Record a screen region" // i18n-ignore
 
         onPressed: RecorderService.startRegion()
+    }
+
+    // Shortcut: game mode
+    GlobalShortcut {
+        name: "game_mode"
+        description: "Game mode" // i18n-ignore
+
+        onPressed: GameModeService.toggle()
     }
 
     // Shortcut: focus timer (Pomodoro). Starts 25 minutes, then a break

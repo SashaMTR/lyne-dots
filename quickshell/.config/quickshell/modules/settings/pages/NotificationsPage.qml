@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import qs.config
 import qs.services
 import "../rows/"
+import "../../../components/"
 
 ColumnLayout {
     spacing: Config.spacing * 3
@@ -66,6 +67,36 @@ ColumnLayout {
             from: 0
             to: 23
             format: v => String(v).padStart(2, "0") + ":00"
+        }
+    }
+
+    SettingsGroup {
+        title: I18n.tr("DND exceptions")
+        visible: NotificationService.groupNames.length > 0
+
+        InfoRow {
+            label: I18n.tr("Allowed apps")
+            value: I18n.tr("Their popups still show during DND and quiet hours")
+        }
+
+        Repeater {
+            model: NotificationService.groupNames
+
+            SettingRow {
+                required property string modelData
+
+                label: modelData
+                description: NotificationService.isException(modelData) ? I18n.tr("Allowed during DND") : I18n.tr("Follows DND")
+                path: ""
+
+                QsSwitch {
+                    checked: NotificationService.isException(modelData)
+                    onToggled: {
+                        NotificationService.setException(modelData, checked);
+                        checked = Qt.binding(() => NotificationService.isException(modelData));
+                    }
+                }
+            }
         }
     }
 

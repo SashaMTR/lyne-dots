@@ -233,6 +233,13 @@ Singleton {
             category: "System"
         },
         {
+            id: "services",
+            label: I18n.noop("Services"),
+            icon: "󰒓",
+            description: I18n.noop("systemd services, restart them and open their journal"),
+            category: "System"
+        },
+        {
             id: "sessions",
             label: I18n.noop("Sessions"),
             icon: "󰆓",

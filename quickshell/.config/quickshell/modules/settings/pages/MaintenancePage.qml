@@ -16,6 +16,7 @@ ColumnLayout {
     Component.onCompleted: {
         MaintenanceService.refresh();
         UsbGuardService.refresh();
+        SnapshotService.refresh();
     }
 
     readonly property var status: MaintenanceService.data
@@ -88,6 +89,13 @@ ColumnLayout {
                 text: I18n.tr("Back up now")
                 opacity: MaintenanceService.busy ? 0.6 : 1
                 onClicked: MaintenanceService.backup()
+            }
+
+            ActionButton {
+                icon: "󰄬"
+                text: I18n.tr("Verify")
+                opacity: MaintenanceService.busy ? 0.6 : 1
+                onClicked: MaintenanceService.verify()
             }
 
             ActionButton {
@@ -227,6 +235,47 @@ ColumnLayout {
                     icon: "󰚕"
                     text: I18n.tr("Eject")
                     onClicked: UsbStorageService.eject(modelData)
+                }
+            }
+        }
+    }
+
+    // ================= SNAPSHOTS =================
+    SettingsGroup {
+        title: I18n.tr("Snapshots")
+        visible: SnapshotService.count > 0
+
+        SettingRow {
+            label: I18n.tr("Root snapshots")
+            description: SnapshotService.count + " · " + I18n.tr("read-only, rollback command copied")
+
+            leading: Text {
+                text: "󰃢"
+                font.family: Config.font
+                font.pixelSize: Config.fontSizeIcon
+                color: Config.subtextColor
+            }
+
+            ActionButton {
+                icon: "󰑐"
+                text: I18n.tr("Refresh")
+                onClicked: SnapshotService.refresh()
+            }
+        }
+
+        Repeater {
+            model: SnapshotService.snapshots.slice(0, 8)
+
+            SettingRow {
+                required property var modelData
+
+                label: "#" + modelData.number + " · " + modelData.type
+                description: modelData.date + " · " + (modelData.description.length > 70 ? modelData.description.slice(0, 70) + "…" : modelData.description)
+
+                ActionButton {
+                    icon: "󰆏"
+                    text: I18n.tr("Copy rollback")
+                    onClicked: SnapshotService.copyRollback(modelData)
                 }
             }
         }

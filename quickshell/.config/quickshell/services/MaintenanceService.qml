@@ -80,6 +80,10 @@ Singleton {
         _run("backup");
     }
 
+    function verify(): void {
+        _run("verify");
+    }
+
     function updateSystem(): void {
         const helper = aurHelper === "paru" ? "paru" : "yay";
         Quickshell.execDetached(AppsService.floatingTerminalArgv(["bash", "-c", helper + " -Syu; echo; read -rsn1 -p \"Appuyez sur une touche pour fermer\""]));
@@ -200,12 +204,18 @@ Singleton {
             root.backup();
         }
 
+        function verify(): void {
+            root.verify();
+        }
+
         function status(): string {
             return JSON.stringify({
                 level: root.healthLevel,
                 text: root.healthText,
                 data: root.data,
-                blockedUsb: UsbGuardService.blockedCount
+                blockedUsb: UsbGuardService.blockedCount,
+                message: root.message,
+                busy: root.busy
             });
         }
     }

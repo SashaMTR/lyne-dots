@@ -118,6 +118,34 @@ case "${1:-}" in
         fi
         echo "ok"
         ;;
+    verify)
+        latest=$(ls -t "$backup_dir"/critical-*.tar.gz 2>/dev/null | head -1 || true)
+        if [ -z "$latest" ] || [ ! -f "$latest" ]; then
+            echo "no backup found" >&2
+            exit 1
+        fi
+        echo "archive=$(basename "$latest")"
+        if [ -f "$latest.sha256" ]; then
+            sha256sum -c "$latest.sha256" 2>&1 | tail -n 1
+        else
+            echo "sha256=missing"
+        fi
+        if tar -tzf "$latest" >/dev/null 2>&1; then
+            echo "tar=ok entries=$(tar -tzf "$latest" 2>/dev/null | wc -l)"
+        else
+            echo "tar=FAILED"
+            exit 1
+        fi
+        tmp=$(mktemp -d)
+        if tar -xzf "$latest" -C "$tmp" --no-same-owner >/dev/null 2>&1; then
+            echo "extract=ok"
+        else
+            echo "extract=FAILED"
+            rm -rf "$tmp"
+            exit 1
+        fi
+        rm -rf "$tmp"
+        ;;
     backup)
         if [ -x /usr/local/bin/backup-critical-configs.sh ]; then
             sudo -n /usr/local/bin/backup-critical-configs.sh 2>&1 | tail -n 2

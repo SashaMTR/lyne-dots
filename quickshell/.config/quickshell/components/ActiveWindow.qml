@@ -74,6 +74,70 @@ Item {
         }
     }
 
+    // Right click the title: window actions for this specific window
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.RightButton
+        onClicked: windowMenu.openAt(root, root.toplevel)
+    }
+
+    ContextMenu {
+        id: windowMenu
+
+        items: [
+            {
+                label: I18n.tr("Toggle floating"),
+                icon: "󰹙",
+                action: "float"
+            },
+            {
+                label: I18n.tr("Fullscreen"),
+                icon: "󰊓",
+                action: "fullscreen"
+            },
+            {
+                label: I18n.tr("Center"),
+                icon: "󰆞",
+                action: "center"
+            },
+            {
+                label: I18n.tr("Move to workspace"),
+                icon: "󰒺",
+                children: Array.from({ length: 10 }, (_, i) => ({
+                    label: I18n.tr("Workspace %1", i + 1),
+                    icon: "󰒺",
+                    action: "ws-" + (i + 1)
+                }))
+            },
+            {
+                label: I18n.tr("Close"),
+                icon: "󰅖",
+                action: "close",
+                danger: true
+            }
+        ]
+
+        onTriggered: (action, target) => {
+            const address = target?.address ?? "";
+            if (address === "")
+                return;
+            const selector = 'window = "address:' + address + '"';
+            if (action === "float")
+                Hyprland.dispatch('hl.dsp.window.float({ action = "toggle", ' + selector + ' })');
+            else if (action === "fullscreen")
+                Hyprland.dispatch('hl.dsp.window.fullscreen({ mode = "fullscreen", ' + selector + ' })');
+            else if (action === "center")
+                Hyprland.dispatch('hl.dsp.window.center({ ' + selector + ' })');
+            else if (action === "close")
+                Hyprland.dispatch('hl.dsp.window.close({ ' + selector + ' })');
+            else if (action.startsWith("ws-")) {
+                const workspace = Number(action.slice(3));
+                if (workspace > 0)
+                    Hyprland.dispatch('hl.dsp.window.move({ workspace = ' + workspace + ', ' + selector + ' })');
+            }
+        }
+    }
+
     RowLayout {
         id: content
         anchors.verticalCenter: parent.verticalCenter

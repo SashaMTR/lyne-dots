@@ -133,6 +133,14 @@ ColumnLayout {
                 Layout.fillHeight: true
             }
 
+            XrayCard {
+                active: root.active
+            }
+
+            ProcessCard {
+                active: root.active
+            }
+
             RuneCard {
                 Layout.fillWidth: true
                 active: root.active

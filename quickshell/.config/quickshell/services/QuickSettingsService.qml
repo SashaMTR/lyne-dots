@@ -248,6 +248,14 @@ Singleton {
             toggle: () => RecorderService.toggle()
         },
         Tile {
+            tileId: "gameMode"
+            label: I18n.tr("Game mode")
+            icon: "󰊗"
+            status: GameModeService.active ? I18n.tr("Performance · DND") : I18n.tr("Off")
+            active: GameModeService.active
+            toggle: () => GameModeService.toggle()
+        },
+        Tile {
             tileId: "mic"
             label: I18n.tr("Microphone")
             icon: AudioService.sourceIcon

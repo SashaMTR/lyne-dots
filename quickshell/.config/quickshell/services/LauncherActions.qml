@@ -148,6 +148,14 @@ Singleton {
             run: () => ReplayService.toggleBuffer()
         },
         {
+            id: "game-mode",
+            name: GameModeService.active ? I18n.tr("Turn off game mode") : I18n.tr("Turn on game mode"),
+            comment: I18n.tr("Performance profile, DND, no blur or animations"),
+            glyph: "󰊗",
+            keywords: ["game", "performance", "gaming", "focus"],
+            run: () => GameModeService.toggle()
+        },
+        {
             id: "focus",
             name: FocusService.active ? I18n.tr("Stop the focus timer") : I18n.tr("Start a focus timer"),
             comment: FocusService.active ? I18n.tr("%1 · %2 left", FocusService.label, FocusService.formatted) : I18n.tr("25 minutes without notifications, then a 5 minute break"),

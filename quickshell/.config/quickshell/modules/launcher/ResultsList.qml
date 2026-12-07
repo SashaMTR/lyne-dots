@@ -78,6 +78,18 @@ ListView {
                 text: term === "" ? I18n.tr("Type an expression, e.g. 2^10 or 5 km to mi") : I18n.tr("Calculating…")
             };
         }
+        if (mode === "tools") {
+            return {
+                icon: "󰒓",
+                text: term === "" ? I18n.tr("No tools") : I18n.tr("No tool matches “%1”", term)
+            };
+        }
+        if (mode === "recent") {
+            return {
+                icon: "󰋚",
+                text: LauncherService.recentError !== "" ? LauncherService.recentError : LauncherService.recentLoading ? I18n.tr("Reading recent files…") : term === "" ? I18n.tr("No recent file") : I18n.tr("No recent file matches “%1”", term)
+            };
+        }
         if (mode === "snippets") {
             return {
                 icon: "󰅍",
