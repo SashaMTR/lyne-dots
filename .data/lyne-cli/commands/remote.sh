@@ -102,6 +102,77 @@ remote_theme_menu() {
     qs ipc call theme scheme "$choice" >/dev/null 2>&1
 }
 
+remote_gui_pidfile() {
+    printf '%s/lyne-remote-gui.pid' "${XDG_RUNTIME_DIR:-/tmp}"
+}
+
+remote_gui_urlfile() {
+    printf '%s/lyne-remote-gui.url' "${XDG_RUNTIME_DIR:-/tmp}"
+}
+
+remote_gui_stop() {
+    local pidfile pid
+    pidfile=$(remote_gui_pidfile)
+    if [[ -f "$pidfile" ]]; then
+        pid=$(cat "$pidfile" 2>/dev/null || true)
+        [[ -n "$pid" ]] && kill "$pid" 2>/dev/null || true
+        rm -f "$pidfile" "$(remote_gui_urlfile)"
+        echo "Remote GUI stopped."
+    else
+        echo "Remote GUI is not running."
+    fi
+}
+
+remote_gui_status() {
+    local pidfile pid
+    pidfile=$(remote_gui_pidfile)
+    if [[ -f "$pidfile" ]] && kill -0 "$(cat "$pidfile")" 2>/dev/null; then
+        echo "Remote GUI: $(cat "$(remote_gui_urlfile)" 2>/dev/null)"
+        echo "PID: $(cat "$pidfile")"
+    else
+        echo "Remote GUI is not running."
+    fi
+}
+
+remote_gui() {
+    local pidfile urlfile token port ip url
+    pidfile=$(remote_gui_pidfile)
+    urlfile=$(remote_gui_urlfile)
+    port=8787
+    if [[ -f "$pidfile" ]] && kill -0 "$(cat "$pidfile")" 2>/dev/null; then
+        echo "Remote GUI already running: $(cat "$urlfile" 2>/dev/null)"
+        return 0
+    fi
+    if ! command -v python3 >/dev/null; then
+        echo "python3 is required for the remote GUI." >&2
+        return 1
+    fi
+    # Restrict the port to the LAN; the token is the second lock.
+    if command -v ufw >/dev/null && ! sudo -n ufw status 2>/dev/null | grep -q '8787'; then
+        sudo -n ufw allow from 192.168.1.0/24 to any port "$port" proto tcp comment 'Lyne remote GUI' >/dev/null 2>&1 || true
+    fi
+    token=$(python3 -c 'import secrets; print(secrets.token_hex(16))')
+    mkdir -p "$HOME/.cache"
+    setsid python3 "$DOTS_DIR/.data/lyne-cli/lib/remote-gui.py" --port "$port" --token "$token" </dev/null >>"$HOME/.cache/lyne-remote-gui.log" 2>&1 &
+    echo $! > "$pidfile"
+    sleep 0.8
+    if ! kill -0 "$(cat "$pidfile")" 2>/dev/null; then
+        echo "The remote GUI failed to start:" >&2
+        tail -n 20 "$HOME/.cache/lyne-remote-gui.log" >&2
+        rm -f "$pidfile"
+        return 1
+    fi
+    ip=$(remote_ip)
+    url="http://$ip:$port/?t=$token"
+    printf '%s' "$url" > "$urlfile"
+    echo "Remote GUI: $url"
+    echo "From the same LAN, open it on a phone or another PC."
+    if [[ -t 1 ]] && command -v qrencode >/dev/null; then
+        qrencode -t ANSIUTF8 -- "$url"
+    fi
+    echo "Stop with: lyne remote gui-stop"
+}
+
 remote_menu() {
     if ! command -v whiptail >/dev/null || [[ ! -t 0 || ! -t 1 ]]; then
         echo "No interactive terminal; use: lyne remote <action>"
@@ -174,6 +245,9 @@ remote_menu() {
 
 case "${1:-menu}" in
     menu) remote_menu ;;
+    gui) remote_gui ;;
+    gui-stop|gui_stop) remote_gui_stop ;;
+    gui-status|gui_status) remote_gui_status ;;
     status) remote_status ;;
     qr) remote_qr ;;
     authorize) remote_authorize "$2" ;;
@@ -212,6 +286,9 @@ case "${1:-menu}" in
         echo ""
         echo "  menu                 Interactive remote control (default)"
         echo "  qr                   Show the SSH QR and command"
+        echo "  gui                  Start the token-protected LAN control panel"
+        echo "  gui-stop             Stop the control panel"
+        echo "  gui-status           Show its URL and PID"
         echo "  status               Shell, theme, media, battery and connection"
         echo "  authorize KEY        Add a phone/PC public key to authorized_keys"
         echo "  launcher | dashboard [tab] | qs | notifications | dnd"

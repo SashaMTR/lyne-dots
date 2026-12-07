@@ -115,6 +115,27 @@ ColumnLayout {
         }
     }
 
+    SettingsGroup {
+        title: I18n.tr("Control panel")
+
+        InfoRow {
+            label: I18n.tr("Web GUI")
+            value: I18n.tr("Run lyne remote gui in a terminal")
+        }
+
+        SettingRow {
+            label: I18n.tr("Token-protected page")
+            description: I18n.tr("The URL and QR appear in the terminal; stop it with lyne remote gui-stop.")
+            resettable: false
+
+            ActionButton {
+                icon: "\u{f018f}"
+                text: I18n.tr("Copy command")
+                onClicked: Quickshell.execDetached(["wl-copy", "--", "lyne remote gui"])
+            }
+        }
+    }
+
     Card {
         Layout.fillWidth: true
 
