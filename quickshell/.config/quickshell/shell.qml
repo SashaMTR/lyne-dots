@@ -111,6 +111,19 @@ ShellRoot {
 
     // Idle Monitors
     IdleMonitor {
+        timeout: IdleService.screensaverTimeout
+        enabled: IdleService.screensaverTimeout > 0 && !IdleService.caffeineEnabled && !IdleService.mediaPlaying && !IdleService.systemInhibited && !AmbientService.visible && !StateService.isLoading
+        respectInhibitors: true
+
+        onIsIdleChanged: {
+            if (isIdle)
+                ScreensaverService.show();
+            else
+                ScreensaverService.hide();
+        }
+    }
+
+    IdleMonitor {
         timeout: IdleService.lockTimeout
         enabled: IdleService.lockTimeout > 0 && !IdleService.caffeineEnabled && !IdleService.mediaPlaying && !IdleService.systemInhibited && !StateService.isLoading
         respectInhibitors: true
@@ -208,6 +221,9 @@ ShellRoot {
     // Rounded physical screen corners
     ScreenCorners {}
 
+    // Idle clock screensaver
+    Screensaver {}
+
     // Full-screen now-playing ambient mode
     LazyLoader {
         active: AmbientService.visible
@@ -217,6 +233,13 @@ ShellRoot {
 
     // Optional click-through widgets on the wallpaper
     DesktopWidgets {}
+
+    // Desktop widget arrange overlay
+    LazyLoader {
+        active: DesktopWidgetsService.edit
+
+        DesktopWidgetEdit {}
+    }
 
     // Notifications (the window only maps while there are popups)
     NotificationOverlay {}

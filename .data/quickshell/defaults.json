@@ -221,7 +221,8 @@
         "dpmsEnabled": true,
         "mediaInhibit": true,
         "lockTimeout": 600,
-        "dpmsTimeout": 300
+        "dpmsTimeout": 300,
+        "screensaverTimeout": 60
     },
     "weather": {
         "city": ""
@@ -362,7 +363,16 @@
         "magnify": true
     },
     "desktopWidgets": {
-        "enabled": false
+        "enabled": false,
+        "clock": true,
+        "info": true,
+        "media": true,
+        "analogClock": true,
+        "positions": {
+            "clock": { "x": 0.02, "y": 0.10 },
+            "info": { "x": 0.02, "y": 0.32 },
+            "media": { "x": 0.02, "y": 0.56 }
+        }
     },
     "effects": {
         "edgeGlow": true,

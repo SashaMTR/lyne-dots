@@ -265,14 +265,37 @@ Singleton {
         }
     ]
 
-    // Tiles the panel shows, in order
+    // User order of tile ids, edited by dragging in the panel
+    property bool editTiles: false
+    readonly property var tileOrder: StateService.get("quickSettings.order", [])
+
+    // Tiles the panel shows, in order: the saved ids first, then any tile
+    // that wasn't in the list (new version, or unavailable when saved)
     readonly property var tiles: {
+        const byId = {};
+        for (let i = 0; i < allTiles.length; i++)
+            byId[allTiles[i].tileId] = allTiles[i];
         const out = [];
+        for (const id of tileOrder) {
+            const tile = byId[id];
+            if (tile && tile.available && !out.includes(tile))
+                out.push(tile);
+        }
         for (let i = 0; i < allTiles.length; i++) {
-            if (allTiles[i].available)
+            if (allTiles[i].available && !out.includes(allTiles[i]))
                 out.push(allTiles[i]);
         }
         return out;
+    }
+
+    function moveTile(fromId: string, toId: string): void {
+        const order = tiles.map(t => t.tileId);
+        const from = order.indexOf(fromId);
+        const to = order.indexOf(toId);
+        if (from < 0 || to < 0 || from === to)
+            return;
+        order.splice(to, 0, order.splice(from, 1)[0]);
+        StateService.set("quickSettings.order", order);
     }
 
     // ========================================================================
@@ -293,6 +316,14 @@ Singleton {
 
         function close(): void {
             root.close();
+        }
+
+        function editTiles(): void {
+            root.editTiles = !root.editTiles;
+        }
+
+        function moveTile(fromId: string, toId: string): void {
+            root.moveTile(fromId, toId);
         }
     }
 }

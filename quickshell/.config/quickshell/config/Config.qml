@@ -155,6 +155,10 @@ Singleton {
     readonly property bool dockAutoHide: getState("dock.autoHide", true)
     readonly property bool dockMagnify: getState("dock.magnify", true)
     readonly property bool desktopWidgets: getState("desktopWidgets.enabled", false)
+    readonly property bool desktopWidgetClock: getState("desktopWidgets.clock", true)
+    readonly property bool desktopWidgetInfo: getState("desktopWidgets.info", true)
+    readonly property bool desktopWidgetMedia: getState("desktopWidgets.media", true)
+    readonly property bool desktopWidgetAnalog: getState("desktopWidgets.analogClock", true)
     // Subtle screen-edge pulse on OSD/notification
     readonly property bool edgeGlow: getState("effects.edgeGlow", true)
     // Round the physical screen corners with a click-through overlay

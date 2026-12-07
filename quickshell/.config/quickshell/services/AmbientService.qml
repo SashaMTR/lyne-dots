@@ -13,6 +13,8 @@ Singleton {
     property bool visible: false
 
     function toggle(): void {
+        if (!visible)
+            ScreensaverService.hide();
         visible = !visible;
     }
 

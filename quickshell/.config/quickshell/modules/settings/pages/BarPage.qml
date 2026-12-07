@@ -636,8 +636,63 @@ ColumnLayout {
 
         ToggleRow {
             label: I18n.tr("Desktop widgets")
-            description: I18n.tr("Clock, weather, tasks and focus on the wallpaper; click-through")
+            description: I18n.tr("Clock, weather, tasks and now playing on the wallpaper; click-through")
             path: "desktopWidgets.enabled"
+        }
+
+        ToggleRow {
+            label: I18n.tr("Clock")
+            description: I18n.tr("Time and date, with an optional analog face")
+            enabled: Config.desktopWidgets
+            path: "desktopWidgets.clock"
+        }
+
+        ToggleRow {
+            label: I18n.tr("Analog clock")
+            description: I18n.tr("Draw a small clock face next to the digital time")
+            enabled: Config.desktopWidgets && Config.desktopWidgetClock
+            path: "desktopWidgets.analogClock"
+        }
+
+        ToggleRow {
+            label: I18n.tr("Weather & tasks")
+            description: I18n.tr("Weather, open tasks and focus time")
+            enabled: Config.desktopWidgets
+            path: "desktopWidgets.info"
+        }
+
+        ToggleRow {
+            label: I18n.tr("Now playing")
+            description: I18n.tr("Cover, title, lyric and progress while a player is active")
+            enabled: Config.desktopWidgets
+            path: "desktopWidgets.media"
+        }
+
+        SettingRow {
+            label: I18n.tr("Positions")
+            description: I18n.tr("Drag the cards freely on the desktop")
+            resettable: false
+
+            ActionButton {
+                icon: "\u{f0453}" // md-cursor_move
+                text: I18n.tr("Arrange")
+                onClicked: {
+                    DesktopWidgetsService.edit = true;
+                    SettingsService.close();
+                }
+            }
+        }
+
+        SettingRow {
+            label: I18n.tr("Reset positions")
+            description: I18n.tr("Put the cards back where they started")
+            resettable: false
+
+            ActionButton {
+                icon: "\u{f0453}"
+                text: I18n.tr("Reset")
+                onClicked: DesktopWidgetsService.reset()
+            }
         }
     }
 

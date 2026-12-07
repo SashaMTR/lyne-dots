@@ -104,6 +104,18 @@ ColumnLayout {
     }
 
     SettingsGroup {
+        title: I18n.tr("Screensaver")
+
+        StepperRow {
+            label: I18n.tr("Show the clock after")
+            description: I18n.tr("A clock screensaver before the lock; any input wakes it. 0 disables it.")
+            path: "idle.screensaverTimeout"
+            values: root.timeouts
+            format: v => root.formatTimeout(v)
+        }
+    }
+
+    SettingsGroup {
         title: I18n.tr("Screen off")
 
         ToggleRow {

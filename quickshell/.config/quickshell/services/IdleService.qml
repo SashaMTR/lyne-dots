@@ -19,6 +19,8 @@ Singleton {
     // Seconds; 0 disables the automatic lock
     readonly property int lockTimeout: StateService.get("idle.lockTimeout", 600)
     readonly property int dpmsTimeout: StateService.get("idle.dpmsTimeout", 300)
+    // Clock screensaver before the lock; 0 disables it
+    readonly property int screensaverTimeout: StateService.get("idle.screensaverTimeout", 120)
 
     // True when any MPRIS player reports playing state (browser video, mpv, etc.)
     readonly property bool mediaPlaying: mediaInhibit && MprisService.anyPlaying
@@ -68,6 +70,7 @@ Singleton {
 
     function lock() {
         console.log("[Idle] Locking screen");
+        ScreensaverService.hide();
         LockService.lock();
     }
 

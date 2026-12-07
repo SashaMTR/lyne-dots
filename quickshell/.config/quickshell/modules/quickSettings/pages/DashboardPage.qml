@@ -162,6 +162,37 @@ Item {
         Card {
             Layout.fillWidth: true
 
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Config.spacing
+
+                Text {
+                    Layout.fillWidth: true
+                    text: I18n.tr("Toggles")
+                    font.family: Config.font
+                    font.pixelSize: Config.fontSizeNormal
+                    font.bold: true
+                    color: Config.textColor
+                }
+
+                Text {
+                    visible: QuickSettingsService.editTiles
+                    text: I18n.tr("Drag the tiles to reorder")
+                    font.family: Config.font
+                    font.pixelSize: Config.fontSizeSmall
+                    color: Config.subtextColor
+                }
+
+                ActionButton {
+                    icon: QuickSettingsService.editTiles ? "✓" : "✎"
+                    size: Config.fontSizeNormal + Config.padding * 2
+                    iconSize: Config.fontSizeNormal
+                    textColor: QuickSettingsService.editTiles ? Config.accentColor : Config.subtextColor
+                    hoverTextColor: Config.accentColor
+                    onClicked: QuickSettingsService.editTiles = !QuickSettingsService.editTiles
+                }
+            }
+
             GridLayout {
                 Layout.fillWidth: true
                 columns: 2
@@ -171,16 +202,88 @@ Item {
                 Repeater {
                     model: QuickSettingsService.tiles
 
-                    QuickSettingsTile {
-                        required property var modelData
+                    Item {
+                        id: tileSlot
 
-                        icon: modelData.icon
-                        label: modelData.label
-                        subLabel: modelData.status
-                        active: modelData.active
-                        hasDetails: modelData.page !== ""
-                        onToggled: modelData.toggle()
-                        onOpenDetails: QuickSettingsService.showPage(modelData.page)
+                        required property var modelData
+                        required property int index
+
+                        Layout.fillWidth: true
+                        implicitHeight: tile.implicitHeight
+                        z: dragArea.drag.active ? 100 : 0
+
+                        QuickSettingsTile {
+                            id: tile
+
+                            width: parent.width
+                            height: parent.height
+                            icon: tileSlot.modelData.icon
+                            label: tileSlot.modelData.label
+                            subLabel: tileSlot.modelData.status
+                            active: tileSlot.modelData.active
+                            hasDetails: tileSlot.modelData.page !== ""
+                            onToggled: tileSlot.modelData.toggle()
+                            onOpenDetails: QuickSettingsService.showPage(tileSlot.modelData.page)
+                        }
+
+                        Rectangle {
+                            anchors.fill: parent
+                            visible: QuickSettingsService.editTiles
+                            radius: Config.radiusLarge
+                            color: Qt.alpha(Config.accentColor, 0.12)
+                            border.width: 1
+                            border.color: Qt.alpha(Config.accentColor, 0.5)
+                        }
+
+                        Text {
+                            anchors.centerIn: parent
+                            visible: QuickSettingsService.editTiles
+                            text: "≡"
+                            font.family: Config.font
+                            font.pixelSize: Config.fontSizeNormal
+                            color: Config.accentColor
+                        }
+
+                        Rectangle {
+                            id: tileGhost
+
+                            width: tileSlot.width
+                            height: tileSlot.height
+                            radius: Config.radiusLarge
+                            color: Config.surface2Color
+                            border.width: 1
+                            border.color: Config.accentColor
+                            opacity: 0.94
+                            visible: dragArea.drag.active
+                            z: 100
+
+                            Drag.source: tileSlot
+                            Drag.mimeData: ({
+                                "text/plain": "quick-setting-tile"
+                            })
+                            Drag.hotSpot: Qt.point(width / 2, height / 2)
+                        }
+
+                        MouseArea {
+                            id: dragArea
+
+                            anchors.fill: parent
+                            enabled: QuickSettingsService.editTiles
+                            preventStealing: true
+                            cursorShape: dragArea.drag.active ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                            drag.target: tileGhost
+                            drag.axis: Drag.XAndYAxis
+                        }
+
+                        DropArea {
+                            anchors.fill: parent
+                            keys: ["text/plain"]
+
+                            onDropped: drag => {
+                                if (drag.source && drag.source.modelData.tileId !== tileSlot.modelData.tileId)
+                                    QuickSettingsService.moveTile(drag.source.modelData.tileId, tileSlot.modelData.tileId);
+                            }
+                        }
                     }
                 }
             }
