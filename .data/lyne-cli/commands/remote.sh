@@ -242,8 +242,11 @@ remote_desktop() {
         }
     fi
     # wayvnc only listens on localhost; the proxy is the LAN door.
+    local kb
+    kb=$(localectl status 2>/dev/null | awk -F: '/X11 Layout/{gsub(/ /,"",$2); split($2,a,","); print a[1]}')
+    kb=${kb:-fr}
     if ! pgrep -f 'wayvnc 127.0.0.1:5900' >/dev/null; then
-        setsid wayvnc 127.0.0.1:5900 -r -f 30 </dev/null >>"$HOME/.cache/lyne-remote-wayvnc.log" 2>&1 &
+        setsid wayvnc 127.0.0.1:5900 -k "$kb" -r -f 30 </dev/null >>"$HOME/.cache/lyne-remote-wayvnc.log" 2>&1 &
         echo $! > "$wpidfile"
         sleep 0.8
         if ! pgrep -f 'wayvnc 127.0.0.1:5900' >/dev/null; then
@@ -261,6 +264,7 @@ remote_desktop() {
             fi
         done
     fi
+    python3 "$DOTS_DIR/.data/lyne-cli/lib/remote-desktop-prepare.py" "$web" >/dev/null 2>&1 || true
     token=$(python3 -c 'import secrets; print(secrets.token_hex(16))')
     setsid python3 "$DOTS_DIR/.data/lyne-cli/lib/remote-desktop.py" --web "$web" --token "$token" </dev/null >>"$HOME/.cache/lyne-remote-desktop.log" 2>&1 &
     echo $! > "$pidfile"
@@ -272,7 +276,7 @@ remote_desktop() {
         return 1
     fi
     ip=$(remote_ip)
-    url="http://$ip:8788/vnc.html?autoconnect=1&resize=scale&reconnect=1&host=$ip&port=8789&path=$token"
+    url="http://$ip:8788/vnc.html?autoconnect=1&resize=scale&reconnect=1&layout=$kb&host=$ip&port=8789&path=$token"
     printf '%s' "$url" > "$urlfile"
     echo "Remote desktop: $url"
     echo "Open it in a browser on the same LAN. It is the real Hyprland screen."
