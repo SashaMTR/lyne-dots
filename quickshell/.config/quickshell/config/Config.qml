@@ -147,6 +147,9 @@ Singleton {
     readonly property int barCornerSize: barCorners ? radiusLarge : 0
     // Screen space taken by the bar: popups and the exclusive zone start below it
     readonly property int barReservedHeight: barHeight + barMargin
+    // Vertical rail instead of the top/bottom bar
+    readonly property bool barVertical: getState("bar.vertical", false)
+    readonly property string barVerticalSide: getState("bar.verticalSide", "left")
     // Optional dock and desktop widgets
     readonly property bool dockEnabled: getState("dock.enabled", true)
     readonly property bool dockAutoHide: getState("dock.autoHide", true)
@@ -165,6 +168,8 @@ Singleton {
     readonly property bool barShowWeather: !barCenterClock && !barCenterIsland && getState("bar.showWeather", false)
     // The bell in the bar's right side, opening the notification history
     readonly property bool barShowNotifications: getState("bar.showNotifications", true)
+    // Order of the right-side widgets; drag them on the bar to rearrange
+    readonly property var barRightOrder: getState("bar.rightOrder", ["tray", "health", "focus", "recorder", "quickSettings", "notifications"])
     // Launcher button: style "logo", "pill" or "compact"; icon "lyne" (the
     // lyne-dots logo) or "distro" (Nerd Font glyph from /etc/os-release)
     readonly property string barLauncherStyle: getState("bar.launcher.style", "logo")

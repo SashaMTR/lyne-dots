@@ -95,6 +95,31 @@ ColumnLayout {
             ]
         }
 
+        ToggleRow {
+            label: I18n.tr("Vertical rail")
+            description: I18n.tr("Move the bar to a slim left or right rail: launcher, clock, workspaces, status and the popups")
+            path: "bar.vertical"
+        }
+
+        SelectRow {
+            label: I18n.tr("Rail side")
+            description: I18n.tr("Screen edge the vertical rail sits on")
+            path: "bar.verticalSide"
+            enabled: Config.barVertical
+            options: [
+                {
+                    label: I18n.tr("Left"),
+                    icon: "\u{f04b2}",
+                    value: "left"
+                },
+                {
+                    label: I18n.tr("Right"),
+                    icon: "\u{f04b4}",
+                    value: "right"
+                }
+            ]
+        }
+
         SliderRow {
             label: I18n.tr("Height")
             description: I18n.tr("Height of the bar; the islands and buttons follow it")
@@ -536,6 +561,29 @@ ColumnLayout {
             label: I18n.tr("Battery")
             description: I18n.tr("Level and charging, on laptops")
             path: "bar.quickSettings.indicators.battery"
+        }
+    }
+
+    SettingsGroup {
+        title: I18n.tr("Arrange")
+
+        ToggleRow {
+            label: I18n.tr("Drag widgets")
+            description: I18n.tr("Tint the right-side widgets on the bar, then drag them into order; the check button on the bar ends it")
+            checked: BarEditService.active
+            onToggled: value => BarEditService.active = value
+        }
+
+        SettingRow {
+            label: I18n.tr("Widget order")
+            description: I18n.tr("Keyboard layout stays first; tray, health, focus, recorder, quick settings and notifications follow in your order")
+            resettable: false
+
+            ActionButton {
+                icon: "\u{f0453}" // md-restore
+                text: I18n.tr("Reset")
+                onClicked: BarEditService.reset()
+            }
         }
     }
 

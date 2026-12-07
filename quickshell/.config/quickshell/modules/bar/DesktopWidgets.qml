@@ -24,8 +24,10 @@ Scope {
                 top: true
                 left: true
             }
-            margins.top: Config.barReservedHeight + Config.spacing * 2
-            margins.left: Config.spacing * 2
+            readonly property int railSpace: Config.barVertical && Config.barVerticalSide === "left" ? Config.barHeight + Config.barMargin * 2 : 0
+
+            margins.top: (Config.barVertical ? 0 : Config.barReservedHeight) + Config.spacing * 2
+            margins.left: railSpace + Config.spacing * 2
             implicitWidth: 310
             implicitHeight: 190
             color: "transparent"

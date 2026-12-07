@@ -6,10 +6,9 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.config
 import qs.services
-import "../../components/"
 
-// Full-screen window overview. Cards show the app icon and title; click or
-// Enter focuses a window, Escape closes.
+// Full-screen window exposé. Cards show a still preview of each window, its
+// icon and title; click or arrow keys + Enter focuses one, Escape closes.
 Scope {
     id: root
 
@@ -29,7 +28,7 @@ Scope {
                 left: true
                 right: true
             }
-            color: Qt.rgba(0, 0, 0, 0.72)
+            color: Qt.rgba(0, 0, 0, 0.74)
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
             WlrLayershell.namespace: "qs_window_overview"
@@ -79,16 +78,30 @@ Scope {
                 anchors.margins: Config.fontSizeNormal * 3
                 spacing: Config.spacing * 2
 
-                Text {
+                RowLayout {
                     Layout.fillWidth: true
-                    text: I18n.tr("Windows")
-                    font.family: Config.font
-                    font.pixelSize: Config.fontSizeIconLarge
-                    font.bold: true
-                    color: Config.textColor
+                    spacing: Config.spacing
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: I18n.tr("Windows")
+                        font.family: Config.font
+                        font.pixelSize: Config.fontSizeIconLarge
+                        font.bold: true
+                        color: Config.textColor
+                    }
+
+                    Text {
+                        text: overlay.windows.length
+                        font.family: Config.font
+                        font.pixelSize: Config.fontSizeNormal
+                        color: Config.subtextColor
+                    }
                 }
 
                 Flickable {
+                    id: flick
+
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     contentWidth: width
@@ -96,13 +109,15 @@ Scope {
                     clip: true
                     boundsBehavior: Flickable.StopAtBounds
 
-                    GridLayout {
+                    readonly property int columns: Math.max(1, Math.floor(width / (Config.fontSizeNormal * 23)))
+                    readonly property real cellWidth: (width - (columns - 1) * grid.spacing) / columns
+
+                    Grid {
                         id: grid
 
-                        width: parent.width
-                        columns: Math.max(2, Math.floor(width / (Config.fontSizeNormal * 18)))
-                        columnSpacing: Config.spacing
-                        rowSpacing: Config.spacing
+                        width: flick.width
+                        columns: flick.columns
+                        spacing: Config.spacing * 1.5
 
                         Repeater {
                             model: overlay.windows
@@ -115,48 +130,144 @@ Scope {
 
                                 readonly property string appId: modelData.wayland?.appId ?? ""
                                 readonly property string icon: appId !== "" ? IconService.url(appId, "") : ""
+                                readonly property bool selectedCard: index === overlay.selected
 
-                                Layout.fillWidth: true
-                                implicitHeight: Config.fontSizeIconLarge * 2 + Config.padding * 4
+                                width: flick.cellWidth
+                                height: Math.round(Config.fontSizeNormal * 13.5)
                                 radius: Config.radiusLarge
-                                color: index === overlay.selected ? Config.surface2Color : Config.surface1Color
-                                border.width: index === overlay.selected ? 2 : 0
-                                border.color: Config.accentColor
+                                color: selectedCard ? Config.surface2Color : Config.surface1Color
+                                border.width: selectedCard ? 2 : 1
+                                border.color: selectedCard ? Config.accentColor : Qt.alpha(Config.textColor, 0.08)
+                                clip: true
+                                scale: hover.hovered ? 1.015 : 1
 
-                                RowLayout {
-                                    anchors.fill: parent
-                                    anchors.margins: Config.padding * 2
-                                    spacing: Config.spacing
-
-                                    Image {
-                                        Layout.preferredWidth: Config.fontSizeIconLarge
-                                        Layout.preferredHeight: Config.fontSizeIconLarge
-                                        source: card.icon
-                                        fillMode: Image.PreserveAspectFit
-                                        asynchronous: true
-                                    }
-
-                                    Text {
-                                        Layout.fillWidth: true
-                                        text: modelData.title || card.appId || I18n.tr("Window")
-                                        elide: Text.ElideRight
-                                        font.family: Config.font
-                                        font.pixelSize: Config.fontSizeNormal
-                                        font.bold: index === overlay.selected
-                                        color: Config.textColor
+                                Behavior on scale {
+                                    NumberAnimation {
+                                        duration: Config.animDurationShort
+                                        easing.type: Easing.OutCubic
                                     }
                                 }
 
-                                MouseArea {
-                                    anchors.fill: parent
-                                    hoverEnabled: true
+                                Behavior on color {
+                                    enabled: !Config.themeTransitioning
+                                    ColorAnimation {
+                                        duration: Config.animDurationShort
+                                    }
+                                }
+
+                                HoverHandler {
+                                    id: hover
                                     cursorShape: Qt.PointingHandCursor
-                                    onClicked: overlay.activate(index)
-                                    onEntered: overlay.selected = index
+                                }
+
+                                ColumnLayout {
+                                    anchors.fill: parent
+                                    anchors.margins: Config.padding
+                                    spacing: Math.round(Config.padding / 2)
+
+                                    Item {
+                                        id: preview
+
+                                        Layout.fillWidth: true
+                                        Layout.fillHeight: true
+                                        clip: true
+
+                                        Rectangle {
+                                            anchors.fill: parent
+                                            radius: Config.radius
+                                            color: Qt.alpha(Config.textColor, 0.05)
+                                        }
+
+                                        Rectangle {
+                                            anchors.centerIn: parent
+                                            width: Config.fontSizeIconLarge * 2.4
+                                            height: width
+                                            radius: width / 2
+                                            color: Qt.alpha(Config.textColor, 0.08)
+                                            visible: !shot.hasContent
+                                        }
+
+                                        Image {
+                                            anchors.centerIn: parent
+                                            width: Config.fontSizeIconLarge * 1.6
+                                            height: width
+                                            source: card.icon
+                                            fillMode: Image.PreserveAspectFit
+                                            opacity: shot.hasContent ? 0 : 0.9
+                                            asynchronous: true
+                                        }
+
+                                        ScreencopyView {
+                                            id: shot
+
+                                            anchors.centerIn: parent
+                                            captureSource: overlay.visible ? (card.modelData.wayland ?? null) : null
+                                            live: false
+                                            constraintSize: Qt.size(preview.width, preview.height)
+                                            width: implicitWidth
+                                            height: implicitHeight
+                                            opacity: hasContent ? 1 : 0
+
+                                            Behavior on opacity {
+                                                NumberAnimation {
+                                                    duration: Config.animDuration
+                                                }
+                                            }
+                                        }
+
+                                        // A little shade, so the card edge stays readable
+                                        // around bright windows
+                                        Rectangle {
+                                            anchors.fill: parent
+                                            radius: Config.radius
+                                            gradient: Gradient {
+                                                GradientStop { position: 0.0; color: "transparent" }
+                                                GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.28) }
+                                            }
+                                        }
+                                    }
+
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        Layout.preferredHeight: Math.round(Config.fontSizeNormal * 1.55)
+                                        spacing: Config.spacing
+
+                                        Image {
+                                            Layout.preferredWidth: Config.fontSizeSmall + 4
+                                            Layout.preferredHeight: Layout.preferredWidth
+                                            source: card.icon
+                                            fillMode: Image.PreserveAspectFit
+                                            asynchronous: true
+                                        }
+
+                                        Text {
+                                            Layout.fillWidth: true
+                                            text: card.modelData.title || card.appId || I18n.tr("Window")
+                                            elide: Text.ElideRight
+                                            font.family: Config.font
+                                            font.pixelSize: Config.fontSizeSmall
+                                            font.bold: card.selectedCard
+                                            color: Config.textColor
+                                        }
+                                    }
+                                }
+
+                                TapHandler {
+                                    onTapped: overlay.activate(card.index)
                                 }
                             }
                         }
                     }
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    visible: overlay.windows.length === 0
+                    text: I18n.tr("No windows")
+                    horizontalAlignment: Text.AlignHCenter
+                    font.family: Config.font
+                    font.pixelSize: Config.fontSizeLarge
+                    color: Config.subtextColor
                 }
             }
         }

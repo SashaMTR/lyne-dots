@@ -43,7 +43,7 @@ Scope {
             // compares with a committed state that starts at 0), so the space
             // stayed reserved after login. A single binding: setting
             // exclusiveZone also switches exclusionMode to Normal
-            exclusiveZone: enableAutoHide ? -1 : Config.barReservedHeight
+            exclusiveZone: Config.barVertical ? 0 : enableAutoHide ? -1 : Config.barReservedHeight
 
             anchors {
                 top: !Config.barOnBottom
@@ -74,13 +74,15 @@ Scope {
             // Only the bar takes input, so the corners hanging under it click
             // through to the windows below
             mask: Region {
+                // Vertical rail: the bar stays mapped (popups anchor to it)
+                // but takes no space and no input
                 y: {
-                    if (!Config.barOnBottom)
+                    if (Config.barVertical || !Config.barOnBottom)
                         return 0;
                     return bar.shown ? Config.barCornerSize + bar.shadowRoom : bar.height - 1;
                 }
-                width: bar.width
-                height: bar.shown ? Config.barReservedHeight : 1
+                width: Config.barVertical ? 0 : bar.width
+                height: Config.barVertical ? 0 : (bar.shown ? Config.barReservedHeight : 1)
             }
 
             Item {
@@ -88,6 +90,7 @@ Scope {
 
                 width: parent.width
                 height: parent.height
+                opacity: Config.barVertical ? 0 : 1
                 y: bar.shown ? 0 : Config.barOnBottom ? height : -height
 
                 Behavior on y {
@@ -235,8 +238,11 @@ Scope {
                         anchorItem: center
                     }
 
-                    // --- RIGHT: tray, quick settings, notifications ---
-                    BarIsland {
+                    // --- RIGHT: tray, indicators, quick settings, notifications ---
+                    // The widget order is configurable: Settings › Bar › Arrange,
+                    // then drag the widgets on the bar.
+                    BarRowIsland {
+                        id: rightIsland
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
 
@@ -248,24 +254,194 @@ Scope {
                             visible: layoutButton.visible
                         }
 
-                        TrayWidget {}
+                        Repeater {
+                            model: Config.barRightOrder
 
-                        BarDivider {
-                            visible: TrayService.hasItems
+                            Item {
+                                id: widgetSlot
+
+                                required property string modelData
+                                required property int index
+
+                                readonly property bool shown: {
+                                    switch (widgetSlot.modelData) {
+                                    case "tray":
+                                        return TrayService.hasItems;
+                                    case "health":
+                                        return MaintenanceService.healthLevel > 0;
+                                    case "focus":
+                                        return FocusService.active;
+                                    case "recorder":
+                                        return RecorderService.recording || RecorderService.starting;
+                                    case "notifications":
+                                        return Config.barShowNotifications;
+                                    default:
+                                        return true;
+                                    }
+                                }
+                                readonly property bool dragging: dragArea.drag.active
+                                readonly property bool dropTarget: drop.containsDrag
+
+                                // Width synced imperatively: binding it to the
+                                // Loader would loop through the layout
+                                property real contentWidth: 0
+                                function syncWidth(): void {
+                                    contentWidth = loader.item ? loader.item.implicitWidth : 0;
+                                }
+
+                                visible: shown
+                                implicitWidth: contentWidth
+                                implicitHeight: Config.barButtonHeight
+                                z: dragging ? 100 : 0
+
+                                Component.onCompleted: syncWidth()
+
+                                Loader {
+                                    id: loader
+
+                                    anchors.centerIn: parent
+                                    opacity: BarEditService.active ? 0.35 : 1
+                                    sourceComponent: root.rightWidgets[widgetSlot.modelData] ?? null
+                                    onItemChanged: widgetSlot.syncWidth()
+                                    onStatusChanged: widgetSlot.syncWidth()
+                                }
+
+                                Connections {
+                                    target: loader.item
+
+                                    function onImplicitWidthChanged(): void {
+                                        widgetSlot.syncWidth();
+                                    }
+                                }
+
+                                // Tint and drop target in arrange mode
+                                Rectangle {
+                                    anchors.fill: parent
+                                    radius: Config.radius
+                                    visible: BarEditService.active
+                                    color: widgetSlot.dropTarget ? Qt.alpha(Config.accentColor, 0.28) : Qt.alpha(Config.accentColor, 0.10)
+                                    border.width: widgetSlot.dropTarget ? 2 : 1
+                                    border.color: widgetSlot.dropTarget ? Config.accentColor : Qt.alpha(Config.textColor, 0.16)
+                                }
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    visible: BarEditService.active
+                                    text: "\u{f0c9}" // md-drag_vertical
+                                    font.family: Config.font
+                                    font.pixelSize: Config.fontSizeSmall
+                                    color: Config.subtextColor
+                                }
+
+                                Rectangle {
+                                    id: ghost
+
+                                    width: widgetSlot.width
+                                    height: widgetSlot.height
+                                    radius: Config.radius
+                                    color: Config.surface2Color
+                                    border.width: 1
+                                    border.color: Config.accentColor
+                                    opacity: 0.94
+                                    visible: widgetSlot.dragging
+                                    z: 100
+
+                                    Drag.source: widgetSlot
+                                    Drag.mimeData: ({
+                                        "text/plain": "bar-widget"
+                                    })
+                                    Drag.hotSpot: Qt.point(width / 2, height / 2)
+                                }
+
+                                MouseArea {
+                                    id: dragArea
+
+                                    anchors.fill: parent
+                                    enabled: BarEditService.active
+                                    preventStealing: true
+                                    cursorShape: dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                                    drag.target: ghost
+                                    drag.axis: Drag.XAxis
+                                    drag.smoothed: true
+                                }
+
+                                DropArea {
+                                    id: drop
+
+                                    anchors.fill: parent
+                                    keys: ["text/plain"]
+
+                                    onDropped: drag => {
+                                        if (drag.source && drag.source.index !== widgetSlot.index)
+                                            BarEditService.move(drag.source.index, widgetSlot.index);
+                                    }
+                                }
+                            }
                         }
 
-                        HealthBadge {}
+                        BarButton {
+                            visible: BarEditService.active
+                            contentItem: doneIcon
+                            onClicked: BarEditService.active = false
 
-                        FocusIndicator {}
+                            Text {
+                                id: doneIcon
 
-                        RecorderIndicator {}
+                                anchors.centerIn: parent
+                                text: "\u{f012c}" // md-check
+                                font.family: Config.font
+                                font.pixelSize: Config.fontSizeNormal
+                                color: Config.accentColor
+                            }
 
-                        QuickSettingsButton {}
-
-                        NotificationButton {}
+                            QsToolTip {
+                                text: I18n.tr("Done arranging")
+                                shown: parent.hovered
+                            }
+                        }
                     }
                 }
             }
         }
+    }
+
+    // Right-side widgets that can be reordered in arrange mode
+    readonly property var rightWidgets: ({
+            tray: trayWidgetComponent,
+            health: healthComponent,
+            focus: focusComponent,
+            recorder: recorderComponent,
+            quickSettings: quickSettingsComponent,
+            notifications: notificationsComponent
+        })
+
+    Component {
+        id: trayWidgetComponent
+        TrayWidget {}
+    }
+
+    Component {
+        id: healthComponent
+        HealthBadge {}
+    }
+
+    Component {
+        id: focusComponent
+        FocusIndicator {}
+    }
+
+    Component {
+        id: recorderComponent
+        RecorderIndicator {}
+    }
+
+    Component {
+        id: quickSettingsComponent
+        QuickSettingsButton {}
+    }
+
+    Component {
+        id: notificationsComponent
+        NotificationButton {}
     }
 }

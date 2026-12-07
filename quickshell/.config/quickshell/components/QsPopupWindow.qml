@@ -54,7 +54,10 @@ PanelWindow {
     }
 
     // Opens toward the middle of the screen from the bar's edge
-    readonly property bool upward: Config.barOnBottom
+    readonly property bool upward: !Config.barVertical && Config.barOnBottom
+    // Vertical rail: popups sit beside its top instead of under a bar button
+    readonly property bool rail: Config.barVertical
+    readonly property string railSide: Config.barVerticalSide
 
     // A fullscreen window hides the bar: the popup goes to the screen edge.
     // Popups without a screen open where their bar button is
@@ -65,7 +68,7 @@ PanelWindow {
     readonly property bool attached: StateService.get("bar.attachPopups", true)
     // Docked bars: just below the bar; islands and floating bars have no
     // continuous edge, so the popup grows out of the screen edge
-    readonly property real attachLine: Config.barIslands || Config.barFloating || barCovered ? 0 : Config.barHeight
+    readonly property real attachLine: Config.barIslands || Config.barFloating || Config.barVertical || barCovered ? 0 : Config.barHeight
     readonly property real filletSize: Config.radiusLarge
 
     readonly property real screenWidth: screen?.width ?? implicitWidth
@@ -77,6 +80,8 @@ PanelWindow {
     // Config.spacing from the screen sides, the gap the bar islands use;
     // attached ones close to a side go flush against it
     readonly property real bodyX: {
+        if (rail)
+            return railSide === "left" ? Config.barHeight + Config.barMargin * 2 + Config.spacing : screenWidth - popupWidth - Config.spacing;
         const x = anchored ? anchorCenterX - popupWidth / 2 : anchorSide === "left" ? 0 : screenWidth - popupWidth;
         if (attached) {
             if (x < filletSize)
@@ -106,7 +111,7 @@ PanelWindow {
     }
 
     // Distance from the screen edge on the bar's side
-    readonly property real fromBar: attached ? attachLine : (barCovered ? 0 : Config.barReservedHeight) + Config.spacing
+    readonly property real fromBar: rail ? Config.spacing : attached ? attachLine : (barCovered ? 0 : Config.barReservedHeight) + Config.spacing
     // Room for the shadow on the bar's side of a floating popup, over the
     // gap and the bar; it takes no input, so the bar stays clickable
     readonly property real barRoom: attached ? 0 : Math.min(Config.shadowPad, fromBar)

@@ -6,7 +6,6 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.config
 import qs.services
-import "../../components/"
 
 // Optional dock: pinned apps first, then running apps. Auto-hides to a thin
 // strip at the bottom edge.
@@ -115,7 +114,7 @@ Scope {
                                 anchors.centerIn: parent
                                 width: Config.fontSizeIconLarge
                                 height: width
-                                source: modelData.icon
+                                source: iconButton.modelData.icon
                                 sourceSize: Qt.size(width * 2, height * 2)
                                 fillMode: Image.PreserveAspectFit
                                 asynchronous: true
@@ -137,7 +136,7 @@ Scope {
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: root.activate(modelData)
+                                onClicked: root.activate(iconButton.modelData)
                             }
                         }
                     }

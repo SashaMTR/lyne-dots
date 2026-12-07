@@ -195,6 +195,10 @@ ShellRoot {
     // Bar - always active (main component)
     Bar {}
 
+    // Optional vertical rail (the horizontal bar stays mapped but hidden
+    // and input-transparent, so its popups keep their anchors)
+    VerticalBar {}
+
     // Optional bottom dock
     Dock {}
 
