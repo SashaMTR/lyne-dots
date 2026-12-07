@@ -39,6 +39,22 @@ Singleton {
             run: () => ShortcutService.screenshotRequested()
         },
         {
+            id: "reminder",
+            name: I18n.tr("Add a reminder"),
+            comment: I18n.tr("Open the local reminders page"),
+            glyph: "󰃰",
+            keywords: ["reminder", "calendar", "notification", "alarm"],
+            run: () => SettingsService.open("reminders")
+        },
+        {
+            id: "snippet-save",
+            name: I18n.tr("Save clipboard as snippet"),
+            comment: I18n.tr("Keep the current selection in the snippets mode (#)"),
+            glyph: "󰅍",
+            keywords: ["snippet", "clipboard", "template", "save"],
+            run: () => SnippetService.addFromClipboard()
+        },
+        {
             id: "clipboard",
             name: I18n.tr("Clipboard history"),
             comment: I18n.tr("Paste something copied earlier"),
@@ -47,6 +63,30 @@ Singleton {
             // Switches the launcher to its clipboard mode
             stay: true,
             run: () => LauncherService.toggleMode("clipboard")
+        },
+        {
+            id: "session-save",
+            name: I18n.tr("Save the current session"),
+            comment: I18n.tr("Keep the windows and their workspaces, then restore them later"),
+            glyph: "󰆓",
+            keywords: ["session", "layout", "workspace", "windows", "save"],
+            run: () => SessionLayoutService.save("")
+        },
+        {
+            id: "session-restore",
+            name: I18n.tr("Restore the last session"),
+            comment: I18n.tr("Move the windows back and launch missing apps"),
+            glyph: "󰑮",
+            keywords: ["session", "layout", "workspace", "windows", "restore"],
+            run: () => SessionLayoutService.restoreLast()
+        },
+        {
+            id: "save-replay",
+            name: I18n.tr("Save the last 30 seconds"),
+            comment: I18n.tr("Instant replay: write the buffer to a video file"),
+            glyph: "󰑊",
+            keywords: ["replay", "clip", "instant", "shadowplay", "30 seconds"],
+            run: () => ReplayService.saveClip()
         },
         {
             id: "record-screen",
@@ -98,6 +138,14 @@ Singleton {
             glyph: VpnKeepAwakeService.active ? "\u{f023}" : "\u{f09c}",
             keywords: ["vpn", "xray", "awake", "lid", "veille", "suspend"],
             run: () => VpnKeepAwakeService.toggle()
+        },
+        {
+            id: "replay-toggle",
+            name: ReplayService.active ? I18n.tr("Turn off instant replay") : I18n.tr("Turn on instant replay"),
+            comment: ReplayService.active ? I18n.tr("The 30-second buffer is using RAM") : I18n.tr("Keep the last 30 seconds ready to save"),
+            glyph: "󰑊",
+            keywords: ["replay", "buffer", "instant", "shadowplay"],
+            run: () => ReplayService.toggleBuffer()
         },
         {
             id: "focus",

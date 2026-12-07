@@ -45,6 +45,52 @@ Singleton {
 
     property bool dndEnabled: StateService.get("notifications.dnd", false)
 
+    // Quiet hours: DND turns itself on inside the window, and only turns off
+    // at the end when it was the one that turned it on.
+    readonly property bool quietEnabled: StateService.get("notifications.quietEnabled", true)
+    readonly property int quietStart: StateService.get("notifications.quietStart", 23)
+    readonly property int quietEnd: StateService.get("notifications.quietEnd", 8)
+    property bool _quietDndApplied: false
+    readonly property bool quietActive: {
+        const hour = TimeService.date.getHours();
+        if (!quietEnabled || quietStart === quietEnd)
+            return false;
+        return quietStart < quietEnd ? hour >= quietStart && hour < quietEnd : hour >= quietStart || hour < quietEnd;
+    }
+
+    function checkQuiet(): void {
+        if (StateService.isLoading)
+            return;
+        if (!quietEnabled) {
+            if (_quietDndApplied) {
+                setDnd(false);
+                _quietDndApplied = false;
+            }
+            return;
+        }
+        if (quietActive) {
+            if (!_quietDndApplied && !dndEnabled) {
+                setDnd(true);
+                _quietDndApplied = true;
+            }
+        } else if (_quietDndApplied) {
+            setDnd(false);
+            _quietDndApplied = false;
+        }
+    }
+
+    onQuietEnabledChanged: checkQuiet()
+    onQuietStartChanged: checkQuiet()
+    onQuietEndChanged: checkQuiet()
+    Component.onCompleted: checkQuiet()
+
+    Timer {
+        interval: 30000
+        running: true
+        repeat: true
+        onTriggered: root.checkQuiet()
+    }
+
     // Screen the history popup (the bar's bell) is open on, "" = closed.
     // Each bar has its own NotificationsWindow that shows itself while this
     // names its screen
@@ -78,8 +124,10 @@ Singleton {
         target: StateService
 
         function onStateLoaded(keys) {
-            if (keys.includes("notifications"))
+            if (keys.includes("notifications")) {
                 root.dndEnabled = StateService.get("notifications.dnd", false);
+                root.checkQuiet();
+            }
         }
     }
 
@@ -730,6 +778,17 @@ Singleton {
 
         function clear(): void {
             root.clearAll();
+        }
+
+        function quiet(enabled: bool, start: int, end: int): void {
+            StateService.set("notifications.quietEnabled", enabled);
+            StateService.set("notifications.quietStart", start);
+            StateService.set("notifications.quietEnd", end);
+            root.checkQuiet();
+        }
+
+        function checkQuiet(): void {
+            root.checkQuiet();
         }
     }
 }

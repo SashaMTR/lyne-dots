@@ -41,6 +41,21 @@ ShellRoot {
     // Loads the maintenance service (and its IPC) before the page is opened
     property bool _maintenance: MaintenanceService.loaded
 
+    // Instant replay buffer, started after login by ReplayService
+    property bool _replay: ReplayService.active
+
+    // USB storage watcher, also used by the Maintenance page
+    property int _usbStorage: UsbStorageService.count
+
+    // Keeps the reminder timer alive
+    property int _reminders: ReminderService.upcoming.length
+
+    // Session layouts and their IPC
+    property int _sessions: SessionLayoutService.layouts.length
+
+    // Clipboard snippets mode
+    property int _snippets: SnippetService.snippets.length
+
     // Checks for a lyne-dots update a minute after the start
     property bool _updateReady: UpdateService.checking
 
@@ -400,6 +415,21 @@ ShellRoot {
             else
                 WindowManagerService.openAfterClose("", () => SettingsService.open(""), 0);
         }
+    }
+
+    // Shortcuts: instant replay
+    GlobalShortcut {
+        name: "replay_save"
+        description: "Save the last 30 seconds" // i18n-ignore
+
+        onPressed: ReplayService.saveClip()
+    }
+
+    GlobalShortcut {
+        name: "replay_toggle"
+        description: "Start or stop instant replay" // i18n-ignore
+
+        onPressed: ReplayService.toggleBuffer()
     }
 
     // Shortcuts: screen recording (full screen / region)

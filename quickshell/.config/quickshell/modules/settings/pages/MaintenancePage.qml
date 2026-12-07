@@ -188,6 +188,70 @@ ColumnLayout {
         }
     }
 
+    // ================= USB STORAGE =================
+    SettingsGroup {
+        title: I18n.tr("USB storage")
+        visible: UsbStorageService.count > 0
+
+        Repeater {
+            model: UsbStorageService.devices
+
+            SettingRow {
+                required property var modelData
+
+                label: modelData.label || modelData.name
+                description: modelData.path + " · " + modelData.size + (modelData.fstype !== "" ? " · " + modelData.fstype.toUpperCase() : "") + (modelData.mountpoint !== "" ? " · " + modelData.mountpoint : "")
+
+                leading: Text {
+                    text: "󰋊"
+                    font.family: Config.font
+                    font.pixelSize: Config.fontSizeIcon
+                    color: modelData.mountpoint !== "" ? Config.successColor : Config.subtextColor
+                }
+
+                ActionButton {
+                    visible: modelData.mountpoint === ""
+                    icon: "󰋊"
+                    text: I18n.tr("Mount")
+                    onClicked: UsbStorageService.mount(modelData)
+                }
+
+                ActionButton {
+                    visible: modelData.mountpoint !== ""
+                    icon: "󰉋"
+                    text: I18n.tr("Open")
+                    onClicked: UsbStorageService.open(modelData)
+                }
+
+                ActionButton {
+                    icon: "󰚕"
+                    text: I18n.tr("Eject")
+                    onClicked: UsbStorageService.eject(modelData)
+                }
+            }
+        }
+    }
+
+    // ================= BOOT =================
+    SettingsGroup {
+        title: I18n.tr("Boot & Secure Boot")
+
+        InfoRow {
+            label: I18n.tr("Secure Boot")
+            value: MaintenanceService.secureBoot
+        }
+
+        InfoRow {
+            label: I18n.tr("Boot entry")
+            value: MaintenanceService.bootEntry
+        }
+
+        InfoRow {
+            label: I18n.tr("Pacnew files")
+            value: String(MaintenanceService.pacnewCount)
+        }
+    }
+
     // ================= USBGUARD =================
     SettingsGroup {
         title: I18n.tr("USBGuard")

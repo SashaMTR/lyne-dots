@@ -39,6 +39,8 @@ Singleton {
             return;
         lastError = "";
         starting = true;
+        // The recorder script stops the replay buffer; don't report that as a crash
+        ReplayService.suppressNextStop = true;
         startProc.command = region !== "" ? ["bash", root.script, "start", mode, region] : ["bash", root.script, "start", mode];
         startProc.running = true;
     }
@@ -179,6 +181,19 @@ Singleton {
             if (!root.recording)
                 root._notify(I18n.tr("Recording saved"), root.fileName);
             root.elapsed = 0;
+            if (StateService.get("replay.enabled", true))
+                resumeReplay.restart();
+        }
+    }
+
+    // A normal recording stops the replay buffer; bring it back once the
+    // file is finalized, unless the user turned replay off.
+    Timer {
+        id: resumeReplay
+        interval: 1800
+        onTriggered: {
+            if (StateService.get("replay.enabled", true))
+                ReplayService.startBuffer();
         }
     }
 
@@ -195,6 +210,8 @@ Singleton {
             if (wasRecording && !root.recording) {
                 root.elapsed = 0;
                 root._notify(I18n.tr("Recording stopped"), root.fileName);
+                if (StateService.get("replay.enabled", true))
+                    resumeReplay.restart();
             } else if (root.recording) {
                 root.elapsed = Math.max(0, Math.floor((Date.now() - root.startedAt) / 1000));
             }

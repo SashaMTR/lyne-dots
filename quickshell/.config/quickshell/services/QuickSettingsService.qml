@@ -232,6 +232,14 @@ Singleton {
             toggle: () => FocusService.toggle()
         },
         Tile {
+            tileId: "replay"
+            label: I18n.tr("Instant replay")
+            icon: "󰑊"
+            status: ReplayService.active ? I18n.tr("%1 s buffer", ReplayService.seconds) : I18n.tr("Off")
+            active: ReplayService.active
+            toggle: () => ReplayService.toggleBuffer()
+        },
+        Tile {
             tileId: "recorder"
             label: I18n.tr("Screen recording")
             icon: RecorderService.recording ? "󰻂" : "󰻃"

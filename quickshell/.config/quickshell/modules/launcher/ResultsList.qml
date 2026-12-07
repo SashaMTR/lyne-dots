@@ -78,6 +78,12 @@ ListView {
                 text: term === "" ? I18n.tr("Type an expression, e.g. 2^10 or 5 km to mi") : I18n.tr("Calculating…")
             };
         }
+        if (mode === "snippets") {
+            return {
+                icon: "󰅍",
+                text: term === "" ? I18n.tr("No snippets yet. Save the clipboard with > actions") : I18n.tr("No snippet matches “%1”", term)
+            };
+        }
         if (mode === "windows") {
             return {
                 icon: "󰖯",

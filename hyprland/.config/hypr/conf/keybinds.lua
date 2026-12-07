@@ -227,6 +227,8 @@ bind("reload",            "Shell", "Reload Quickshell", mainMod .. " + SHIFT + R
 bind("focus-timer",       "Shell", "Focus timer (25 min)", mainMod .. " + ALT + F", hl.dsp.global("quickshell:focus_timer"))
 bind("recorder-toggle",   "Shell", "Record the screen", mainMod .. " + ALT + R", hl.dsp.global("quickshell:recorder_toggle"))
 bind("recorder-region",   "Shell", "Record a screen region", mainMod .. " + ALT + SHIFT + R", hl.dsp.global("quickshell:recorder_region"))
+bind("replay-save",       "Shell", "Save the last 30 seconds", mainMod .. " + ALT + S", hl.dsp.global("quickshell:replay_save"))
+bind("replay-toggle",     "Shell", "Instant replay on/off", mainMod .. " + ALT + SHIFT + S", hl.dsp.global("quickshell:replay_toggle"))
 
 -- ==============================================================================
 -- KEYBOARD

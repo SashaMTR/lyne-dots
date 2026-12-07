@@ -50,6 +50,20 @@ start() {
         status
         exit 10
     fi
+    # The replay buffer cannot share the capture with a normal recording
+    if [ -f "$state_dir/replay.pid" ]; then
+        local rpid
+        rpid=$(cat "$state_dir/replay.pid" 2>/dev/null || true)
+        if [ -n "$rpid" ] && kill -0 "$rpid" 2>/dev/null; then
+            gsr-cli -ipc "$state_dir/replay.sock" stop >/dev/null 2>&1 || kill -INT "$rpid" 2>/dev/null || true
+            for _ in $(seq 1 20); do
+                kill -0 "$rpid" 2>/dev/null || break
+                sleep 0.1
+            done
+            kill -TERM "$rpid" 2>/dev/null || true
+        fi
+        rm -f "$state_dir/replay.pid" "$state_dir/replay.sock"
+    fi
     cleanup
 
     local dir="${LYNE_RECORDER_DIR:-$HOME/Vidéos/Enregistrements}"

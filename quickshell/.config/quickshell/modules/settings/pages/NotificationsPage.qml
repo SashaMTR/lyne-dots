@@ -40,6 +40,36 @@ ColumnLayout {
     }
 
     SettingsGroup {
+        title: I18n.tr("Quiet hours")
+
+        ToggleRow {
+            label: I18n.tr("Quiet hours")
+            description: I18n.tr("Do not disturb turns on automatically in this window, then off again")
+            path: "notifications.quietEnabled"
+        }
+
+        StepperRow {
+            label: I18n.tr("From")
+            description: I18n.tr("Start of the quiet window")
+            enabled: NotificationService.quietEnabled
+            path: "notifications.quietStart"
+            from: 0
+            to: 23
+            format: v => String(v).padStart(2, "0") + ":00"
+        }
+
+        StepperRow {
+            label: I18n.tr("To")
+            description: I18n.tr("End of the quiet window")
+            enabled: NotificationService.quietEnabled
+            path: "notifications.quietEnd"
+            from: 0
+            to: 23
+            format: v => String(v).padStart(2, "0") + ":00"
+        }
+    }
+
+    SettingsGroup {
         title: I18n.tr("Appearance")
 
         SliderRow {

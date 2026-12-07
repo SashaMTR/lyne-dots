@@ -36,6 +36,66 @@ ColumnLayout {
     }
 
     SettingsGroup {
+        title: I18n.tr("Snippets")
+
+        SettingRow {
+            label: I18n.tr("Save the clipboard")
+            description: I18n.tr("Keep the current selection as a reusable snippet, found with # in the launcher")
+            path: ""
+
+            ActionButton {
+                icon: "󰅍"
+                text: I18n.tr("Save")
+                size: root.buttonSize
+                baseColor: Config.accentColor
+                hoverColor: Qt.lighter(Config.accentColor, 1.1)
+                textColor: Config.textReverseColor
+                onClicked: SnippetService.addFromClipboard()
+            }
+        }
+
+        Repeater {
+            model: SnippetService.snippets
+
+            SettingRow {
+                required property var modelData
+
+                label: modelData.name
+                description: modelData.text.length > 100 ? modelData.text.slice(0, 100) + "…" : modelData.text
+
+                leading: Text {
+                    text: "󰅍"
+                    font.family: Config.font
+                    font.pixelSize: Config.fontSizeIcon
+                    color: Config.accentColor
+                }
+
+                ActionButton {
+                    icon: "󰆏"
+                    size: root.buttonSize
+                    baseColor: Config.surface1Color
+                    onClicked: SnippetService.copy(modelData)
+                }
+
+                ActionButton {
+                    icon: "󰆴"
+                    size: root.buttonSize
+                    baseColor: Config.surface1Color
+                    textColor: Config.errorColor
+                    onClicked: SnippetService.remove(modelData.id)
+                }
+            }
+        }
+
+        SettingRow {
+            visible: SnippetService.snippets.length === 0
+            label: I18n.tr("No snippet yet")
+            description: I18n.tr("Copy something, then Save; it will be listed here and in the launcher")
+            path: ""
+        }
+    }
+
+    SettingsGroup {
         title: I18n.tr("Data")
 
         SettingRow {

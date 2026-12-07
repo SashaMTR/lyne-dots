@@ -28,6 +28,36 @@ Singleton {
     readonly property bool rebootRequired: (data.reboot ?? 0) === 1
     readonly property string smart: data.smart ?? "unknown"
     readonly property string backupPath: data.backup ?? ""
+    readonly property string secureBoot: data.secureBoot ?? "unknown"
+    readonly property string bootEntry: data.bootEntry ?? ""
+    readonly property int pacnewCount: data.pacnew ?? 0
+
+    // 0 = clear, 1 = attention, 2 = problem
+    readonly property int healthLevel: {
+        if (failedUnits > 0 || smart === "FAILED" || secureBoot.startsWith("disabled"))
+            return 2;
+        if (rebootRequired || totalUpdates > 0 || (data.backupAge ?? 0) > 86400 * 7 || UsbGuardService.blockedCount > 0)
+            return 1;
+        return 0;
+    }
+
+    readonly property string healthText: {
+        if (failedUnits > 0)
+            return I18n.trn("%n failed service", "%n failed services", failedUnits);
+        if (smart === "FAILED")
+            return I18n.tr("SMART failure");
+        if (secureBoot.startsWith("disabled"))
+            return I18n.tr("Secure Boot is disabled");
+        if (rebootRequired)
+            return I18n.tr("Reboot required");
+        if ((data.backupAge ?? 0) > 86400 * 7)
+            return I18n.tr("Backup is older than 7 days");
+        if (UsbGuardService.blockedCount > 0)
+            return I18n.trn("%n USB device blocked", "%n USB devices blocked", UsbGuardService.blockedCount);
+        if (totalUpdates > 0)
+            return I18n.trn("%n update available", "%n updates available", totalUpdates);
+        return I18n.tr("Everything is fine");
+    }
 
     function refresh(): void {
         if (loading)
@@ -94,6 +124,21 @@ Singleton {
         actionProc.running = true;
     }
 
+    // Keeps the bar badge and the page current without polling fast
+    Timer {
+        interval: 45000
+        running: true
+        repeat: false
+        onTriggered: root.refresh()
+    }
+
+    Timer {
+        interval: 1800000
+        running: true
+        repeat: true
+        onTriggered: root.refresh()
+    }
+
     Process {
         id: statusProc
         stdout: StdioCollector {
@@ -153,6 +198,15 @@ Singleton {
 
         function backup(): void {
             root.backup();
+        }
+
+        function status(): string {
+            return JSON.stringify({
+                level: root.healthLevel,
+                text: root.healthText,
+                data: root.data,
+                blockedUsb: UsbGuardService.blockedCount
+            });
         }
     }
 }

@@ -25,7 +25,12 @@ Singleton {
 
     // Apps recording from a microphone: capture streams minus the ones
     // reading a sink's monitor (cava, peak meters)
-    readonly property var micStreams: _captureNodes.filter(n => n.properties["stream.capture.sink"] !== "true" && n.properties["media.class"] === "Stream/Input/Audio")
+    readonly property var micStreams: _captureNodes.filter(n => {
+        const name = String(n.name ?? n.properties["node.name"] ?? "").toLowerCase();
+        // gpu-screen-recorder captures the monitor as a normal input stream;
+        // its -default_output stream is not a microphone.
+        return n.properties["stream.capture.sink"] !== "true" && n.properties["media.class"] === "Stream/Input/Audio" && !name.includes("default_output");
+    })
     readonly property bool micInUse: micStreams.length > 0
     readonly property var micApps: [...new Set(micStreams.map(n => n.properties["application.name"] || n.name))]
 

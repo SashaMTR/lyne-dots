@@ -40,6 +40,16 @@ json_status() {
         esac
     fi
 
+    local secure_boot="unknown" boot_entry=""
+    if command -v bootctl >/dev/null 2>&1; then
+        local boot_out
+        boot_out=$(sudo -n bootctl status 2>/dev/null || true)
+        secure_boot=$(printf '%s\n' "$boot_out" | awk -F': ' '/Secure Boot:/ {print $2; exit}')
+        boot_entry=$(printf '%s\n' "$boot_out" | awk -F': ' '/Current Entry:/ {print $2; exit}')
+    fi
+    local pacnew=0
+    pacnew=$(find /etc -name '*.pacnew' 2>/dev/null | wc -l)
+
     local failed_system failed_user
     failed_system=$(systemctl --failed --no-legend --no-pager 2>/dev/null | sed '/^$/d' | wc -l)
     failed_user=$(systemctl --user --failed --no-legend --no-pager 2>/dev/null | sed '/^$/d' | wc -l)
@@ -74,6 +84,9 @@ json_status() {
         --argjson backupAge "$backup_age" \
         --argjson backupSize "$backup_size" \
         --arg smart "$smart" \
+        --arg secureBoot "$secure_boot" \
+        --arg bootEntry "$boot_entry" \
+        --argjson pacnew "$pacnew" \
         --argjson failedSystem "$failed_system" \
         --argjson failedUser "$failed_user" \
         --argjson reboot "$reboot" \
@@ -85,7 +98,7 @@ json_status() {
         --argjson pkgCache "${pkg_cache:-0}" \
         --arg kernel "$running" \
         --argjson uptime "$(cut -d. -f1 /proc/uptime)" \
-        '{repo: $repo, aur: $aur, backup: $backup, backupAge: $backupAge, backupSize: $backupSize, smart: $smart, failedSystem: $failedSystem, failedUser: $failedUser, reboot: $reboot, diskUsed: $diskUsed, diskTotal: $diskTotal, diskFree: $diskFree, trashSize: $trashSize, trashCount: $trashCount, pkgCache: $pkgCache, kernel: $kernel, uptime: $uptime}'
+        '{repo: $repo, aur: $aur, backup: $backup, backupAge: $backupAge, backupSize: $backupSize, smart: $smart, secureBoot: $secureBoot, bootEntry: $bootEntry, pacnew: $pacnew, failedSystem: $failedSystem, failedUser: $failedUser, reboot: $reboot, diskUsed: $diskUsed, diskTotal: $diskTotal, diskFree: $diskFree, trashSize: $trashSize, trashCount: $trashCount, pkgCache: $pkgCache, kernel: $kernel, uptime: $uptime}'
 }
 
 case "${1:-}" in

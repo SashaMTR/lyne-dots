@@ -105,6 +105,15 @@
         "storeImages": true,
         "maxItems": 750
     },
+    "snippets": {
+        "items": []
+    },
+    "reminders": {
+        "items": []
+    },
+    "sessions": {
+        "layouts": []
+    },
     "launcher": {
         "favorites": [],
         "hidden": [],
@@ -186,7 +195,10 @@
         "timeout": 5000,
         "spacing": 10,
         "maxPopups": 4,
-        "dnd": false
+        "dnd": false,
+        "quietEnabled": true,
+        "quietStart": 23,
+        "quietEnd": 8
     },
     "idle": {
         "caffeine": false,
@@ -316,6 +328,10 @@
     },
     "recorder": {
         "folder": ""
+    },
+    "replay": {
+        "enabled": true,
+        "seconds": 30
     },
     "brightness": {
         "target": "focused",

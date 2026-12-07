@@ -240,6 +240,8 @@ Scope {
                             visible: TrayService.hasItems
                         }
 
+                        HealthBadge {}
+
                         FocusIndicator {}
 
                         RecorderIndicator {}

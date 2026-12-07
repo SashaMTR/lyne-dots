@@ -233,6 +233,20 @@ Singleton {
             category: "System"
         },
         {
+            id: "sessions",
+            label: I18n.noop("Sessions"),
+            icon: "󰆓",
+            description: I18n.noop("Save the current windows and restore them later"),
+            category: "System"
+        },
+        {
+            id: "reminders",
+            label: I18n.noop("Reminders"),
+            icon: "󰃰",
+            description: I18n.noop("Local reminders with a notification at the chosen time"),
+            category: "System"
+        },
+        {
             id: "maintenance",
             label: I18n.noop("Maintenance"),
             icon: "󰚰",

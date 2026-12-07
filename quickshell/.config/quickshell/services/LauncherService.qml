@@ -81,6 +81,13 @@ Singleton {
             placeholder: I18n.tr("Search files in your home…")
         },
         {
+            id: "snippets",
+            prefix: "#",
+            label: I18n.tr("Snippets"),
+            icon: "󰅍",
+            placeholder: I18n.tr("Search snippets…  (> actions saves the clipboard)")
+        },
+        {
             id: "actions",
             prefix: ">",
             label: I18n.tr("Actions"),
@@ -385,6 +392,31 @@ Singleton {
     }
 
     // ========================================================================
+    // SNIPPETS
+    // ========================================================================
+
+    readonly property var snippetItems: indexed ? SnippetService.snippets.map(snippet => ({
+                id: "snippet-" + snippet.id,
+                name: snippet.name,
+                comment: snippet.text.length > 90 ? snippet.text.slice(0, 90) + "…" : snippet.text,
+                glyph: "󰅍",
+                snippet: snippet,
+                run: () => SnippetService.copy(snippet)
+            })) : []
+
+    readonly property var snippetIndex: snippetItems.map(item => ({
+                item: item,
+                id: item.id,
+                fields: [_field(item.name, 1, true), _field(item.comment, 0.5, false)]
+            }))
+
+    readonly property var snippetMatches: mode.id === "snippets" ? (term === "" ? snippetItems.map(item => ({
+                item: item,
+                id: item.id,
+                positions: []
+            })) : _search(snippetIndex, () => 0)) : []
+
+    // ========================================================================
     // RESULTS
     // ========================================================================
 
@@ -397,6 +429,8 @@ Singleton {
             return calcItems;
         case "clipboard":
             return filteredClips;
+        case "snippets":
+            return snippetMatches.map(m => m.item);
         case "windows":
             return windowMatches.map(m => m.item);
         case "files":
@@ -413,7 +447,7 @@ Singleton {
     // Matched name chars per item id, for highlighting
     readonly property var namePositions: {
         const map = {};
-        for (const m of [...appMatches, ...actionMatches, ...clipMatches, ...windowMatches])
+        for (const m of [...appMatches, ...actionMatches, ...clipMatches, ...windowMatches, ...snippetMatches])
             map[m.id] = m.positions;
         return map;
     }
