@@ -114,6 +114,12 @@
     "sessions": {
         "layouts": []
     },
+    "notes": {
+        "items": []
+    },
+    "tasks": {
+        "items": []
+    },
     "launcher": {
         "favorites": [],
         "hidden": [],
@@ -325,7 +331,8 @@
         "maxVolume": 100
     },
     "focus": {
-        "dnd": true
+        "dnd": true,
+        "history": []
     },
     "recorder": {
         "folder": ""

@@ -88,6 +88,13 @@ Singleton {
             placeholder: I18n.tr("Password, QR code, emoji…")
         },
         {
+            id: "notes",
+            prefix: "\"",
+            label: I18n.tr("Notes"),
+            icon: "󰎞",
+            placeholder: I18n.tr("Search notes…")
+        },
+        {
             id: "recent",
             prefix: "~",
             label: I18n.tr("Recent"),
@@ -336,6 +343,31 @@ Singleton {
         })
 
     // ========================================================================
+    // NOTES
+    // ========================================================================
+
+    readonly property var noteItems: indexed ? NotesService.notes.map(note => ({
+                id: "note-" + note.id,
+                name: note.text.length > 70 ? note.text.slice(0, 70) + "…" : note.text,
+                comment: Qt.formatDateTime(new Date(note.created), "yyyy-MM-dd HH:mm"),
+                glyph: "󰎞",
+                note: note,
+                run: () => NotesService.copy(note)
+            })) : []
+
+    readonly property var noteIndex: noteItems.map(item => ({
+                item: item,
+                id: item.id,
+                fields: [_field(item.name, 1, true)]
+            }))
+
+    readonly property var noteMatches: mode.id === "notes" ? (term === "" ? noteItems.map(item => ({
+                item: item,
+                id: item.id,
+                positions: []
+            })) : _search(noteIndex, () => 0)) : []
+
+    // ========================================================================
     // TOOLS
     // ========================================================================
 
@@ -519,6 +551,8 @@ Singleton {
             return recentMatches.map(m => m.item);
         case "tools":
             return toolMatches.map(m => m.item);
+        case "notes":
+            return noteMatches.map(m => m.item);
         case "windows":
             return windowMatches.map(m => m.item);
         case "files":
@@ -535,7 +569,7 @@ Singleton {
     // Matched name chars per item id, for highlighting
     readonly property var namePositions: {
         const map = {};
-        for (const m of [...appMatches, ...actionMatches, ...clipMatches, ...windowMatches, ...snippetMatches, ...recentMatches, ...toolMatches])
+        for (const m of [...appMatches, ...actionMatches, ...clipMatches, ...windowMatches, ...snippetMatches, ...recentMatches, ...toolMatches, ...noteMatches])
             map[m.id] = m.positions;
         return map;
     }

@@ -29,12 +29,17 @@ Singleton {
     readonly property string smart: data.smart ?? "unknown"
     readonly property string backupPath: data.backup ?? ""
     readonly property string secureBoot: data.secureBoot ?? "unknown"
+    readonly property int nvmeTemp: data.nvmeTemp ?? 0
+    readonly property int nvmeSpare: data.nvmeSpare ?? 0
+    readonly property int nvmeUsed: data.nvmeUsed ?? 0
+    readonly property string nvmeWritten: data.nvmeWritten ?? ""
+    readonly property string nvmeCritical: data.nvmeCritical ?? ""
     readonly property string bootEntry: data.bootEntry ?? ""
     readonly property int pacnewCount: data.pacnew ?? 0
 
     // 0 = clear, 1 = attention, 2 = problem
     readonly property int healthLevel: {
-        if (failedUnits > 0 || smart === "FAILED" || secureBoot.startsWith("disabled"))
+        if (failedUnits > 0 || smart === "FAILED" || secureBoot.startsWith("disabled") || nvmeTemp > 80 || (nvmeSpare > 0 && nvmeSpare < 10) || nvmeUsed > 90 || (nvmeCritical !== "" && nvmeCritical !== "0x00"))
             return 2;
         if (rebootRequired || totalUpdates > 0 || (data.backupAge ?? 0) > 86400 * 7 || UsbGuardService.blockedCount > 0)
             return 1;
@@ -44,8 +49,14 @@ Singleton {
     readonly property string healthText: {
         if (failedUnits > 0)
             return I18n.trn("%n failed service", "%n failed services", failedUnits);
-        if (smart === "FAILED")
+        if (smart === "FAILED" || (nvmeCritical !== "" && nvmeCritical !== "0x00"))
             return I18n.tr("SMART failure");
+        if (nvmeTemp > 80)
+            return I18n.tr("NVMe is hot (%1°C)", nvmeTemp);
+        if (nvmeSpare > 0 && nvmeSpare < 10)
+            return I18n.tr("NVMe spare is low (%1%)", nvmeSpare);
+        if (nvmeUsed > 90)
+            return I18n.tr("NVMe wear is high (%1%)", nvmeUsed);
         if (secureBoot.startsWith("disabled"))
             return I18n.tr("Secure Boot is disabled");
         if (rebootRequired)

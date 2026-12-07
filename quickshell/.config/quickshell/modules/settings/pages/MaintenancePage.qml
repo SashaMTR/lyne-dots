@@ -17,6 +17,7 @@ ColumnLayout {
         MaintenanceService.refresh();
         UsbGuardService.refresh();
         SnapshotService.refresh();
+        NewsService.refresh();
     }
 
     readonly property var status: MaintenanceService.data
@@ -65,6 +66,49 @@ ColumnLayout {
         InfoRow {
             label: "AUR"
             value: MaintenanceService.aurUpdates + " " + I18n.trn("package", "packages", MaintenanceService.aurUpdates)
+        }
+    }
+
+    // ================= NEWS =================
+    SettingsGroup {
+        title: I18n.tr("News")
+        visible: NewsService.items.length > 0
+
+        Repeater {
+            model: NewsService.items.slice(0, 4)
+
+            SettingRow {
+                required property var modelData
+
+                label: modelData.title
+                description: modelData.source + " · " + modelData.date
+                descriptionColor: NewsService.isCritical(modelData) ? Config.warningColor : Config.subtextColor
+
+                leading: Text {
+                    text: NewsService.isCritical(modelData) ? "󰅚" : "󰎆"
+                    font.family: Config.font
+                    font.pixelSize: Config.fontSizeIcon
+                    color: NewsService.isCritical(modelData) ? Config.warningColor : Config.subtextColor
+                }
+
+                ActionButton {
+                    icon: "󰏌"
+                    text: I18n.tr("Open")
+                    onClicked: NewsService.open(modelData)
+                }
+            }
+        }
+
+        SettingRow {
+            label: NewsService.loading ? I18n.tr("Reading news…") : I18n.tr("Arch and CachyOS news")
+            description: NewsService.lastError !== "" ? NewsService.lastError : I18n.tr("Read before a major update")
+            path: ""
+
+            ActionButton {
+                icon: "󰑐"
+                text: I18n.tr("Refresh")
+                onClicked: NewsService.refresh()
+            }
         }
     }
 
@@ -123,6 +167,26 @@ ColumnLayout {
         InfoRow {
             label: I18n.tr("Disk")
             value: MaintenanceService.formatBytes(status.diskUsed ?? 0) + " / " + MaintenanceService.formatBytes(status.diskTotal ?? 0) + " (" + Math.round(root.diskPercent) + "%)"
+        }
+
+        InfoRow {
+            label: I18n.tr("NVMe temperature")
+            value: MaintenanceService.nvmeTemp + " °C"
+        }
+
+        InfoRow {
+            label: I18n.tr("NVMe wear")
+            value: MaintenanceService.nvmeUsed + " %"
+        }
+
+        InfoRow {
+            label: I18n.tr("NVMe spare")
+            value: MaintenanceService.nvmeSpare + " %"
+        }
+
+        InfoRow {
+            label: I18n.tr("NVMe written")
+            value: MaintenanceService.nvmeWritten
         }
 
         SettingRow {

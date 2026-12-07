@@ -13,6 +13,12 @@ ColumnLayout {
 
     property string query: ""
 
+    Component.onCompleted: {
+        SystemdService.refresh();
+        TimerService.refresh();
+        BootJournalService.refresh();
+    }
+
     readonly property var shown: {
         const list = SystemdService.showAll ? SystemdService.units : SystemdService.failed;
         const term = query.trim().toLowerCase();
@@ -43,6 +49,116 @@ ColumnLayout {
                     SystemdService.showAll = checked;
                     checked = Qt.binding(() => SystemdService.showAll);
                 }
+            }
+        }
+    }
+
+    // ================= TIMERS =================
+    SettingsGroup {
+        title: I18n.tr("Timers")
+        visible: TimerService.timers.length > 0
+
+        Repeater {
+            model: TimerService.timers.slice(0, 12)
+
+            SettingRow {
+                required property var modelData
+
+                label: modelData.unit
+                description: modelData.activates + " · " + TimerService.dateText(modelData.next) + " · " + TimerService.leftText(modelData.left) + " · " + modelData.scope
+
+                leading: Text {
+                    text: "󰔛"
+                    font.family: Config.font
+                    font.pixelSize: Config.fontSizeIcon
+                    color: Config.accentColor
+                }
+
+                ActionButton {
+                    id: timerMenuButton
+                    icon: ""
+                    onClicked: timerMenu.openAt(timerMenuButton, modelData)
+                }
+
+                ContextMenu {
+                    id: timerMenu
+                    items: [
+                        { label: I18n.tr("Start"), icon: "󰐕", action: "start" },
+                        { label: I18n.tr("Stop"), icon: "󰓛", action: "stop" },
+                        { label: I18n.tr("Enable at boot"), icon: "󰄬", action: "enable" },
+                        { label: I18n.tr("Disable at boot"), icon: "󰅖", action: "disable", danger: true },
+                        { label: I18n.tr("Logs"), icon: "󰒓", action: "logs" }
+                    ]
+                    onTriggered: (action, timer) => {
+                        if (action === "start")
+                            TimerService.start(timer);
+                        else if (action === "stop")
+                            TimerService.stop(timer);
+                        else if (action === "enable")
+                            TimerService.enable(timer);
+                        else if (action === "disable")
+                            TimerService.disable(timer);
+                        else if (action === "logs")
+                            TimerService.logs(timer);
+                    }
+                }
+            }
+        }
+
+        SettingRow {
+            label: I18n.tr("All timers")
+            description: TimerService.loading ? I18n.tr("Reading timers…") : I18n.tr("Next runs for system and user timers")
+            path: ""
+
+            ActionButton {
+                icon: "󰑐"
+                text: I18n.tr("Refresh")
+                onClicked: TimerService.refresh()
+            }
+        }
+    }
+
+    // ================= BOOT JOURNAL =================
+    SettingsGroup {
+        title: I18n.tr("Boot journal")
+        visible: BootJournalService.count > 0 || BootJournalService.previous > 0
+
+        SettingRow {
+            label: I18n.tr("Errors and warnings")
+            description: BootJournalService.count + " " + I18n.tr("this boot") + " · " + BootJournalService.previous + " " + I18n.tr("previous boot")
+
+            leading: Text {
+                text: BootJournalService.count > 0 ? "󰅚" : "󰄬"
+                font.family: Config.font
+                font.pixelSize: Config.fontSizeIcon
+                color: BootJournalService.count > 0 ? Config.warningColor : Config.successColor
+            }
+
+            ActionButton {
+                icon: "󰒓"
+                text: I18n.tr("Open")
+                onClicked: BootJournalService.open()
+            }
+
+            ActionButton {
+                icon: "󰑐"
+                text: I18n.tr("Refresh")
+                onClicked: BootJournalService.refresh()
+            }
+        }
+
+        Repeater {
+            model: BootJournalService.lines.slice(0, 4)
+
+            Text {
+                required property string modelData
+
+                Layout.fillWidth: true
+                text: modelData
+                elide: Text.ElideRight
+                font.family: Config.font
+                font.pixelSize: Config.fontSizeSmall
+                color: Config.subtextColor
             }
         }
     }

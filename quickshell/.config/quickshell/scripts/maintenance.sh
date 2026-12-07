@@ -30,14 +30,20 @@ json_status() {
         backup_size=$(stat -c %s "$backup")
     fi
 
-    local smart="unknown"
+    local smart="unknown" nvme_temp=0 nvme_spare=0 nvme_used=0 nvme_written="" nvme_critical=""
     if command -v smartctl >/dev/null 2>&1; then
-        local smart_out
+        local smart_out smart_attrs
         smart_out=$(sudo -n smartctl -H /dev/nvme0n1 2>/dev/null || true)
         case "$smart_out" in
             *"PASSED"*) smart="PASSED" ;;
             *"FAILED"*) smart="FAILED" ;;
         esac
+        smart_attrs=$(sudo -n smartctl -A /dev/nvme0n1 2>/dev/null || true)
+        nvme_critical=$(printf '%s\n' "$smart_attrs" | awk -F: '/Critical Warning:/ {gsub(/^ +| +$/, "", $2); print $2; exit}')
+        nvme_temp=$(printf '%s\n' "$smart_attrs" | awk -F: '/Temperature:/ {gsub(/[^0-9]/, "", $2); print $2; exit}')
+        nvme_spare=$(printf '%s\n' "$smart_attrs" | awk -F: '/Available Spare:/ {gsub(/[^0-9]/, "", $2); print $2; exit}')
+        nvme_used=$(printf '%s\n' "$smart_attrs" | awk -F: '/Percentage Used:/ {gsub(/[^0-9]/, "", $2); print $2; exit}')
+        nvme_written=$(printf '%s\n' "$smart_attrs" | awk -F: '/Data Units Written:/ {sub(/^ +/, "", $2); print $2; exit}')
     fi
 
     local secure_boot="unknown" boot_entry=""
@@ -84,6 +90,11 @@ json_status() {
         --argjson backupAge "$backup_age" \
         --argjson backupSize "$backup_size" \
         --arg smart "$smart" \
+        --argjson nvmeTemp "${nvme_temp:-0}" \
+        --argjson nvmeSpare "${nvme_spare:-0}" \
+        --argjson nvmeUsed "${nvme_used:-0}" \
+        --arg nvmeWritten "$nvme_written" \
+        --arg nvmeCritical "$nvme_critical" \
         --arg secureBoot "$secure_boot" \
         --arg bootEntry "$boot_entry" \
         --argjson pacnew "$pacnew" \
@@ -98,7 +109,7 @@ json_status() {
         --argjson pkgCache "${pkg_cache:-0}" \
         --arg kernel "$running" \
         --argjson uptime "$(cut -d. -f1 /proc/uptime)" \
-        '{repo: $repo, aur: $aur, backup: $backup, backupAge: $backupAge, backupSize: $backupSize, smart: $smart, secureBoot: $secureBoot, bootEntry: $bootEntry, pacnew: $pacnew, failedSystem: $failedSystem, failedUser: $failedUser, reboot: $reboot, diskUsed: $diskUsed, diskTotal: $diskTotal, diskFree: $diskFree, trashSize: $trashSize, trashCount: $trashCount, pkgCache: $pkgCache, kernel: $kernel, uptime: $uptime}'
+        '{repo: $repo, aur: $aur, backup: $backup, backupAge: $backupAge, backupSize: $backupSize, smart: $smart, nvmeTemp: $nvmeTemp, nvmeSpare: $nvmeSpare, nvmeUsed: $nvmeUsed, nvmeWritten: $nvmeWritten, nvmeCritical: $nvmeCritical, secureBoot: $secureBoot, bootEntry: $bootEntry, pacnew: $pacnew, failedSystem: $failedSystem, failedUser: $failedUser, reboot: $reboot, diskUsed: $diskUsed, diskTotal: $diskTotal, diskFree: $diskFree, trashSize: $trashSize, trashCount: $trashCount, pkgCache: $pkgCache, kernel: $kernel, uptime: $uptime}'
 }
 
 case "${1:-}" in

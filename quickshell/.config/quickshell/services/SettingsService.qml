@@ -233,6 +233,41 @@ Singleton {
             category: "System"
         },
         {
+            id: "notes",
+            label: I18n.noop("Notes"),
+            icon: "󰎞",
+            description: I18n.noop("Short local notes, also searchable from the launcher"),
+            category: "System"
+        },
+        {
+            id: "tasks",
+            label: I18n.noop("Tasks"),
+            icon: "󰄱",
+            description: I18n.noop("Local todo list with optional due dates and notifications"),
+            category: "System"
+        },
+        {
+            id: "kernel",
+            label: I18n.noop("Kernel & boot"),
+            icon: "󰒋",
+            description: I18n.noop("Installed kernels and systemd-boot entries"),
+            category: "System"
+        },
+        {
+            id: "storage",
+            label: I18n.noop("Storage"),
+            icon: "󰋊",
+            description: I18n.noop("Largest folders on the root filesystem"),
+            category: "System"
+        },
+        {
+            id: "network",
+            label: I18n.noop("Network"),
+            icon: "󰖩",
+            description: I18n.noop("Firewall, listening ports and network diagnostics"),
+            category: "System"
+        },
+        {
             id: "services",
             label: I18n.noop("Services"),
             icon: "󰒓",

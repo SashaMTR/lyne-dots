@@ -63,6 +63,19 @@ ShellRoot {
     property int _services: SystemdService.units.length
     property int _snapshots: SnapshotService.count
 
+    // Notes and task timer
+    property int _notes: NotesService.notes.length
+    property int _tasks: TasksService.open.length
+
+    // IPC/status services, loaded before their pages
+    property int _news: (NewsService.items ?? []).length
+    property int _timers: (TimerService.timers ?? []).length
+    property int _bootJournal: BootJournalService.count
+    property int _firewall: (FirewallService.rules ?? []).length
+    property string _netdiag: NetworkDiagnosticsService.publicIp
+    property int _diskUsage: (DiskUsageService.entries ?? []).length
+    property int _kernel: (KernelService.entries ?? []).length
+
     // Clipboard snippets mode
     property int _snippets: SnippetService.snippets.length
 

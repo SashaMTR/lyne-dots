@@ -78,6 +78,12 @@ ListView {
                 text: term === "" ? I18n.tr("Type an expression, e.g. 2^10 or 5 km to mi") : I18n.tr("Calculating…")
             };
         }
+        if (mode === "notes") {
+            return {
+                icon: "󰎞",
+                text: term === "" ? I18n.tr("No note") : I18n.tr("No note matches “%1”", term)
+            };
+        }
         if (mode === "tools") {
             return {
                 icon: "󰒓",

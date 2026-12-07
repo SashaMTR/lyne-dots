@@ -47,6 +47,10 @@ GridLayout {
             Layout.fillWidth: true
         }
 
+        FocusStatsCard {
+            Layout.fillWidth: true
+        }
+
         WeatherNowCard {
             Layout.fillWidth: true
             Layout.fillHeight: true

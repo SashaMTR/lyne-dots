@@ -65,6 +65,11 @@ FloatingWindow {
             apps: appsPage,
             autostart: autostartPage,
             profile: profilePage,
+            notes: notesPage,
+            tasks: tasksPage,
+            kernel: kernelPage,
+            storage: storagePage,
+            network: networkPage,
             services: servicesPage,
             sessions: sessionsPage,
             reminders: remindersPage,
@@ -373,6 +378,31 @@ FloatingWindow {
     Component {
         id: profilePage
         ProfilePage {}
+    }
+
+    Component {
+        id: notesPage
+        NotesPage {}
+    }
+
+    Component {
+        id: tasksPage
+        TasksPage {}
+    }
+
+    Component {
+        id: kernelPage
+        KernelPage {}
+    }
+
+    Component {
+        id: storagePage
+        StoragePage {}
+    }
+
+    Component {
+        id: networkPage
+        NetworkPage {}
     }
 
     Component {

@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
 // A small Pomodoro timer in the shell: 25 minutes of focus, 5 minutes of
 // break, do not disturb while it runs. No settings to fill in: the shortcut
@@ -20,6 +21,34 @@ Singleton {
     property real deadline: 0
     property bool paused: false
     property int completed: 0
+    readonly property var history: StateService.get("focus.history", [])
+
+    function _dayKey(ms: real): string {
+        return Qt.formatDate(new Date(ms), "yyyy-MM-dd");
+    }
+
+    function minutesOn(day: string): int {
+        return history.filter(h => _dayKey(h.at) === day).reduce((sum, h) => sum + (h.minutes ?? 0), 0);
+    }
+
+    readonly property string todayKey: _dayKey(Date.now())
+    readonly property int todayMinutes: minutesOn(todayKey)
+    readonly property int todaySessions: history.filter(h => _dayKey(h.at) === todayKey).length
+    readonly property int weekMinutes: {
+        const now = Date.now();
+        return history.filter(h => now - h.at < 7 * 86400000).reduce((sum, h) => sum + (h.minutes ?? 0), 0);
+    }
+    readonly property int streak: {
+        let count = 0;
+        for (let i = 0; i < 365; i++) {
+            const key = _dayKey(Date.now() - i * 86400000);
+            if (minutesOn(key) > 0)
+                count++;
+            else if (i > 0)
+                break;
+        }
+        return count;
+    }
 
     readonly property bool active: phase !== "idle"
     readonly property bool isBreak: phase === "break"
@@ -103,6 +132,10 @@ Singleton {
     function _finish(): void {
         if (phase === "focus") {
             completed++;
+            StateService.set("focus.history", [...history, {
+                    at: Date.now(),
+                    minutes: focusMinutes
+                }].slice(-365));
             _notify(I18n.tr("Focus complete"), I18n.tr("Take %1 minutes. The break starts now", breakMinutes));
             _begin("break", breakMinutes);
             return;
@@ -127,6 +160,19 @@ Singleton {
 
     function _notify(title: string, body: string): void {
         Quickshell.execDetached(["notify-send", "-a", "Focus", "-i", "appointment-soon", title, body]);
+    }
+
+    IpcHandler {
+        target: "focus"
+
+        function stats(): string {
+            return JSON.stringify({
+                today: todayMinutes,
+                week: weekMinutes,
+                sessions: todaySessions,
+                streak: streak
+            });
+        }
     }
 
     Timer {

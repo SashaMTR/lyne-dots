@@ -47,6 +47,22 @@ Singleton {
             run: () => SettingsService.open("reminders")
         },
         {
+            id: "note-save",
+            name: I18n.tr("Save clipboard as note"),
+            comment: I18n.tr("Keep the selection in the notes mode (\")"),
+            glyph: "󰎞",
+            keywords: ["note", "clipboard", "memo"],
+            run: () => NotesService.addFromClipboard()
+        },
+        {
+            id: "task-add",
+            name: I18n.tr("Add a task"),
+            comment: I18n.tr("Open the local todo list"),
+            glyph: "󰄱",
+            keywords: ["task", "todo", "checklist"],
+            run: () => SettingsService.open("tasks")
+        },
+        {
             id: "snippet-save",
             name: I18n.tr("Save clipboard as snippet"),
             comment: I18n.tr("Keep the current selection in the snippets mode (#)"),
