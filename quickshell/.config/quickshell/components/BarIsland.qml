@@ -18,6 +18,8 @@ Rectangle {
     implicitHeight: Config.barIslandHeight
     radius: height / 2
     color: framed ? Config.barBackgroundColor : "transparent"
+    border.width: framed && Config.barBackground === "glass" ? 1 : 0
+    border.color: Config.barGlassBorder
 
     PanelShadow {
         visible: root.framed && Config.shadowEnabled && Config.barBackground !== "transparent"

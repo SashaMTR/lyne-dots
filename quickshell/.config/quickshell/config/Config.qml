@@ -131,7 +131,8 @@ Singleton {
     // Bar background: "theme" (translucent theme tint), "transparent" or
     // "amoled" (pure black)
     readonly property string barBackground: getState("bar.background", "theme")
-    readonly property color barBackgroundColor: barBackground === "amoled" ? "#000000" : barBackground === "transparent" ? "transparent" : backgroundTransparentColor
+    readonly property color barBackgroundColor: barBackground === "amoled" ? "#000000" : barBackground === "transparent" ? "transparent" : barBackground === "glass" ? Qt.alpha(surface0Color, 0.55) : backgroundTransparentColor
+    readonly property color barGlassBorder: Qt.alpha(textColor, 0.18)
     readonly property bool barAutoHide: getState("bar.autoHide", false)
     // Screen edge the bar sits on: "top" or "bottom"
     readonly property bool barOnBottom: getState("bar.position", "top") === "bottom"
@@ -146,15 +147,22 @@ Singleton {
     readonly property int barCornerSize: barCorners ? radiusLarge : 0
     // Screen space taken by the bar: popups and the exclusive zone start below it
     readonly property int barReservedHeight: barHeight + barMargin
+    // Optional dock and desktop widgets
+    readonly property bool dockEnabled: getState("dock.enabled", true)
+    readonly property bool dockAutoHide: getState("dock.autoHide", true)
+    readonly property bool desktopWidgets: getState("desktopWidgets.enabled", false)
+    // Subtle screen-edge pulse on OSD/notification
+    readonly property bool edgeGlow: getState("effects.edgeGlow", true)
     // Floating islands inside the bar and the buttons inside them
     readonly property int barIslandHeight: barHeight - padding
     readonly property int barButtonHeight: barIslandHeight - Math.round(padding * 2 / 3)
     // Bar center: "clock" (default: the clock alone, cava faintly behind it) or
     // "buttons" (the clock plus optional buttons, each opening its dashboard tab)
     readonly property bool barCenterClock: getState("bar.centerStyle", "clock") === "clock"
-    readonly property bool barShowMedia: !barCenterClock && getState("bar.showMedia", true)
-    readonly property bool barShowSystem: !barCenterClock && getState("bar.showSystem", false)
-    readonly property bool barShowWeather: !barCenterClock && getState("bar.showWeather", false)
+    readonly property bool barCenterIsland: getState("bar.centerStyle", "clock") === "island"
+    readonly property bool barShowMedia: !barCenterClock && !barCenterIsland && getState("bar.showMedia", true)
+    readonly property bool barShowSystem: !barCenterClock && !barCenterIsland && getState("bar.showSystem", false)
+    readonly property bool barShowWeather: !barCenterClock && !barCenterIsland && getState("bar.showWeather", false)
     // The bell in the bar's right side, opening the notification history
     readonly property bool barShowNotifications: getState("bar.showNotifications", true)
     // Launcher button: style "logo", "pill" or "compact"; icon "lyne" (the

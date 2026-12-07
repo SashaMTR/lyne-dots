@@ -348,6 +348,16 @@
     "briefing": {
         "last": ""
     },
+    "dock": {
+        "enabled": true,
+        "autoHide": true
+    },
+    "desktopWidgets": {
+        "enabled": false
+    },
+    "effects": {
+        "edgeGlow": true
+    },
     "brightness": {
         "target": "focused",
         "step": 5,

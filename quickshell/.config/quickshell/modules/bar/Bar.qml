@@ -166,6 +166,8 @@ Scope {
                         visible: !Config.barIslands
                         radius: Config.barFloating ? Config.radiusLarge : 0
                         color: Config.barBackgroundColor
+                        border.width: Config.barBackground === "glass" ? 1 : 0
+                        border.color: Config.barGlassBorder
 
                         PanelShadow {
                             visible: Config.barFloating && Config.shadowEnabled && Config.barBackground !== "transparent"
@@ -207,13 +209,25 @@ Scope {
                         id: center
                         anchors.centerIn: parent
 
-                        CalendarButton {}
+                        DynamicIsland {
+                            visible: Config.barCenterIsland
+                        }
 
-                        MediaButton {}
+                        CalendarButton {
+                            visible: !Config.barCenterIsland
+                        }
 
-                        SystemMonitorButton {}
+                        MediaButton {
+                            visible: !Config.barCenterIsland
+                        }
 
-                        WeatherButton {}
+                        SystemMonitorButton {
+                            visible: !Config.barCenterIsland
+                        }
+
+                        WeatherButton {
+                            visible: !Config.barCenterIsland
+                        }
                     }
 
                     DashboardWindow {

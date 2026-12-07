@@ -36,6 +36,7 @@ FloatingWindow {
     // Page id (SettingsService.pages) -> component. Pages are imported
     // statically: Quickshell only resolves directories it can reach that way
     readonly property var pageComponents: ({
+            layouts: layoutsPage,
             theme: themePage,
             wallpaper: wallpaperPage,
             layout: layoutPage,
@@ -233,6 +234,11 @@ FloatingWindow {
         function onCurrentPageChanged() {
             root.showPage();
         }
+    }
+
+    Component {
+        id: layoutsPage
+        LayoutsPage {}
     }
 
     Component {

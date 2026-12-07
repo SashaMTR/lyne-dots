@@ -45,12 +45,16 @@ ColumnLayout {
 
         SelectRow {
             label: I18n.tr("Background")
-            description: I18n.tr("Theme tint, fully transparent, or pure black for AMOLED screens")
+            description: I18n.tr("Theme tint, glass, fully transparent, or pure black for AMOLED screens")
             path: "bar.background"
             options: [
                 {
                     label: I18n.tr("Theme"),
                     value: "theme"
+                },
+                {
+                    label: I18n.tr("Glass"),
+                    value: "glass"
                 },
                 {
                     label: I18n.tr("Transparent"),
@@ -244,7 +248,7 @@ ColumnLayout {
 
         SelectRow {
             label: I18n.tr("Style")
-            description: Config.barCenterClock ? I18n.tr("The clock alone, with cava faintly behind it while something plays; hover shows the track") : I18n.tr("The clock plus the buttons below, each opening its dashboard tab")
+            description: Config.barCenterIsland ? I18n.tr("A contextual island: clock when idle, media, notifications and volume when clicked") : Config.barCenterClock ? I18n.tr("The clock alone, with cava faintly behind it while something plays; hover shows the track") : I18n.tr("The clock plus the buttons below, each opening its dashboard tab")
             path: "bar.centerStyle"
             options: [
                 {
@@ -256,6 +260,11 @@ ColumnLayout {
                     label: I18n.tr("Clock"),
                     icon: "\u{f0954}",
                     value: "clock"
+                },
+                {
+                    label: I18n.tr("Island"),
+                    icon: "\u{f0f7}",
+                    value: "island"
                 }
             ]
         }
@@ -527,6 +536,43 @@ ColumnLayout {
             label: I18n.tr("Battery")
             description: I18n.tr("Level and charging, on laptops")
             path: "bar.quickSettings.indicators.battery"
+        }
+    }
+
+    SettingsGroup {
+        title: I18n.tr("Dock")
+
+        ToggleRow {
+            label: I18n.tr("Show a dock")
+            description: I18n.tr("Pinned and running apps at the bottom of the screen")
+            path: "dock.enabled"
+        }
+
+        ToggleRow {
+            label: I18n.tr("Auto hide")
+            description: I18n.tr("Keep only a thin strip until the pointer reaches the bottom")
+            enabled: Config.dockEnabled
+            path: "dock.autoHide"
+        }
+    }
+
+    SettingsGroup {
+        title: I18n.tr("Desktop")
+
+        ToggleRow {
+            label: I18n.tr("Desktop widgets")
+            description: I18n.tr("Clock, weather, tasks and focus on the wallpaper; click-through")
+            path: "desktopWidgets.enabled"
+        }
+    }
+
+    SettingsGroup {
+        title: I18n.tr("Effects")
+
+        ToggleRow {
+            label: I18n.tr("Edge glow")
+            description: I18n.tr("A short light pulse on the screen edges for volume, brightness and notifications")
+            path: "effects.edgeGlow"
         }
     }
 

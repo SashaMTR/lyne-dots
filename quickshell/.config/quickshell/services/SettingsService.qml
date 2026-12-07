@@ -30,6 +30,13 @@ Singleton {
     readonly property var categories: [I18n.noop("Appearance"), I18n.noop("Shell"), I18n.noop("Hyprland"), I18n.noop("System")]
     readonly property var pages: [
         {
+            id: "layouts",
+            label: I18n.noop("Layouts"),
+            icon: "󰕘",
+            description: I18n.noop("Local layout presets: bar, launcher, dock, widgets and edge glow"),
+            category: "Appearance"
+        },
+        {
             id: "theme",
             label: I18n.noop("Theme"),
             icon: "\u{f03d8}",

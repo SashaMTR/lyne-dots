@@ -84,6 +84,7 @@ ShellRoot {
     property string _btrfs: BtrfsService.status
     property string _archive: ArchiveService.script
     property int _xray: (XrayService.clients ?? []).length
+    property int _layouts: LayoutPresets.presets.length
 
     // Clipboard snippets mode
     property int _snippets: SnippetService.snippets.length
@@ -193,6 +194,15 @@ ShellRoot {
 
     // Bar - always active (main component)
     Bar {}
+
+    // Optional bottom dock
+    Dock {}
+
+    // Edge pulses for OSD and notifications
+    EdgeGlow {}
+
+    // Optional click-through widgets on the wallpaper
+    DesktopWidgets {}
 
     // Notifications (the window only maps while there are popups)
     NotificationOverlay {}
