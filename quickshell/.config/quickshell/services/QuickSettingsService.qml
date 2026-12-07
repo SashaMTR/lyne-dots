@@ -256,6 +256,17 @@ Singleton {
             toggle: () => GameModeService.toggle()
         },
         Tile {
+            tileId: "desktopWidgets"
+            label: I18n.tr("Desktop widgets")
+            icon: "▦"
+            status: DesktopWidgetsService.edit ? I18n.tr("Moving") : I18n.tr("Arrange")
+            active: DesktopWidgetsService.edit
+            toggle: () => {
+                root.close();
+                DesktopWidgetsService.edit = !DesktopWidgetsService.edit;
+            }
+        },
+        Tile {
             tileId: "mic"
             label: I18n.tr("Microphone")
             icon: AudioService.sourceIcon

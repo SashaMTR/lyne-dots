@@ -540,6 +540,17 @@ ShellRoot {
         onPressed: RecorderService.startRegion()
     }
 
+    // Shortcut: arrange the desktop widgets
+    GlobalShortcut {
+        name: "widget_edit"
+        description: "Arrange desktop widgets" // i18n-ignore
+
+        onPressed: {
+            ScreensaverService.hide();
+            DesktopWidgetsService.edit = !DesktopWidgetsService.edit;
+        }
+    }
+
     // Shortcut: ambient now playing
     GlobalShortcut {
         name: "ambient_mode"

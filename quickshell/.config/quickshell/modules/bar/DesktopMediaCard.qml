@@ -13,9 +13,10 @@ Card {
     readonly property var currentLyric: LyricsService.synced && LyricsService.currentIndex >= 0 ? (LyricsService.lines[LyricsService.currentIndex]?.text ?? "") : ""
 
     implicitWidth: Config.fontSizeNormal * 23
-    color: Qt.alpha(Config.surface0Color, 0.55)
-    border.width: 1
-    border.color: Config.barGlassBorder
+    color: WidgetTheme.current.background
+    border.width: WidgetTheme.current.borderWidth
+    border.color: WidgetTheme.current.borderColor
+    radius: WidgetTheme.current.radius
 
     Watcher {
         service: LyricsService

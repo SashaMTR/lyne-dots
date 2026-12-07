@@ -159,6 +159,7 @@ Singleton {
     readonly property bool desktopWidgetInfo: getState("desktopWidgets.info", true)
     readonly property bool desktopWidgetMedia: getState("desktopWidgets.media", true)
     readonly property bool desktopWidgetAnalog: getState("desktopWidgets.analogClock", true)
+    readonly property string desktopWidgetStyle: getState("desktopWidgets.style", "glass")
     // Subtle screen-edge pulse on OSD/notification
     readonly property bool edgeGlow: getState("effects.edgeGlow", true)
     // Round the physical screen corners with a click-through overlay

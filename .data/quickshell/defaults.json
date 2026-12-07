@@ -368,6 +368,7 @@
         "info": true,
         "media": true,
         "analogClock": true,
+        "style": "glass",
         "positions": {
             "clock": { "x": 0.02, "y": 0.10 },
             "info": { "x": 0.72, "y": 0.10 },

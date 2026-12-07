@@ -78,5 +78,9 @@ Singleton {
         function move(key: string, x: real, y: real): void {
             root.move(key, x, y);
         }
+
+        function style(value: string): void {
+            StateService.set("desktopWidgets.style", value);
+        }
     }
 }

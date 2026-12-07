@@ -668,6 +668,47 @@ ColumnLayout {
             path: "desktopWidgets.media"
         }
 
+        TemplatePicker {
+            label: I18n.tr("Widget theme")
+            description: I18n.tr("Fill, border and corner shape of the desktop widgets")
+            path: "desktopWidgets.style"
+            columns: 3
+            thumbHeight: 58
+            options: [
+                {
+                    label: I18n.tr("Glass"),
+                    value: "glass"
+                },
+                {
+                    label: I18n.tr("Material"),
+                    value: "material"
+                },
+                {
+                    label: I18n.tr("Pill"),
+                    value: "pill"
+                },
+                {
+                    label: I18n.tr("Outline"),
+                    value: "outline"
+                },
+                {
+                    label: I18n.tr("Accent"),
+                    value: "accent"
+                },
+                {
+                    label: I18n.tr("Minimal"),
+                    value: "minimal"
+                },
+                {
+                    label: I18n.tr("Sharp"),
+                    value: "sharp"
+                }
+            ]
+            preview: Component {
+                WidgetStylePreview {}
+            }
+        }
+
         SettingRow {
             label: I18n.tr("Positions")
             description: I18n.tr("Drag the cards freely on the desktop")

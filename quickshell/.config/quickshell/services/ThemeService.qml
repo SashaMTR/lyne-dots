@@ -976,6 +976,10 @@ Singleton {
         function keep(name: string): void {
             root.setPresetMode(name, true);
         }
+
+        function scheme(value: string): void {
+            root.setColorScheme(value);
+        }
     }
 
     // Load hyprland colors from matugen output
