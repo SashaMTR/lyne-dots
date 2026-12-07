@@ -60,6 +60,15 @@ Card {
             hoverTextColor: Config.accentColor
             onClicked: XrayService.logs()
         }
+
+        ActionButton {
+            icon: "󰐲"
+            size: Config.fontSizeNormal * 2
+            iconSize: Config.fontSizeNormal
+            textColor: Config.subtextColor
+            hoverTextColor: Config.accentColor
+            onClicked: XrayService.share()
+        }
     }
 
     GridLayout {
@@ -128,6 +137,16 @@ Card {
                 elide: Text.ElideRight
             }
         }
+    }
+
+    Text {
+        Layout.fillWidth: true
+        visible: XrayService.clients.length > 0
+        text: I18n.tr("Clients") + ": " + XrayService.clients.map(c => c.ip.replace(/^\[::ffff:/, "").replace(/\]$/, "") + " × " + c.count).join(" · ")
+        elide: Text.ElideRight
+        font.family: Config.font
+        font.pixelSize: Config.fontSizeSmall
+        color: Config.subtextColor
     }
 
     Text {

@@ -16,6 +16,8 @@ ColumnLayout {
     Component.onCompleted: {
         FirewallService.refresh();
         NetworkDiagnosticsService.refresh();
+        DnsService.refresh();
+        SshService.refresh();
     }
 
     SettingsGroup {
@@ -70,6 +72,98 @@ ColumnLayout {
                 label: modelData.proto + " " + modelData.port
                 description: modelData.address + (modelData.process !== "" ? " · " + modelData.process : "")
                 path: ""
+            }
+        }
+    }
+
+    SettingsGroup {
+        title: "SSH" // i18n-ignore
+
+        InfoRow {
+            label: I18n.tr("Port")
+            value: SshService.port
+        }
+
+        InfoRow {
+            label: I18n.tr("Authorized keys")
+            value: SshService.keys
+        }
+
+        InfoRow {
+            label: I18n.tr("Password auth")
+            value: SshService.passwordAuth !== "" ? SshService.passwordAuth : "—"
+        }
+
+        InfoRow {
+            label: I18n.tr("Root login")
+            value: SshService.rootLogin !== "" ? SshService.rootLogin : "—"
+        }
+
+        InfoRow {
+            label: I18n.tr("Failed logins (boot)")
+            value: SshService.failed
+        }
+
+        Repeater {
+            model: SshService.recent
+
+            Text {
+                required property string modelData
+
+                Layout.fillWidth: true
+                text: modelData
+                elide: Text.ElideRight
+                font.family: Config.font
+                font.pixelSize: Config.fontSizeSmall
+                color: Config.errorColor
+            }
+        }
+
+        SettingRow {
+            label: I18n.tr("Refresh")
+            description: I18n.tr("SSH policy, keys and authentication failures")
+            path: ""
+
+            ActionButton {
+                icon: "󰑐"
+                text: I18n.tr("Refresh")
+                onClicked: SshService.refresh()
+            }
+        }
+    }
+
+    SettingsGroup {
+        title: I18n.tr("DNS (Unbound)")
+
+        InfoRow {
+            label: I18n.tr("Queries")
+            value: DnsService.queries
+        }
+
+        InfoRow {
+            label: I18n.tr("Cache hit rate")
+            value: DnsService.hitRate + " %"
+        }
+
+        InfoRow {
+            label: I18n.tr("Blocklist entries")
+            value: DnsService.blockCount
+        }
+
+        InfoRow {
+            label: I18n.tr("Blocklist age")
+            value: DnsService.ageText(DnsService.blockAge)
+        }
+
+        SettingRow {
+            label: DnsService.loading ? I18n.tr("Reading…") : I18n.tr("Refresh")
+            description: I18n.tr("Unbound stats and dns-blocklist age")
+            path: ""
+
+            ActionButton {
+                icon: "󰑐"
+                text: I18n.tr("Refresh")
+                onClicked: DnsService.refresh()
             }
         }
     }

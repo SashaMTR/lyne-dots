@@ -17,6 +17,7 @@ ColumnLayout {
         SystemdService.refresh();
         TimerService.refresh();
         BootJournalService.refresh();
+        ScheduledResultsService.refresh();
     }
 
     readonly property var shown: {
@@ -114,6 +115,43 @@ ColumnLayout {
                 icon: "󰑐"
                 text: I18n.tr("Refresh")
                 onClicked: TimerService.refresh()
+            }
+        }
+    }
+
+    // ================= SCHEDULED RESULTS =================
+    SettingsGroup {
+        title: I18n.tr("Scheduled results")
+        visible: ScheduledResultsService.items.length > 0
+
+        Repeater {
+            model: ScheduledResultsService.items
+
+            SettingRow {
+                required property var modelData
+
+                label: modelData.unit
+                description: modelData.result + " · " + modelData.last
+                descriptionColor: modelData.result === "success" ? Config.subtextColor : Config.warningColor
+
+                leading: Text {
+                    text: modelData.result === "success" ? "󰄬" : "󰅚"
+                    font.family: Config.font
+                    font.pixelSize: Config.fontSizeIcon
+                    color: modelData.result === "success" ? Config.successColor : Config.warningColor
+                }
+            }
+        }
+
+        SettingRow {
+            label: I18n.tr("Refresh results")
+            description: I18n.tr("Firmware, DNS blocklist, security audit, SMART, scrub and backup")
+            path: ""
+
+            ActionButton {
+                icon: "󰑐"
+                text: I18n.tr("Refresh")
+                onClicked: ScheduledResultsService.refresh()
             }
         }
     }

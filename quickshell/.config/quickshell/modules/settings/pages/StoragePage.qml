@@ -12,7 +12,10 @@ ColumnLayout {
 
     spacing: Config.spacing * 3
 
-    Component.onCompleted: DiskUsageService.refresh()
+    Component.onCompleted: {
+        DiskUsageService.refresh();
+        BtrfsService.refresh();
+    }
 
     SettingsGroup {
         title: I18n.tr("Largest folders")
@@ -50,6 +53,58 @@ ColumnLayout {
                 icon: "󰑐"
                 text: I18n.tr("Refresh")
                 onClicked: DiskUsageService.refresh()
+            }
+        }
+    }
+
+    SettingsGroup {
+        title: I18n.tr("Btrfs scrub")
+
+        InfoRow {
+            label: I18n.tr("Status")
+            value: BtrfsService.status
+        }
+
+        InfoRow {
+            label: I18n.tr("Started")
+            value: BtrfsService.started
+        }
+
+        InfoRow {
+            label: I18n.tr("Duration")
+            value: BtrfsService.duration
+        }
+
+        InfoRow {
+            label: I18n.tr("Total")
+            value: BtrfsService.total
+        }
+
+        InfoRow {
+            label: I18n.tr("Rate")
+            value: BtrfsService.rate
+        }
+
+        InfoRow {
+            label: I18n.tr("Errors")
+            value: BtrfsService.errors
+        }
+
+        SettingRow {
+            label: I18n.tr("Last scheduled scrub")
+            description: BtrfsService.last !== "" ? BtrfsService.last : I18n.tr("No timer result")
+            path: ""
+
+            ActionButton {
+                icon: "󰑐"
+                text: I18n.tr("Refresh")
+                onClicked: BtrfsService.refresh()
+            }
+
+            ActionButton {
+                icon: "󰐕"
+                text: I18n.tr("Start")
+                onClicked: BtrfsService.start()
             }
         }
     }

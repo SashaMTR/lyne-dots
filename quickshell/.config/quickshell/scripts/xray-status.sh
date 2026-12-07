@@ -19,5 +19,6 @@ for p in $ports; do
     conns=$((conns + n))
 done
 
-printf 'state=%s\npid=%s\netimes=%s\nrss=%s\nconnections=%s\nversion=%s\n' \
-    "$state" "${pid:-}" "${etimes:-0}" "${rss:-0}" "$conns" "$version"
+clients=$(ss -tn state established "( sport = :443 )" 2>/dev/null | awk 'NR>1 {print $4}' | sed 's/:[0-9]*$//' | sort | uniq -c | sort -rn | head -20 | awk '{print $1":"$2}' | paste -sd ';' -)
+printf 'state=%s\npid=%s\netimes=%s\nrss=%s\nconnections=%s\nclients=%s\nversion=%s\n' \
+    "$state" "${pid:-}" "${etimes:-0}" "${rss:-0}" "$conns" "$clients" "$version"

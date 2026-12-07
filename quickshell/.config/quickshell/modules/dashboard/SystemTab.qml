@@ -141,6 +141,8 @@ ColumnLayout {
                 active: root.active
             }
 
+            BatteryHistoryCard {}
+
             RuneCard {
                 Layout.fillWidth: true
                 active: root.active

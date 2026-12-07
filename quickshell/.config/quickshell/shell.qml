@@ -75,6 +75,15 @@ ShellRoot {
     property string _netdiag: NetworkDiagnosticsService.publicIp
     property int _diskUsage: (DiskUsageService.entries ?? []).length
     property int _kernel: (KernelService.entries ?? []).length
+    property int _batteryHistory: BatteryHistoryService.samples.length
+    property bool _briefing: BriefingService.shown
+    property int _scheduled: (ScheduledResultsService.items ?? []).length
+    property int _firmware: (FirmwareService.devices ?? []).length
+    property int _dns: DnsService.queries
+    property string _ssh: SshService.port
+    property string _btrfs: BtrfsService.status
+    property string _archive: ArchiveService.script
+    property int _xray: (XrayService.clients ?? []).length
 
     // Clipboard snippets mode
     property int _snippets: SnippetService.snippets.length
@@ -275,6 +284,13 @@ ShellRoot {
         MonitorsIdentify {}
     }
 
+    // Full-screen window overview
+    LazyLoader {
+        active: WindowOverviewService.visible
+
+        WindowOverview {}
+    }
+
     // Settings window (imported statically: Quickshell only resolves the
     // pages/ and rows/ directories through static imports)
     Loader {
@@ -468,6 +484,14 @@ ShellRoot {
         description: "Record a screen region" // i18n-ignore
 
         onPressed: RecorderService.startRegion()
+    }
+
+    // Shortcut: window overview
+    GlobalShortcut {
+        name: "window_overview"
+        description: "Window overview" // i18n-ignore
+
+        onPressed: WindowOverviewService.toggle()
     }
 
     // Shortcut: game mode

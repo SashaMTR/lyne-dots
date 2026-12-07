@@ -13,6 +13,7 @@ Item {
 
     // 0 = no limit
     property real maxHeight: 0
+    property string query: ""
 
     signal actionTriggered
 
@@ -54,7 +55,7 @@ Item {
 
             Repeater {
                 model: ScriptModel {
-                    values: NotificationService.conversationKeys
+                    values: NotificationService.searchKeys(root.query)
                 }
 
                 Rectangle {

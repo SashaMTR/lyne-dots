@@ -47,7 +47,7 @@ GridLayout {
             Layout.fillWidth: true
         }
 
-        FocusStatsCard {
+        BriefingCard {
             Layout.fillWidth: true
         }
 

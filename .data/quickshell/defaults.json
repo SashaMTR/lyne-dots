@@ -205,7 +205,8 @@
         "quietEnabled": true,
         "quietStart": 23,
         "quietEnd": 8,
-        "dndExceptions": []
+        "dndExceptions": [],
+        "mutedApps": []
     },
     "idle": {
         "caffeine": false,
@@ -340,6 +341,12 @@
     "replay": {
         "enabled": true,
         "seconds": 30
+    },
+    "battery": {
+        "history": []
+    },
+    "briefing": {
+        "last": ""
     },
     "brightness": {
         "target": "focused",

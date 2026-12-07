@@ -11,6 +11,7 @@ Item {
     id: root
 
     property real availableHeight: 0
+    property string historyQuery: ""
 
     signal closeWindow
 
@@ -57,10 +58,17 @@ Item {
             }
         }
 
+        QsSearchField {
+            Layout.fillWidth: true
+            placeholder: I18n.tr("Search notifications…")
+            onTextChanged: historyQuery = text
+        }
+
         NotificationList {
             visible: NotificationService.count > 0
             Layout.fillWidth: true
             maxHeight: root.availableHeight - header.implicitHeight - header.Layout.bottomMargin - main.spacing
+            query: historyQuery
             onActionTriggered: root.closeWindow()
         }
 

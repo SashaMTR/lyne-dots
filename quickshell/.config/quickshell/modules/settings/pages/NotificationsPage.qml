@@ -101,6 +101,31 @@ ColumnLayout {
     }
 
     SettingsGroup {
+        title: I18n.tr("Muted apps")
+        visible: NotificationService.groupNames.length > 0
+
+        Repeater {
+            model: NotificationService.groupNames
+
+            SettingRow {
+                required property string modelData
+
+                label: modelData
+                description: NotificationService.isMuted(modelData) ? I18n.tr("Muted") : I18n.tr("Notifications allowed")
+                path: ""
+
+                QsSwitch {
+                    checked: NotificationService.isMuted(modelData)
+                    onToggled: {
+                        NotificationService.setMuted(modelData, checked);
+                        checked = Qt.binding(() => NotificationService.isMuted(modelData));
+                    }
+                }
+            }
+        }
+    }
+
+    SettingsGroup {
         title: I18n.tr("Appearance")
 
         SliderRow {

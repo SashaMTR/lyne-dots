@@ -45,6 +45,34 @@ Singleton {
 
     property bool dndEnabled: StateService.get("notifications.dnd", false)
     readonly property var dndExceptions: StateService.get("notifications.dndExceptions", [])
+    readonly property var mutedApps: StateService.get("notifications.mutedApps", [])
+
+    function isMuted(appName: string): bool {
+        return mutedApps.includes(appName);
+    }
+
+    function setMuted(appName: string, on: bool): void {
+        if (appName === "")
+            return;
+        const list = on ? [...new Set([...mutedApps, appName])] : mutedApps.filter(a => a !== appName);
+        StateService.set("notifications.mutedApps", list);
+    }
+
+    function searchKeys(query: string): var {
+        const term = String(query ?? "").trim().toLowerCase();
+        if (term === "")
+            return conversationKeys;
+        const keys = [];
+        for (const n of list) {
+            const key = conversationKey(n);
+            if (keys.includes(key))
+                continue;
+            const text = [n.appName, n.summary, n.body, n.title].join(" ").toLowerCase();
+            if (text.includes(term))
+                keys.push(key);
+        }
+        return keys;
+    }
 
     function isException(appName: string): bool {
         return dndExceptions.includes(appName);
@@ -317,7 +345,7 @@ Singleton {
 
             // Notifications restored after a reload go straight to history,
             // and so do new ones while it is open (critical ones still pop up)
-            if (!notif.lastGeneration && (critical || (!root.historyOpen && (root.isException(data.appName) || !root.dndEnabled))))
+            if (!notif.lastGeneration && !root.isMuted(data.appName) && (critical || (!root.historyOpen && (root.isException(data.appName) || !root.dndEnabled))))
                 data.showPopup();
             else if (data.isTransient)
                 data.close();
@@ -809,6 +837,14 @@ Singleton {
 
         function exceptions(): string {
             return JSON.stringify(root.dndExceptions);
+        }
+
+        function mute(appName: string, on: bool): void {
+            root.setMuted(appName, on);
+        }
+
+        function muted(): string {
+            return JSON.stringify(root.mutedApps);
         }
     }
 }

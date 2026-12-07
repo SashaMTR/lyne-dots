@@ -63,6 +63,22 @@ Singleton {
             run: () => SettingsService.open("tasks")
         },
         {
+            id: "compress-folder",
+            name: I18n.tr("Compress a folder"),
+            comment: I18n.tr("Create a .tar.gz in ~/Archives"),
+            glyph: "󰐱",
+            keywords: ["zip", "tar", "archive", "compress"],
+            run: () => ArchiveService.compressFolder()
+        },
+        {
+            id: "extract-archive",
+            name: I18n.tr("Extract an archive"),
+            comment: I18n.tr("Unpack a .tar.gz or .zip into ~/Archives"),
+            glyph: "󰐱",
+            keywords: ["unzip", "tar", "archive", "extract"],
+            run: () => ArchiveService.extractArchive()
+        },
+        {
             id: "snippet-save",
             name: I18n.tr("Save clipboard as snippet"),
             comment: I18n.tr("Keep the current selection in the snippets mode (#)"),

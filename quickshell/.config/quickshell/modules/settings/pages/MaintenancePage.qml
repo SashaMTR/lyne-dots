@@ -18,6 +18,7 @@ ColumnLayout {
         UsbGuardService.refresh();
         SnapshotService.refresh();
         NewsService.refresh();
+        FirmwareService.refresh();
     }
 
     readonly property var status: MaintenanceService.data
@@ -108,6 +109,49 @@ ColumnLayout {
                 icon: "󰑐"
                 text: I18n.tr("Refresh")
                 onClicked: NewsService.refresh()
+            }
+        }
+    }
+
+    // ================= FIRMWARE =================
+    SettingsGroup {
+        title: I18n.tr("Firmware")
+        visible: FirmwareService.devices.length > 0
+
+        SettingRow {
+            label: I18n.tr("Devices")
+            description: FirmwareService.loading ? I18n.tr("Checking…") : FirmwareService.devices.length + " " + I18n.tr("devices") + " · " + FirmwareService.updates.length + " " + I18n.tr("updates")
+
+            leading: Text {
+                text: FirmwareService.updates.length > 0 ? "󰚰" : "󰄬"
+                font.family: Config.font
+                font.pixelSize: Config.fontSizeIcon
+                color: FirmwareService.updates.length > 0 ? Config.warningColor : Config.successColor
+            }
+
+            ActionButton {
+                icon: "󰑐"
+                text: I18n.tr("Check")
+                onClicked: FirmwareService.refresh()
+            }
+
+            ActionButton {
+                visible: FirmwareService.updates.length > 0
+                icon: "󰚰"
+                text: I18n.tr("Update")
+                onClicked: FirmwareService.update()
+            }
+        }
+
+        Repeater {
+            model: FirmwareService.updates
+
+            SettingRow {
+                required property var modelData
+
+                label: modelData.Name
+                description: modelData.Version + " · " + (modelData.Releases?.length ?? 0) + " " + I18n.tr("releases")
+                path: ""
             }
         }
     }
