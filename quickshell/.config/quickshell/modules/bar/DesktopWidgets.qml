@@ -19,7 +19,7 @@ Scope {
             required property var modelData
 
             screen: modelData
-            visible: Config.desktopWidgets
+            visible: Config.desktopWidgets && !AmbientService.visible
             anchors {
                 top: true
                 left: true

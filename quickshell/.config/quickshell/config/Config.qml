@@ -176,8 +176,19 @@ Singleton {
     readonly property bool barShowWeather: !barCenterClock && !barCenterIsland && getState("bar.showWeather", false)
     // The bell in the bar's right side, opening the notification history
     readonly property bool barShowNotifications: getState("bar.showNotifications", true)
-    // Order of the right-side widgets; drag them on the bar to rearrange
-    readonly property var barRightOrder: getState("bar.rightOrder", ["tray", "health", "focus", "recorder", "quickSettings", "notifications"])
+    readonly property bool barShowTiling: getState("bar.showTiling", true)
+    // Order of the right-side widgets; drag them on the bar to rearrange.
+    // Keys added by a later version are appended once.
+    readonly property var barRightOrderDefault: ["tray", "health", "focus", "recorder", "quickSettings", "notifications", "tiling"]
+    readonly property var barRightOrder: {
+        const saved = getState("bar.rightOrder", barRightOrderDefault);
+        const list = Array.isArray(saved) ? saved.filter(k => barRightOrderDefault.includes(k)) : [];
+        for (const key of barRightOrderDefault) {
+            if (!list.includes(key))
+                list.push(key);
+        }
+        return list;
+    }
     // Launcher button: style "logo", "pill" or "compact"; icon "lyne" (the
     // lyne-dots logo) or "distro" (Nerd Font glyph from /etc/os-release)
     readonly property string barLauncherStyle: getState("bar.launcher.style", "logo")

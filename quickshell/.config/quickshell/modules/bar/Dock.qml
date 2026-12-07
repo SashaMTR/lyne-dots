@@ -22,7 +22,7 @@ Scope {
             required property var modelData
 
             screen: modelData
-            visible: Config.dockEnabled
+            visible: Config.dockEnabled && !AmbientService.visible
             anchors {
                 bottom: true
                 left: true

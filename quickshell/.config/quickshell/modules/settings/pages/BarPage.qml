@@ -588,6 +588,12 @@ ColumnLayout {
             onToggled: value => BarEditService.active = value
         }
 
+        ToggleRow {
+            label: I18n.tr("Tiling layout")
+            description: I18n.tr("Show the current layout (dwindle, master, scrolling) in the bar; click cycles it")
+            path: "bar.showTiling"
+        }
+
         SettingRow {
             label: I18n.tr("Widget order")
             description: I18n.tr("Keyboard layout stays first; tray, health, focus, recorder, quick settings and notifications follow in your order")

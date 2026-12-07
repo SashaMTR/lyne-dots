@@ -15,6 +15,7 @@ import "../notifications/"
 Scope {
     id: root
 
+
     Variants {
         model: Quickshell.screens
 
@@ -36,6 +37,7 @@ Scope {
             implicitHeight: Config.barReservedHeight + Config.barCornerSize + shadowRoom
             color: "transparent"
             screen: modelData
+            visible: !AmbientService.visible
 
             // Auto hide reserves nothing: -1 (what ExclusionMode.Ignore sends).
             // Not 0: the bar starts before state.json is read, reserving its
@@ -255,6 +257,7 @@ Scope {
                         }
 
                         Repeater {
+                            id: rightRepeater
                             model: Config.barRightOrder
 
                             Item {
@@ -275,6 +278,8 @@ Scope {
                                         return RecorderService.recording || RecorderService.starting;
                                     case "notifications":
                                         return Config.barShowNotifications;
+                                    case "tiling":
+                                        return Config.barShowTiling;
                                     default:
                                         return true;
                                     }
@@ -412,7 +417,8 @@ Scope {
             focus: focusComponent,
             recorder: recorderComponent,
             quickSettings: quickSettingsComponent,
-            notifications: notificationsComponent
+            notifications: notificationsComponent,
+            tiling: tilingComponent
         })
 
     Component {
@@ -443,5 +449,10 @@ Scope {
     Component {
         id: notificationsComponent
         NotificationButton {}
+    }
+
+    Component {
+        id: tilingComponent
+        TilingButton {}
     }
 }

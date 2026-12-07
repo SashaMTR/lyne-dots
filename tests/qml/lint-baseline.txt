@@ -1,5 +1,6 @@
 # qmllint warnings accepted today (tests/qml/lint.sh --update rewrites it)
 Info: Consider using non-optional chaining instead: '?.' -> '.'
+Info: modules/bar/AmbientMode.qml: Unused import [unused-imports]
 Info: modules/privacy/PrivacyHud.qml: Unused import [unused-imports]
 Info: modules/settings/pages/LayoutsPage.qml: Unused import [unused-imports]
 Info: modules/systemMonitor/RuneCard.qml: Unused import [unused-imports]
@@ -56,6 +57,7 @@ Warning: components/Workspaces.qml: Member "screen" not found on type "QObject" 
 Warning: components/Workspaces.qml: Unqualified access [unqualified]
 Warning: components/workspaces/WorkspaceStrip.qml: Member "strip" not found on type (component in components/workspaces/WorkspaceStrip.qml)::item with type QObject [missing-property]
 Warning: config/Config.qml: Type Config not declared as singleton in qmldir but using pragma Singleton [import]
+Warning: modules/bar/AmbientMode.qml: Type PanelWindow is not creatable. [uncreatable-type]
 Warning: modules/bar/Bar.qml: Member "hovered" not found on type "QQuickItem" [missing-property]
 Warning: modules/bar/Bar.qml: Member "implicitWidth" not found on type "QObject" [missing-property]
 Warning: modules/bar/Bar.qml: Member "index" not found on type "QObject" [missing-property]
@@ -171,6 +173,7 @@ Warning: modules/voice/VoiceHud.qml: Type PanelWindow is not creatable. [uncreat
 Warning: modules/wallpaper/WallpaperPicker.qml: Type PanelWindow is not creatable. [uncreatable-type]
 Warning: modules/wallpaper/WallpaperPicker.qml: Unqualified access [unqualified]
 Warning: modules/welcome/WelcomeWindow.qml: Member "handleEscape" not found on type "QObject" [missing-property]
+Warning: services/AmbientService.qml: Type AmbientService not declared as singleton in qmldir but using pragma Singleton [import]
 Warning: services/AppsService.qml: Type AppsService not declared as singleton in qmldir but using pragma Singleton [import]
 Warning: services/ArchiveService.qml: Type ArchiveService not declared as singleton in qmldir but using pragma Singleton [import]
 Warning: services/AudioService.qml: Type AudioService not declared as singleton in qmldir but using pragma Singleton [import]

@@ -208,6 +208,13 @@ ShellRoot {
     // Rounded physical screen corners
     ScreenCorners {}
 
+    // Full-screen now-playing ambient mode
+    LazyLoader {
+        active: AmbientService.visible
+
+        AmbientMode {}
+    }
+
     // Optional click-through widgets on the wallpaper
     DesktopWidgets {}
 
@@ -508,6 +515,14 @@ ShellRoot {
         description: "Record a screen region" // i18n-ignore
 
         onPressed: RecorderService.startRegion()
+    }
+
+    // Shortcut: ambient now playing
+    GlobalShortcut {
+        name: "ambient_mode"
+        description: "Ambient now playing" // i18n-ignore
+
+        onPressed: AmbientService.toggle()
     }
 
     // Shortcut: window overview

@@ -25,7 +25,7 @@ Scope {
             readonly property int railWidth: Config.barHeight + Config.padding * 2
 
             screen: modelData
-            visible: Config.barVertical
+            visible: Config.barVertical && !AmbientService.visible
             anchors {
                 top: true
                 bottom: true

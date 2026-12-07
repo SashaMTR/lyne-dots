@@ -71,7 +71,8 @@
         "showMedia": true,
         "showSystem": false,
         "showWeather": false,
-        "rightOrder": ["tray", "health", "focus", "recorder", "quickSettings", "notifications"],
+        "showTiling": true,
+        "rightOrder": ["tray", "health", "focus", "recorder", "quickSettings", "notifications", "tiling"],
         "showNotifications": true,
         "launcher": {
             "style": "logo",

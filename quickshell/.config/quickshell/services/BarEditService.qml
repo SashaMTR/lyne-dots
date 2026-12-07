@@ -13,7 +13,7 @@ Singleton {
 
     property bool active: false
 
-    readonly property var available: ["tray", "health", "focus", "recorder", "quickSettings", "notifications"]
+    readonly property var available: ["tray", "health", "focus", "recorder", "quickSettings", "notifications", "tiling"]
 
     function normalized(order): var {
         const list = Array.isArray(order) ? order.filter(k => root.available.includes(k)) : [];
