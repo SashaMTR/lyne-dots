@@ -136,6 +136,27 @@ ColumnLayout {
         }
     }
 
+    SettingsGroup {
+        title: I18n.tr("Remote desktop")
+
+        InfoRow {
+            label: I18n.tr("Browser desktop")
+            value: I18n.tr("Run lyne remote desktop")
+        }
+
+        SettingRow {
+            label: I18n.tr("noVNC + wayvnc")
+            description: I18n.tr("The real Hyprland screen in a browser, no client app. The URL and QR appear in the terminal; stop it with lyne remote desktop-stop.")
+            resettable: false
+
+            ActionButton {
+                icon: "\u{f018f}"
+                text: I18n.tr("Copy command")
+                onClicked: Quickshell.execDetached(["wl-copy", "--", "lyne remote desktop"])
+            }
+        }
+    }
+
     Card {
         Layout.fillWidth: true
 

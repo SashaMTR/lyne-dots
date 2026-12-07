@@ -173,6 +173,115 @@ remote_gui() {
     echo "Stop with: lyne remote gui-stop"
 }
 
+remote_desktop_web() {
+    printf '%s/.local/share/lyne-remote/novnc' "$HOME"
+}
+
+remote_desktop_pidfile() {
+    printf '%s/lyne-remote-desktop.pid' "${XDG_RUNTIME_DIR:-/tmp}"
+}
+
+remote_desktop_urlfile() {
+    printf '%s/lyne-remote-desktop.url' "${XDG_RUNTIME_DIR:-/tmp}"
+}
+
+remote_desktop_wayvnc_pidfile() {
+    printf '%s/lyne-remote-wayvnc.pid' "${XDG_RUNTIME_DIR:-/tmp}"
+}
+
+remote_desktop_stop() {
+    local pidfile wpidfile pid
+    pidfile=$(remote_desktop_pidfile)
+    wpidfile=$(remote_desktop_wayvnc_pidfile)
+    if [[ -f "$pidfile" ]]; then
+        pid=$(cat "$pidfile" 2>/dev/null || true)
+        [[ -n "$pid" ]] && kill "$pid" 2>/dev/null || true
+        rm -f "$pidfile" "$(remote_desktop_urlfile)"
+    fi
+    if [[ -f "$wpidfile" ]]; then
+        pid=$(cat "$wpidfile" 2>/dev/null || true)
+        [[ -n "$pid" ]] && kill "$pid" 2>/dev/null || true
+        rm -f "$wpidfile"
+    fi
+    echo "Remote desktop stopped."
+}
+
+remote_desktop_status() {
+    local pidfile wpidfile
+    pidfile=$(remote_desktop_pidfile)
+    wpidfile=$(remote_desktop_wayvnc_pidfile)
+    if [[ -f "$pidfile" ]] && kill -0 "$(cat "$pidfile")" 2>/dev/null; then
+        echo "Remote desktop: $(cat "$(remote_desktop_urlfile)" 2>/dev/null)"
+        echo "Proxy PID: $(cat "$pidfile")"
+        [[ -f "$wpidfile" ]] && echo "wayvnc PID: $(cat "$wpidfile")"
+    else
+        echo "Remote desktop is not running."
+    fi
+}
+
+remote_desktop() {
+    local web pidfile urlfile wpidfile token ip url port
+    web=$(remote_desktop_web)
+    pidfile=$(remote_desktop_pidfile)
+    urlfile=$(remote_desktop_urlfile)
+    wpidfile=$(remote_desktop_wayvnc_pidfile)
+    if [[ -f "$pidfile" ]] && kill -0 "$(cat "$pidfile")" 2>/dev/null; then
+        echo "Remote desktop already running: $(cat "$urlfile" 2>/dev/null)"
+        return 0
+    fi
+    if ! command -v wayvnc >/dev/null; then
+        echo "wayvnc is required: sudo pacman -S wayvnc" >&2
+        return 1
+    fi
+    if [[ ! -f "$web/vnc.html" ]]; then
+        mkdir -p "$(dirname "$web")"
+        echo "Downloading noVNC into $web..."
+        git clone --depth 1 https://github.com/novnc/noVNC.git "$web" >/dev/null 2>&1 || {
+            echo "Could not download noVNC." >&2
+            return 1
+        }
+    fi
+    # wayvnc only listens on localhost; the proxy is the LAN door.
+    if ! pgrep -f 'wayvnc 127.0.0.1:5900' >/dev/null; then
+        setsid wayvnc 127.0.0.1:5900 -r -f 30 </dev/null >>"$HOME/.cache/lyne-remote-wayvnc.log" 2>&1 &
+        echo $! > "$wpidfile"
+        sleep 0.8
+        if ! pgrep -f 'wayvnc 127.0.0.1:5900' >/dev/null; then
+            echo "wayvnc failed to start:" >&2
+            tail -n 20 "$HOME/.cache/lyne-remote-wayvnc.log" >&2
+            return 1
+        fi
+    else
+        pgrep -f 'wayvnc 127.0.0.1:5900' | head -n 1 > "$wpidfile"
+    fi
+    if command -v ufw >/dev/null; then
+        for port in 8788 8789; do
+            if ! sudo -n ufw status 2>/dev/null | grep -q "$port"; then
+                sudo -n ufw allow from 192.168.1.0/24 to any port "$port" proto tcp comment 'Lyne remote desktop' >/dev/null 2>&1 || true
+            fi
+        done
+    fi
+    token=$(python3 -c 'import secrets; print(secrets.token_hex(16))')
+    setsid python3 "$DOTS_DIR/.data/lyne-cli/lib/remote-desktop.py" --web "$web" --token "$token" </dev/null >>"$HOME/.cache/lyne-remote-desktop.log" 2>&1 &
+    echo $! > "$pidfile"
+    sleep 0.8
+    if ! kill -0 "$(cat "$pidfile")" 2>/dev/null; then
+        echo "Remote desktop proxy failed to start:" >&2
+        tail -n 20 "$HOME/.cache/lyne-remote-desktop.log" >&2
+        rm -f "$pidfile"
+        return 1
+    fi
+    ip=$(remote_ip)
+    url="http://$ip:8788/vnc.html?autoconnect=1&resize=scale&reconnect=1&host=$ip&port=8789&path=$token"
+    printf '%s' "$url" > "$urlfile"
+    echo "Remote desktop: $url"
+    echo "Open it in a browser on the same LAN. It is the real Hyprland screen."
+    echo "Stop with: lyne remote desktop-stop"
+    if [[ -t 1 ]] && command -v qrencode >/dev/null; then
+        qrencode -t ANSIUTF8 -- "$url"
+    fi
+}
+
 remote_menu() {
     if ! command -v whiptail >/dev/null || [[ ! -t 0 || ! -t 1 ]]; then
         echo "No interactive terminal; use: lyne remote <action>"
@@ -246,6 +355,9 @@ remote_menu() {
 case "${1:-menu}" in
     menu) remote_menu ;;
     gui) remote_gui ;;
+    desktop) remote_desktop ;;
+    desktop-stop|desktop_stop) remote_desktop_stop ;;
+    desktop-status|desktop_status) remote_desktop_status ;;
     gui-stop|gui_stop) remote_gui_stop ;;
     gui-status|gui_status) remote_gui_status ;;
     status) remote_status ;;
@@ -289,6 +401,9 @@ case "${1:-menu}" in
         echo "  gui                  Start the token-protected LAN control panel"
         echo "  gui-stop             Stop the control panel"
         echo "  gui-status           Show its URL and PID"
+        echo "  desktop              Start the browser remote desktop (noVNC + wayvnc)"
+        echo "  desktop-stop         Stop it"
+        echo "  desktop-status       Show its URL and PIDs"
         echo "  status               Shell, theme, media, battery and connection"
         echo "  authorize KEY        Add a phone/PC public key to authorized_keys"
         echo "  launcher | dashboard [tab] | qs | notifications | dnd"
