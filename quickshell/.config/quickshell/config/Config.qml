@@ -160,6 +160,9 @@ Singleton {
     readonly property bool desktopWidgetMedia: getState("desktopWidgets.media", true)
     readonly property bool desktopWidgetAnalog: getState("desktopWidgets.analogClock", true)
     readonly property string desktopWidgetStyle: getState("desktopWidgets.style", "glass")
+    readonly property string desktopClockLayout: getState("desktopWidgets.clockLayout", "hero")
+    readonly property string desktopClockFormat: getState("desktopWidgets.clockFormat", "24h")
+    readonly property string desktopClockDateFormat: getState("desktopWidgets.clockDate", "long")
     // Subtle screen-edge pulse on OSD/notification
     readonly property bool edgeGlow: getState("effects.edgeGlow", true)
     // Round the physical screen corners with a click-through overlay

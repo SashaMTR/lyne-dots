@@ -82,5 +82,17 @@ Singleton {
         function style(value: string): void {
             StateService.set("desktopWidgets.style", value);
         }
+
+        function clockLayout(value: string): void {
+            StateService.set("desktopWidgets.clockLayout", value);
+        }
+
+        function clockFormat(value: string): void {
+            StateService.set("desktopWidgets.clockFormat", value);
+        }
+
+        function clockDate(value: string): void {
+            StateService.set("desktopWidgets.clockDate", value);
+        }
     }
 }

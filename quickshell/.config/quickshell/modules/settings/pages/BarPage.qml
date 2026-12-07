@@ -709,6 +709,85 @@ ColumnLayout {
             }
         }
 
+        TemplatePicker {
+            label: I18n.tr("Clock layout")
+            description: I18n.tr("Compact row, big hero time, large analog face, flip clock or circular orb")
+            path: "desktopWidgets.clockLayout"
+            columns: 3
+            thumbHeight: 64
+            options: [
+                {
+                    label: I18n.tr("Compact"),
+                    value: "compact"
+                },
+                {
+                    label: I18n.tr("Hero"),
+                    value: "hero"
+                },
+                {
+                    label: I18n.tr("Analog"),
+                    value: "analog"
+                },
+                {
+                    label: I18n.tr("Flip"),
+                    value: "flip"
+                },
+                {
+                    label: I18n.tr("Orb"),
+                    value: "orb"
+                }
+            ]
+            preview: Component {
+                ClockLayoutPreview {}
+            }
+        }
+
+        SelectRow {
+            label: I18n.tr("Time format")
+            description: I18n.tr("Clock only: 24-hour or 12-hour, with optional seconds")
+            path: "desktopWidgets.clockFormat"
+            enabled: Config.desktopWidgetClock
+            options: [
+                {
+                    label: I18n.tr("24-hour"),
+                    value: "24h"
+                },
+                {
+                    label: I18n.tr("12-hour"),
+                    value: "12h"
+                },
+                {
+                    label: I18n.tr("24-hour + seconds"),
+                    value: "24h-seconds"
+                },
+                {
+                    label: I18n.tr("12-hour + seconds"),
+                    value: "12h-seconds"
+                }
+            ]
+        }
+
+        SelectRow {
+            label: I18n.tr("Date")
+            description: I18n.tr("Clock only: long date, short date, or hidden")
+            path: "desktopWidgets.clockDate"
+            enabled: Config.desktopWidgetClock
+            options: [
+                {
+                    label: I18n.tr("Long"),
+                    value: "long"
+                },
+                {
+                    label: I18n.tr("Short"),
+                    value: "short"
+                },
+                {
+                    label: I18n.tr("Hidden"),
+                    value: "none"
+                }
+            ]
+        }
+
         SettingRow {
             label: I18n.tr("Positions")
             description: I18n.tr("Drag the cards freely on the desktop")

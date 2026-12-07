@@ -369,6 +369,9 @@
         "media": true,
         "analogClock": true,
         "style": "glass",
+        "clockLayout": "hero",
+        "clockFormat": "24h",
+        "clockDate": "long",
         "positions": {
             "clock": { "x": 0.02, "y": 0.10 },
             "info": { "x": 0.72, "y": 0.10 },
