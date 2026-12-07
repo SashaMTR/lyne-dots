@@ -141,18 +141,30 @@ ColumnLayout {
 
         InfoRow {
             label: I18n.tr("Browser desktop")
-            value: I18n.tr("Run lyne remote desktop")
+            value: RemoteDesktopService.active ? I18n.tr("Active · %1", RemoteDesktopService.host) : RemoteDesktopService.busy ? I18n.tr("Starting…") : I18n.tr("Off")
         }
 
         SettingRow {
             label: I18n.tr("noVNC + wayvnc")
-            description: I18n.tr("The real Hyprland screen in a browser, no client app. The URL and QR appear in the terminal; stop it with lyne remote desktop-stop.")
+            description: RemoteDesktopService.active ? I18n.tr("Anyone on the LAN with the link can view and control the screen.") : I18n.tr("The real Hyprland screen in a browser, no client app. Start it here or from Quick Settings › Remote desktop.")
             resettable: false
 
             ActionButton {
+                visible: RemoteDesktopService.active
                 icon: "\u{f018f}"
-                text: I18n.tr("Copy command")
-                onClicked: Quickshell.execDetached(["wl-copy", "--", "lyne remote desktop"])
+                text: I18n.tr("Copy link")
+                onClicked: Quickshell.execDetached(["wl-copy", "--", RemoteDesktopService.url])
+            }
+
+            ActionButton {
+                icon: RemoteDesktopService.active ? "\u{f04db}" : "\u{f040a}"
+                text: RemoteDesktopService.busy ? I18n.tr("Please wait…") : RemoteDesktopService.active ? I18n.tr("Stop") : I18n.tr("Start")
+                baseColor: RemoteDesktopService.active ? Qt.alpha(Config.errorColor, 0.14) : Config.accentColor
+                hoverColor: RemoteDesktopService.active ? Qt.alpha(Config.errorColor, 0.24) : Qt.lighter(Config.accentColor, 1.1)
+                textColor: RemoteDesktopService.active ? Config.errorColor : Config.textReverseColor
+                hoverTextColor: RemoteDesktopService.active ? Config.errorColor : Config.textReverseColor
+                enabled: !RemoteDesktopService.busy
+                onClicked: RemoteDesktopService.toggle()
             }
         }
     }

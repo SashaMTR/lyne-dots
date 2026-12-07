@@ -28,7 +28,8 @@ QsPopupWindow {
             bluetooth: bluetoothSlot,
             nightLight: nightLightSlot,
             sound: soundSlot,
-            powerProfile: powerProfileSlot
+            powerProfile: powerProfileSlot,
+            remoteDesktop: remoteDesktopSlot
         })
 
     popupWidth: Config.fontSizeNormal * 30
@@ -267,6 +268,17 @@ QsPopupWindow {
                 PowerProfilePage {
                     onBackRequested: QuickSettingsService.back()
                     onCloseWindow: root.closeWindow()
+                }
+            }
+        }
+
+        PageSlot {
+            id: remoteDesktopSlot
+            pageId: "remoteDesktop"
+
+            page: Component {
+                RemoteDesktopPage {
+                    onBackRequested: QuickSettingsService.back()
                 }
             }
         }

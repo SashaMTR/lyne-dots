@@ -49,6 +49,10 @@ Singleton {
             powerProfile: {
                 depth: 1,
                 back: ""
+            },
+            remoteDesktop: {
+                depth: 1,
+                back: ""
             }
         })
 
@@ -193,6 +197,22 @@ Singleton {
             status: IdleService.caffeineEnabled ? I18n.tr("Awake") : I18n.tr("Off")
             active: IdleService.caffeineEnabled
             toggle: () => IdleService.toggleCaffeine()
+        },
+        Tile {
+            tileId: "remoteDesktop"
+            label: I18n.tr("Remote desktop")
+            icon: "\u{f08b9}"
+            status: RemoteDesktopService.busy ? (RemoteDesktopService.active ? I18n.tr("Stopping…") : I18n.tr("Starting…")) : RemoteDesktopService.active ? RemoteDesktopService.host : I18n.tr("Off")
+            active: RemoteDesktopService.active || RemoteDesktopService.busy
+            page: "remoteDesktop"
+            toggle: () => {
+                if (RemoteDesktopService.active) {
+                    RemoteDesktopService.stop();
+                } else {
+                    root.showPage("remoteDesktop");
+                    RemoteDesktopService.start();
+                }
+            }
         },
         Tile {
             tileId: "vpnKeepAwake"

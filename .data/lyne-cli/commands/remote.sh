@@ -226,8 +226,12 @@ remote_desktop() {
     urlfile=$(remote_desktop_urlfile)
     wpidfile=$(remote_desktop_wayvnc_pidfile)
     if [[ -f "$pidfile" ]] && kill -0 "$(cat "$pidfile")" 2>/dev/null; then
-        echo "Remote desktop already running: $(cat "$urlfile" 2>/dev/null)"
-        return 0
+        if pgrep -f 'wayvnc 127.0.0.1:5900' >/dev/null; then
+            echo "Remote desktop already running: $(cat "$urlfile" 2>/dev/null)"
+            return 0
+        fi
+        # The proxy is alive but the screen server died: restart both.
+        remote_desktop_stop >/dev/null
     fi
     if ! command -v wayvnc >/dev/null; then
         echo "wayvnc is required: sudo pacman -S wayvnc" >&2

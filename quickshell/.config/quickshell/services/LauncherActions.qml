@@ -172,6 +172,21 @@ Singleton {
             run: () => VpnKeepAwakeService.toggle()
         },
         {
+            id: "remote-desktop",
+            name: RemoteDesktopService.active ? I18n.tr("Stop the remote desktop") : I18n.tr("Share this screen in a browser"),
+            comment: RemoteDesktopService.active ? I18n.tr("Stop the token link and the wayvnc session") : I18n.tr("Start a LAN remote desktop, then open Quick Settings for the link"),
+            glyph: "\u{f08b9}",
+            keywords: ["remote", "desktop", "vnc", "novnc", "screen", "bureau", "distant", "partage"],
+            run: () => {
+                if (RemoteDesktopService.active) {
+                    RemoteDesktopService.stop();
+                } else {
+                    RemoteDesktopService.start();
+                    QuickSettingsService.open("remoteDesktop", QuickSettingsService.focusedScreen());
+                }
+            }
+        },
+        {
             id: "replay-toggle",
             name: ReplayService.active ? I18n.tr("Turn off instant replay") : I18n.tr("Turn on instant replay"),
             comment: ReplayService.active ? I18n.tr("The 30-second buffer is using RAM") : I18n.tr("Keep the last 30 seconds ready to save"),
