@@ -1056,6 +1056,10 @@ Singleton {
         function clearDayNight(): void {
             root.clearDayNight();
         }
+
+        function dayNightEnabled(value: bool): void {
+            setState("wallpaper.dayNight.enabled", value);
+        }
     }
 
     // One per rename: refuses to replace a file that showed up meanwhile

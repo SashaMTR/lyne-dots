@@ -75,6 +75,7 @@ FloatingWindow {
             sessions: sessionsPage,
             reminders: remindersPage,
             maintenance: maintenancePage,
+            remote: remotePage,
             about: aboutPage
         })
 
@@ -429,6 +430,11 @@ FloatingWindow {
     Component {
         id: maintenancePage
         MaintenancePage {}
+    }
+
+    Component {
+        id: remotePage
+        RemotePage {}
     }
 
     Component {

@@ -303,6 +303,13 @@ Singleton {
             category: "System"
         },
         {
+            id: "remote",
+            label: I18n.noop("Remote"),
+            icon: "\u{f0489}",
+            description: I18n.noop("Control the shell from a phone or another PC over SSH"),
+            category: "System"
+        },
+        {
             id: "about",
             label: I18n.noop("About"),
             icon: "\u{f02fd}",
