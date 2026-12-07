@@ -36,6 +36,28 @@ Singleton {
     readonly property bool dynamicWallpaper: getState("wallpaper.dynamic", true)
     property var favorites: getState("wallpaper.favorites", [])
 
+    // Day/night pair: the lighter image is the day wallpaper, the darker one
+    // the night wallpaper. Automatic switching is only active when both are
+    // set and detected as one light and one dark.
+    readonly property bool dayNightEnabled: getState("wallpaper.dayNight.enabled", false)
+    readonly property string dayNightLight: expandHome(getState("wallpaper.dayNight.light", ""))
+    readonly property string dayNightDark: expandHome(getState("wallpaper.dayNight.dark", ""))
+    property var luminances: ({})
+    readonly property real dayNightLightLuma: lumaFor(dayNightLight)
+    readonly property real dayNightDarkLuma: lumaFor(dayNightDark)
+    readonly property bool dayNightValid: dayNightLight !== "" && dayNightDark !== "" && dayNightLight !== dayNightDark && dayNightLightLuma >= 0 && dayNightDarkLuma >= 0 && dayNightLightLuma > dayNightDarkLuma + 0.03
+    readonly property string dayNightStatus: {
+        if (dayNightLight === "" && dayNightDark === "")
+            return I18n.tr("Choose two wallpapers: one light for the day, one dark for the night.");
+        if (dayNightLight === "" || dayNightDark === "")
+            return I18n.tr("Choose the other wallpaper.");
+        if (dayNightLightLuma < 0 || dayNightDarkLuma < 0)
+            return I18n.tr("Analyzing the wallpapers…");
+        if (!dayNightValid)
+            return I18n.tr("Both wallpapers look similar; pick a lighter and a darker one.");
+        return I18n.tr("Day: %1 (%2% light) · Night: %3 (%4% dark)", fileName(dayNightLight), Math.round(dayNightLightLuma * 100), fileName(dayNightDark), Math.round((1 - dayNightDarkLuma) * 100));
+    }
+
     // Files inside themes/{themeWallpapersFor}/ (see refreshThemeWallpapers)
     property var themeWallpapers: []
     property string themeWallpapersFor: ""
@@ -376,9 +398,93 @@ Singleton {
         return w > 0 ? w + "x" + h : "1920x1080";
     }
 
+    // Luminance (0-1) of a wallpaper, through its poster for videos. -1 until
+    // it has been detected.
+    function lumaFor(path: string): real {
+        if (path === "")
+            return -1;
+        const still = posterOf(path);
+        return still ? (luminances[still] ?? -1) : -1;
+    }
+
+    function detectLuminance(path: string): void {
+        if (path === "")
+            return;
+        const still = posterOf(path);
+        if (!still || _lumaQueue.includes(still))
+            return;
+        _lumaQueue.push(still);
+        Qt.callLater(_runLuma);
+    }
+
+    function _runLuma(): void {
+        if (lumaProc.running || _lumaQueue.length === 0)
+            return;
+        const still = _lumaQueue.shift();
+        lumaProc._path = still;
+        lumaProc.command = ["magick", still, "-resize", "1x1!", "-format", "%[fx:mean]", "info:"];
+        lumaProc.running = true;
+    }
+
+    property var _lumaQueue: []
+
+    function _reconcileDayNight(): void {
+        if (dayNightLight === "" || dayNightDark === "")
+            return;
+        const light = dayNightLightLuma;
+        const dark = dayNightDarkLuma;
+        if (light < 0 || dark < 0)
+            return;
+        // The user may have put them in the wrong slots: judge by luminance
+        let lightPath = dayNightLight;
+        let darkPath = dayNightDark;
+        if (light < dark) {
+            lightPath = dayNightDark;
+            darkPath = dayNightLight;
+            setState("wallpaper.dayNight.light", lightPath);
+            setState("wallpaper.dayNight.dark", darkPath);
+        }
+        const nl = lumaFor(lightPath);
+        const nd = lumaFor(darkPath);
+        if (nl > nd + 0.03) {
+            setState("wallpaper.dayNight.enabled", true);
+        } else {
+            setState("wallpaper.dayNight.enabled", false);
+        }
+    }
+
+    function setDayNightSlot(kind: string, path: string): void {
+        const key = kind === "light" ? "wallpaper.dayNight.light" : "wallpaper.dayNight.dark";
+        setState(key, path);
+        if (path === "") {
+            setState("wallpaper.dayNight.enabled", false);
+            return;
+        }
+        detectLuminance(path);
+        const other = kind === "light" ? dayNightDark : dayNightLight;
+        if (other !== "") {
+            detectLuminance(other);
+            // The detections call _reconcileDayNight as they land
+        }
+    }
+
+    function detectDayNight(): void {
+        detectLuminance(dayNightLight);
+        detectLuminance(dayNightDark);
+    }
+
+    function clearDayNight(): void {
+        setState("wallpaper.dayNight.enabled", false);
+        setState("wallpaper.dayNight.light", "");
+        setState("wallpaper.dayNight.dark", "");
+    }
+
     // Apply wallpaper, with the transition set in Settings (wallpaper-set.sh).
-    // A missing file is skipped and leaves the current one.
-    function setWallpaper(path: string) {
+    // A missing file is skipped and leaves the current one. A normal user
+    // choice turns the day/night pair off; the timer keeps it.
+    function setWallpaper(path: string, keepDayNight = false) {
+        if (!keepDayNight)
+            setState("wallpaper.dayNight.enabled", false);
         setWallpaperProc.run([_setScript, path, transition, transitionSpeed], path);
     }
 
@@ -901,7 +1007,55 @@ Singleton {
     }
 
     Process {
+        id: lumaProc
+
+        property string _path: ""
+
+        stdout: StdioCollector {
+            id: lumaOut
+        }
+        onExited: code => {
+            if (code === 0 && lumaProc._path !== "") {
+                const value = parseFloat(lumaOut.text.trim());
+                if (!isNaN(value)) {
+                    const next = Object.assign({}, root.luminances);
+                    next[lumaProc._path] = value;
+                    root.luminances = next;
+                    root._reconcileDayNight();
+                }
+            }
+            Qt.callLater(root._runLuma);
+        }
+    }
+
+    Process {
         id: deleteWallpaperProc
+    }
+
+    IpcHandler {
+        target: "wallpaper"
+
+        // Used by the day/night timer: keeps the pair enabled
+        function apply(path: string): void {
+            root.setWallpaper(path, true);
+        }
+
+        // Normal user choice
+        function set(path: string): void {
+            root.setWallpaper(path, false);
+        }
+
+        function dayNight(kind: string, path: string): void {
+            root.setDayNightSlot(kind, path);
+        }
+
+        function detectDayNight(): void {
+            root.detectDayNight();
+        }
+
+        function clearDayNight(): void {
+            root.clearDayNight();
+        }
     }
 
     // One per rename: refuses to replace a file that showed up meanwhile

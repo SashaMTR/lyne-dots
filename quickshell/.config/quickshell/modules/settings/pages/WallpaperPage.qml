@@ -253,6 +253,16 @@ ColumnLayout {
                 action: "favorite"
             },
             {
+                label: I18n.tr("Use as day wallpaper"),
+                icon: "☀",
+                action: "day"
+            },
+            {
+                label: I18n.tr("Use as night wallpaper"),
+                icon: "☾",
+                action: "night"
+            },
+            {
                 label: I18n.tr("Use for %1", root.themeLabel),
                 icon: "\u{f012c}",
                 action: "useForTheme",
@@ -299,6 +309,12 @@ ColumnLayout {
                 break;
             case "favorite":
                 WallpaperService.toggleFavorite(path);
+                break;
+            case "day":
+                WallpaperService.setDayNightSlot("light", path);
+                break;
+            case "night":
+                WallpaperService.setDayNightSlot("dark", path);
                 break;
             case "rename":
                 root.renamingPath = path;
@@ -396,6 +412,93 @@ ColumnLayout {
                 text: I18n.tr("Wallpapers of %1", root.themeLabel)
                 baseColor: linkRow.controlColor
                 onClicked: SettingsService.openThemeDetail(root.themeName)
+            }
+        }
+    }
+
+    // ================= DAY / NIGHT =================
+    SettingsGroup {
+        title: I18n.tr("Day/night wallpapers")
+
+        ToggleRow {
+            label: I18n.tr("Automatic day/night")
+            description: I18n.tr("Switch wallpaper and theme at sunrise/sunset. Needs one light and one dark wallpaper; a normal wallpaper choice turns it off.")
+            path: "wallpaper.dayNight.enabled"
+            enabled: WallpaperService.dayNightValid
+        }
+
+        SettingRow {
+            label: WallpaperService.dayNightLight !== "" ? root.displayName(WallpaperService.dayNightLight) : I18n.tr("Day wallpaper")
+            description: WallpaperService.dayNightLightLuma >= 0 ? I18n.tr("Luminance %1% · light", Math.round(WallpaperService.dayNightLightLuma * 100)) : I18n.tr("Not set")
+
+            leading: ClippingRectangle {
+                implicitWidth: Math.round(root.thumbHeight * 16 / 9)
+                implicitHeight: root.thumbHeight
+                radius: Config.radius
+                color: Config.surface1Color
+
+                Image {
+                    anchors.fill: parent
+                    source: WallpaperService.thumbSource(WallpaperService.dayNightLight)
+                    fillMode: Image.PreserveAspectCrop
+                    sourceSize: Config.wallpaperThumbSize
+                    asynchronous: true
+                }
+            }
+
+            ActionButton {
+                icon: "\u{f0453}"
+                text: I18n.tr("Clear")
+                onClicked: WallpaperService.setDayNightSlot("light", "")
+            }
+        }
+
+        SettingRow {
+            label: WallpaperService.dayNightDark !== "" ? root.displayName(WallpaperService.dayNightDark) : I18n.tr("Night wallpaper")
+            description: WallpaperService.dayNightDarkLuma >= 0 ? I18n.tr("Luminance %1% · dark", Math.round(WallpaperService.dayNightDarkLuma * 100)) : I18n.tr("Not set")
+
+            leading: ClippingRectangle {
+                implicitWidth: Math.round(root.thumbHeight * 16 / 9)
+                implicitHeight: root.thumbHeight
+                radius: Config.radius
+                color: Config.surface1Color
+
+                Image {
+                    anchors.fill: parent
+                    source: WallpaperService.thumbSource(WallpaperService.dayNightDark)
+                    fillMode: Image.PreserveAspectCrop
+                    sourceSize: Config.wallpaperThumbSize
+                    asynchronous: true
+                }
+            }
+
+            ActionButton {
+                icon: "\u{f0453}"
+                text: I18n.tr("Clear")
+                onClicked: WallpaperService.setDayNightSlot("dark", "")
+            }
+        }
+
+        InfoRow {
+            label: I18n.tr("Pair")
+            value: WallpaperService.dayNightStatus
+        }
+
+        SettingRow {
+            label: I18n.tr("Pick from the library")
+            description: I18n.tr("Right-click a wallpaper and choose Day or Night. The lighter one is always used for the day.")
+            resettable: false
+
+            ActionButton {
+                icon: "\u{f0453}"
+                text: I18n.tr("Detect")
+                onClicked: WallpaperService.detectDayNight()
+            }
+
+            ActionButton {
+                icon: "\u{f0453}"
+                text: I18n.tr("Clear pair")
+                onClicked: WallpaperService.clearDayNight()
             }
         }
     }

@@ -47,7 +47,12 @@
         "pauseCovered": true,
         "pauseLocked": true,
         "pauseOnBattery": null,
-        "videoFps": 30
+        "videoFps": 30,
+        "dayNight": {
+            "enabled": false,
+            "light": "",
+            "dark": ""
+        }
     },
     "nightLight": {
         "enabled": false,
