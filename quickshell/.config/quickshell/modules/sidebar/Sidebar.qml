@@ -723,21 +723,27 @@ Scope {
                                         color: Config.accentColor
                                     }
 
-                                    Text {
+                                    ColumnLayout {
                                         Layout.fillWidth: true
-                                        text: I18n.tr("Microphone")
-                                        font.family: Config.font
-                                        font.pixelSize: Config.fontSizeSmall
-                                        font.bold: true
-                                        color: Config.textColor
-                                    }
+                                        spacing: 0
 
-                                    Text {
-                                        text: AudioService.deviceName(AudioService.source)
-                                        font.family: Config.font
-                                        font.pixelSize: Config.fontSizeSmall - 2
-                                        color: Config.subtextColor
-                                        elide: Text.ElideRight
+                                        Text {
+                                            Layout.fillWidth: true
+                                            text: I18n.tr("Microphone")
+                                            font.family: Config.font
+                                            font.pixelSize: Config.fontSizeSmall
+                                            font.bold: true
+                                            color: Config.textColor
+                                        }
+
+                                        Text {
+                                            Layout.fillWidth: true
+                                            text: AudioService.deviceName(AudioService.source)
+                                            font.family: Config.font
+                                            font.pixelSize: Config.fontSizeSmall - 2
+                                            color: Config.subtextColor
+                                            elide: Text.ElideRight
+                                        }
                                     }
                                 }
 
