@@ -133,24 +133,6 @@ Scope {
                 NotificationService.toggleHistory(panelWindow.screen.name);
             }
 
-            function runAction(action: string): void {
-                SidebarService.hide();
-                switch (action) {
-                case "settings":
-                    SettingsService.open("");
-                    break;
-                case "wallpaper":
-                    SettingsService.open("wallpaper");
-                    break;
-                case "lock":
-                    LockService.lock();
-                    break;
-                case "power":
-                    PowerService.show();
-                    break;
-                }
-            }
-
             function openQuickSettings(page: string): void {
                 const screenName = panelWindow.screen.name;
                 SidebarService.hide();
@@ -188,6 +170,9 @@ Scope {
                     break;
                 case "settings":
                     SettingsService.open("");
+                    break;
+                case "power":
+                    PowerService.show();
                     break;
                 }
             }
@@ -479,6 +464,10 @@ Scope {
                                     {
                                         icon: "󰒓",
                                         action: "settings"
+                                    },
+                                    {
+                                        icon: "⏻",
+                                        action: "power"
                                     }
                                 ]
 
@@ -1053,68 +1042,6 @@ Scope {
                             }
                         }
 
-                        // ================= FOOTER =================
-                        RowLayout {
-                            Layout.fillWidth: true
-                            Layout.topMargin: Config.spacing
-                            spacing: Config.spacing
-
-                            Repeater {
-                                model: [
-                                    {
-                                        icon: "󰒓",
-                                        label: I18n.tr("Settings"),
-                                        action: "settings"
-                                    },
-                                    {
-                                        icon: "󰸉",
-                                        label: I18n.tr("Wallpaper"),
-                                        action: "wallpaper"
-                                    },
-                                    {
-                                        icon: "󰌾",
-                                        label: I18n.tr("Lock"),
-                                        action: "lock"
-                                    },
-                                    {
-                                        icon: "⏻",
-                                        label: I18n.tr("Power"),
-                                        action: "power"
-                                    }
-                                ]
-
-                                ColumnLayout {
-                                    id: footerAction
-
-                                    required property var modelData
-
-                                    Layout.fillWidth: true
-                                    spacing: Config.padding / 2
-
-                                    ActionButton {
-                                        Layout.alignment: Qt.AlignHCenter
-                                        icon: footerAction.modelData.icon
-                                        size: 38
-                                        baseColor: Qt.alpha(Config.surface1Color, 0.55)
-                                        hoverColor: Qt.alpha(Config.accentColor, 0.20)
-                                        onClicked: panelWindow.runAction(footerAction.modelData.action)
-                                    }
-
-                                    Text {
-                                        Layout.alignment: Qt.AlignHCenter
-                                        text: footerAction.modelData.label
-                                        font.family: Config.font
-                                        font.pixelSize: Config.fontSizeSmall - 1
-                                        color: Config.subtextColor
-                                    }
-                                }
-                            }
-                        }
-
-                        Item {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: Config.fontSizeIconLarge * 5
-                        }
                     }
                 }
             }
