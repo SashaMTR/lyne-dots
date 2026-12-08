@@ -9,6 +9,7 @@ import asyncio
 import functools
 import hmac
 import os
+import subprocess
 import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
@@ -21,11 +22,29 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+def wake_display():
+    """Turn the panel back on when an authorized client connects.
+
+    wayvnc pauses frame capture while the output is off, so an idle or
+    locked machine would otherwise look dead in the browser.
+    """
+    try:
+        subprocess.Popen(
+            ["hyprctl", "dispatch", 'hl.dsp.dpms({ action = "on" })'],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            close_fds=True,
+        )
+    except Exception:
+        pass
+
+
 async def proxy(websocket, vnc_port, token):
     path = urlparse(websocket.request.path).path.strip("/")
     if not hmac.compare_digest(path, token):
         await websocket.close(1008, "forbidden")
         return
+    wake_display()
     try:
         reader, writer = await asyncio.open_connection("127.0.0.1", vnc_port)
     except Exception:

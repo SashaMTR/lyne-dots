@@ -280,7 +280,7 @@ remote_desktop() {
         return 1
     fi
     ip=$(remote_ip)
-    url="http://$ip:8788/vnc.html?autoconnect=1&resize=scale&reconnect=1&layout=$kb&host=$ip&port=8789&path=$token"
+    url="http://$ip:8788/vnc.html?autoconnect=1&resize=scale&reconnect=1&layout=$kb&caps=super&host=$ip&port=8789&path=$token"
     printf '%s' "$url" > "$urlfile"
     echo "Remote desktop: $url"
     echo "Open it in a browser on the same LAN. It is the real Hyprland screen."
