@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Effects
 import QtQuick.Controls
 import Quickshell
 import Quickshell.Wayland
@@ -140,6 +141,39 @@ Scope {
                 }
             }
 
+            function openQuickSettings(page: string): void {
+                const screenName = panelWindow.screen.name;
+                SidebarService.hide();
+                QuickSettingsService.open(page, screenName);
+            }
+
+            function runShortcut(action: string): void {
+                SidebarService.hide();
+                switch (action) {
+                case "screenshot":
+                    ShortcutService.screenshotRequested();
+                    break;
+                case "clipboard":
+                    LauncherService.showMode("clipboard");
+                    break;
+                case "wallpaper":
+                    SettingsService.open("wallpaper");
+                    break;
+                case "theme":
+                    SettingsService.open("theme");
+                    break;
+                case "keybinds":
+                    SettingsService.open("keybinds");
+                    break;
+                case "lock":
+                    LockService.lock();
+                    break;
+                case "settings":
+                    SettingsService.open("");
+                    break;
+                }
+            }
+
             SpringAnimation {
                 id: openAnim
 
@@ -184,16 +218,22 @@ Scope {
                 width: panelWindow.panelWidth
                 height: panelWindow.panelHeight
                 radius: 32
-                color: Qt.alpha(Config.surface0Color, 0.90)
-                border.width: 1
-                border.color: Qt.alpha(Config.textColor, 0.12)
                 opacity: Math.min(1, panelWindow.progress * 1.15)
                 scale: 0.97 + 0.03 * Math.min(1, panelWindow.progress)
                 transformOrigin: Item.Center
-
-                PanelShadow {
-                    anchors.fill: parent
-                    radius: panel.radius
+                gradient: Gradient {
+                    GradientStop {
+                        position: 0
+                        color: Qt.alpha(Config.surface0Color, 0.92)
+                    }
+                    GradientStop {
+                        position: 0.86
+                        color: Qt.alpha(Config.surface0Color, 0.92)
+                    }
+                    GradientStop {
+                        position: 1
+                        color: "transparent"
+                    }
                 }
 
                 // A soft accent wash at the top, like the M3E elevation tint
@@ -220,6 +260,31 @@ Scope {
                     anchors.fill: parent
                 }
 
+                Rectangle {
+                    id: contentFadeMask
+
+                    x: flick.x
+                    y: flick.y
+                    width: flick.width
+                    height: flick.height
+                    visible: false
+                    layer.enabled: true
+                    gradient: Gradient {
+                        GradientStop {
+                            position: 0
+                            color: "white"
+                        }
+                        GradientStop {
+                            position: 0.86
+                            color: "white"
+                        }
+                        GradientStop {
+                            position: 1
+                            color: "transparent"
+                        }
+                    }
+                }
+
                 Flickable {
                     id: flick
 
@@ -231,6 +296,13 @@ Scope {
                     contentHeight: content.implicitHeight
                     boundsBehavior: Flickable.StopAtBounds
                     clip: true
+                    layer.enabled: true
+                    layer.effect: MultiEffect {
+                        maskEnabled: true
+                        maskSource: contentFadeMask
+                        maskThresholdMin: 0
+                        maskSpreadAtMin: 1
+                    }
                     ScrollBar.vertical: QsScrollBar {
                         autoHide: true
                     }
@@ -354,6 +426,59 @@ Scope {
                             }
                         }
 
+                        // The same quick actions as the Quick Settings menu
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Layout.topMargin: 2
+                            spacing: Config.padding
+
+                            Repeater {
+                                model: [
+                                    {
+                                        icon: "󰹑",
+                                        action: "screenshot"
+                                    },
+                                    {
+                                        icon: "󰅌",
+                                        action: "clipboard"
+                                    },
+                                    {
+                                        icon: "󰸉",
+                                        action: "wallpaper"
+                                    },
+                                    {
+                                        icon: "󰏘",
+                                        action: "theme"
+                                    },
+                                    {
+                                        icon: "󰌌",
+                                        action: "keybinds"
+                                    },
+                                    {
+                                        icon: "󰌾",
+                                        action: "lock"
+                                    },
+                                    {
+                                        icon: "󰒓",
+                                        action: "settings"
+                                    }
+                                ]
+
+                                ActionButton {
+                                    required property var modelData
+
+                                    Layout.fillWidth: true
+                                    icon: modelData.icon
+                                    size: 30
+                                    baseColor: Qt.alpha(Config.surface1Color, 0.45)
+                                    hoverColor: Qt.alpha(Config.accentColor, 0.18)
+                                    textColor: Config.subtextColor
+                                    hoverTextColor: Config.accentColor
+                                    onClicked: panelWindow.runShortcut(modelData.action)
+                                }
+                            }
+                        }
+
                         // Big clock and weather, the M3E display type
                         RowLayout {
                             Layout.fillWidth: true
@@ -449,6 +574,125 @@ Scope {
 
                                 ToggleTile {
                                     id: toggleTile
+                                }
+                            }
+                        }
+
+                        // ================= AUDIO =================
+                        SectionTitle {
+                            text: I18n.tr("Audio")
+                        }
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            implicitHeight: audioColumn.implicitHeight + Config.padding * 4
+                            radius: 24
+                            color: Qt.alpha(Config.surface1Color, 0.45)
+
+                            ColumnLayout {
+                                id: audioColumn
+
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.top: parent.top
+                                anchors.margins: Config.padding * 2
+                                spacing: Config.spacing
+
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    spacing: Config.padding + 2
+
+                                    Text {
+                                        text: AudioService.systemIcon
+                                        font.family: Config.font
+                                        font.pixelSize: Config.fontSizeIconSmall
+                                        color: Config.accentColor
+                                    }
+
+                                    ColumnLayout {
+                                        Layout.fillWidth: true
+                                        spacing: 0
+
+                                        Text {
+                                            Layout.fillWidth: true
+                                            text: I18n.tr("Output")
+                                            font.family: Config.font
+                                            font.pixelSize: Config.fontSizeSmall
+                                            font.bold: true
+                                            color: Config.textColor
+                                        }
+
+                                        Text {
+                                            Layout.fillWidth: true
+                                            text: AudioService.deviceName(AudioService.sink)
+                                            font.family: Config.font
+                                            font.pixelSize: Config.fontSizeSmall - 2
+                                            color: Config.subtextColor
+                                            elide: Text.ElideRight
+                                        }
+                                    }
+
+                                    ActionButton {
+                                        icon: "›"
+                                        size: 28
+                                        baseColor: Qt.alpha(Config.surface1Color, 0.55)
+                                        hoverColor: Qt.alpha(Config.accentColor, 0.18)
+                                        onClicked: panelWindow.openQuickSettings("sound")
+                                    }
+                                }
+
+                                QsSlider {
+                                    Layout.fillWidth: true
+                                    icon: AudioService.systemIcon
+                                    value: AudioService.volume
+                                    to: AudioService.maxVolume
+                                    stepSize: AudioService.volumeStep
+                                    fillColor: AudioService.muted ? Config.surface3Color : Config.accentColor
+                                    wheelEnabled: false
+                                    onMoved: val => AudioService.setVolume(val)
+                                    onIconClicked: AudioService.toggleMute()
+                                }
+
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    visible: AudioService.sourceReady
+                                    spacing: Config.padding + 2
+                                    Layout.topMargin: Config.padding
+
+                                    Text {
+                                        text: AudioService.sourceIcon
+                                        font.family: Config.font
+                                        font.pixelSize: Config.fontSizeIconSmall
+                                        color: Config.accentColor
+                                    }
+
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: I18n.tr("Microphone")
+                                        font.family: Config.font
+                                        font.pixelSize: Config.fontSizeSmall
+                                        font.bold: true
+                                        color: Config.textColor
+                                    }
+
+                                    Text {
+                                        text: AudioService.deviceName(AudioService.source)
+                                        font.family: Config.font
+                                        font.pixelSize: Config.fontSizeSmall - 2
+                                        color: Config.subtextColor
+                                        elide: Text.ElideRight
+                                    }
+                                }
+
+                                QsSlider {
+                                    Layout.fillWidth: true
+                                    visible: AudioService.sourceReady
+                                    icon: AudioService.sourceIcon
+                                    value: AudioService.sourceVolume
+                                    fillColor: AudioService.sourceMuted ? Config.surface3Color : Config.accentColor
+                                    wheelEnabled: false
+                                    onMoved: val => AudioService.setSourceVolume(val)
+                                    onIconClicked: AudioService.toggleSourceMute()
                                 }
                             }
                         }
@@ -797,6 +1041,11 @@ Scope {
                                     }
                                 }
                             }
+                        }
+
+                        Item {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: Config.fontSizeIconLarge * 5
                         }
                     }
                 }

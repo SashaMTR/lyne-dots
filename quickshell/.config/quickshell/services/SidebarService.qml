@@ -18,7 +18,7 @@ Singleton {
     // The built-in toggles the sidebar offers, in order. Unavailable ones
     // (no Bluetooth adapter, no battery...) are filtered out.
     readonly property var toggleIds: ["wifi", "bluetooth", "dnd", "nightLight", "gameMode", "caffeine"]
-    readonly property var availableToggleIds: root.toggleIds.filter(id => root.tile(id) !== null)
+    readonly property var availableToggleIds: QuickSettingsService.tiles.filter(t => t.tileId !== "sidebar").map(t => t.tileId)
 
     readonly property int width: Math.max(300, Math.min(600, Config.sidebarWidth))
     readonly property string side: {
