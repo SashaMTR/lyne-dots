@@ -11,7 +11,7 @@ import qs.config
 Singleton {
     id: root
 
-    readonly property var styleIds: ["glass", "material", "pill", "outline", "accent", "minimal", "transparent", "sharp", "ios", "ios-glass"]
+    readonly property var styleIds: ["glass", "material", "pill", "outline", "accent", "minimal", "transparent", "sharp", "ios", "ios-glass", "expressive"]
     readonly property var clockLayoutIds: ["compact", "hero", "ios", "android", "analog", "flip", "orb", "outline"]
     readonly property var current: root.data(Config.desktopWidgetStyle)
     // Card fill and border are both invisible in this style.
@@ -92,6 +92,16 @@ Singleton {
                 borderColor: Qt.alpha("#ffffff", 0.16),
                 radius: 30,
                 accent: "#5e5ce6"
+            };
+        case "expressive":
+            // Material 3 Expressive: tonal surface, a visible accent rim and
+            // the largest radius of the set.
+            return {
+                background: Qt.alpha(Config.surface1Color, 0.82),
+                borderWidth: 1,
+                borderColor: Qt.alpha(Config.accentColor, 0.28),
+                radius: Math.round(Config.fontSizeIconLarge * 1.15),
+                accent: Config.accentColor
             };
         default:
             return {

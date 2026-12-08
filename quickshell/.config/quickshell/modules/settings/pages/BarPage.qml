@@ -668,6 +668,33 @@ ColumnLayout {
             enabled: Config.desktopWidgets
             path: "desktopWidgets.media"
         }
+        ToggleRow {
+            label: I18n.tr("System")
+            description: I18n.tr("CPU, memory, GPU and network on the desktop")
+            enabled: Config.desktopWidgets
+            path: "desktopWidgets.system"
+        }
+
+        ToggleRow {
+            label: I18n.tr("Agenda")
+            description: I18n.tr("Upcoming reminders and open tasks")
+            enabled: Config.desktopWidgets
+            path: "desktopWidgets.agenda"
+        }
+
+        ToggleRow {
+            label: I18n.tr("Notes")
+            description: I18n.tr("The newest notes, edited in Settings › Notes")
+            enabled: Config.desktopWidgets
+            path: "desktopWidgets.notes"
+        }
+
+        ToggleRow {
+            label: I18n.tr("Quick controls")
+            description: I18n.tr("Wi-Fi, Bluetooth, Do Not Disturb and night light")
+            enabled: Config.desktopWidgets
+            path: "desktopWidgets.toggles"
+        }
 
         TemplatePicker {
             label: I18n.tr("Widget theme")
@@ -715,6 +742,10 @@ ColumnLayout {
                 {
                     label: I18n.tr("iOS Glass"),
                     value: "ios-glass"
+                },
+                {
+                    label: I18n.tr("Expressive"),
+                    value: "expressive"
                 }
             ]
             preview: Component {

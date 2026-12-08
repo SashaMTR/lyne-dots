@@ -30,7 +30,7 @@ Item {
     Loader {
         id: loader
 
-        sourceComponent: root.widgetKey === "clock" ? clockComponent : root.widgetKey === "info" ? infoComponent : root.widgetKey === "media" ? mediaComponent : root.widgetKey.startsWith("app:") ? appComponent : null
+        sourceComponent: root.widgetKey === "clock" ? clockComponent : root.widgetKey === "info" ? infoComponent : root.widgetKey === "media" ? mediaComponent : root.widgetKey === "system" ? systemComponent : root.widgetKey === "agenda" ? agendaComponent : root.widgetKey === "notes" ? notesComponent : root.widgetKey === "toggles" ? togglesComponent : root.widgetKey.startsWith("app:") ? appComponent : null
     }
 
     Component {
@@ -46,6 +46,26 @@ Item {
     Component {
         id: mediaComponent
         DesktopMediaCard {}
+    }
+
+    Component {
+        id: systemComponent
+        DesktopSystemCard {}
+    }
+
+    Component {
+        id: agendaComponent
+        DesktopAgendaCard {}
+    }
+
+    Component {
+        id: notesComponent
+        DesktopNotesCard {}
+    }
+
+    Component {
+        id: togglesComponent
+        DesktopTogglesCard {}
     }
 
     Component {

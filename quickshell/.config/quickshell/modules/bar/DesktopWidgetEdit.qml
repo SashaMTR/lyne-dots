@@ -27,6 +27,22 @@ Scope {
             {
                 key: "media",
                 on: Config.desktopWidgetMedia && MprisService.hasPlayer
+            },
+            {
+                key: "system",
+                on: Config.desktopWidgetSystem
+            },
+            {
+                key: "agenda",
+                on: Config.desktopWidgetAgenda
+            },
+            {
+                key: "notes",
+                on: Config.desktopWidgetNotes
+            },
+            {
+                key: "toggles",
+                on: Config.desktopWidgetToggles
             }
         ];
         for (const desktop of DesktopWidgetsService.appWidgets)
@@ -55,6 +71,8 @@ Scope {
             return I18n.tr("iOS");
         case "ios-glass":
             return I18n.tr("iOS Glass");
+        case "expressive":
+            return I18n.tr("Expressive");
         case "transparent":
             return I18n.tr("Transparent");
         default:
@@ -89,6 +107,14 @@ Scope {
             return I18n.tr("Weather & tasks");
         case "media":
             return I18n.tr("Now playing");
+        case "system":
+            return I18n.tr("System");
+        case "agenda":
+            return I18n.tr("Agenda");
+        case "notes":
+            return I18n.tr("Notes");
+        case "toggles":
+            return I18n.tr("Quick controls");
         default:
             return I18n.tr("Clock");
         }
@@ -100,6 +126,14 @@ Scope {
             return Config.desktopWidgetInfo;
         case "media":
             return Config.desktopWidgetMedia;
+        case "system":
+            return Config.desktopWidgetSystem;
+        case "agenda":
+            return Config.desktopWidgetAgenda;
+        case "notes":
+            return Config.desktopWidgetNotes;
+        case "toggles":
+            return Config.desktopWidgetToggles;
         default:
             return Config.desktopWidgetClock;
         }
@@ -586,7 +620,7 @@ Scope {
                         spacing: Config.spacing
 
                         Repeater {
-                            model: ["clock", "info", "media"]
+                            model: ["clock", "info", "media", "system", "agenda", "notes", "toggles"]
 
                             Rectangle {
                                 id: builtinRow

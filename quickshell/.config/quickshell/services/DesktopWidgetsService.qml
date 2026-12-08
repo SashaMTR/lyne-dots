@@ -33,6 +33,22 @@ Singleton {
             media: {
                 x: 0.02,
                 y: 0.72
+            },
+            system: {
+                x: 0.72,
+                y: 0.38
+            },
+            agenda: {
+                x: 0.38,
+                y: 0.10
+            },
+            notes: {
+                x: 0.38,
+                y: 0.48
+            },
+            toggles: {
+                x: 0.72,
+                y: 0.65
             }
         })
 
@@ -120,7 +136,11 @@ Singleton {
     readonly property var defaultScales: ({
             clock: 1,
             info: 1,
-            media: 1
+            media: 1,
+            system: 1,
+            agenda: 1,
+            notes: 1,
+            toggles: 1
         })
 
     readonly property var scales: {
@@ -174,7 +194,7 @@ Singleton {
     // Built-in desktop cards (clock, weather/tasks, now playing). Removing
     // one hides it; it stays listed in the manager so it can be added back.
     function setBuiltinWidget(key: string, enabled: bool): void {
-        if (key !== "clock" && key !== "info" && key !== "media")
+        if (key !== "clock" && key !== "info" && key !== "media" && key !== "system" && key !== "agenda" && key !== "notes" && key !== "toggles")
             return;
         StateService.set("desktopWidgets." + key, enabled);
     }

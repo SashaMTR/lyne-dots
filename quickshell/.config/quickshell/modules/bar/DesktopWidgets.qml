@@ -25,6 +25,22 @@ Scope {
             {
                 key: "media",
                 on: Config.desktopWidgetMedia && MprisService.hasPlayer
+            },
+            {
+                key: "system",
+                on: Config.desktopWidgetSystem
+            },
+            {
+                key: "agenda",
+                on: Config.desktopWidgetAgenda
+            },
+            {
+                key: "notes",
+                on: Config.desktopWidgetNotes
+            },
+            {
+                key: "toggles",
+                on: Config.desktopWidgetToggles
             }
         ];
         for (const desktop of DesktopWidgetsService.appWidgets)
