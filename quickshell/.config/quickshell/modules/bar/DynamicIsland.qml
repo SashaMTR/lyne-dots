@@ -27,6 +27,9 @@ BarButton {
 
     active: expanded
     contentItem: content
+    // A little more room than the other bar buttons: the clock and its date
+    // sit in a pill of their own, and the rounded ends were clipping them.
+    implicitWidth: (contentItem?.implicitWidth ?? 0) + Config.padding * 4
     onClicked: {
         notificationPulse = false;
         expanded = !expanded;
@@ -87,6 +90,7 @@ BarButton {
 
     RowLayout {
         id: content
+        anchors.centerIn: parent
         spacing: Config.padding
 
         Text {

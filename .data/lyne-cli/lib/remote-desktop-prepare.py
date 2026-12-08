@@ -18,7 +18,6 @@ OLD = "// Lyne: physical AZERTY mapping"
 BLOCK = r'''// LYNE_FR_START
 // Lyne: physical AZERTY mapping, enabled by ?layout=fr
 const LYNE_LAYOUT = new URLSearchParams(window.location.search).get("layout") || "";
-const LYNE_CAPS_SUPER = new URLSearchParams(window.location.search).get("caps") === "super";
 const LYNE_FR_LAYOUT = {
     Backquote: ["²", "²"],
     Digit1: ["&", "1"], Digit2: ["é", "2"], Digit3: ["\"", "3"],
@@ -32,7 +31,6 @@ const LYNE_FR_LAYOUT = {
     BracketLeft: ["^", "¨"], BracketRight: ["$", "£"]
 };
 function lyneFrenchKeysym(evt) {
-    if (LYNE_CAPS_SUPER && evt.code === "CapsLock") return KeyTable.XK_Super_L;
     if (evt.ctrlKey || evt.altKey || evt.metaKey) return null;
     const pair = LYNE_FR_LAYOUT[evt.code];
     if (!pair) return null;
