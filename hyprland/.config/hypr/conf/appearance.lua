@@ -127,6 +127,17 @@ function lyne_set_blur_ignore_alpha(ignore_alpha)
         ignore_alpha = ignore_alpha,
         no_anim      = true,
     })
+
+    -- The sidebar floats over windows: blur what is behind it, not the
+    -- wallpaper (no xray)
+    hl.layer_rule({
+        name  = "sidebar",
+        match = { namespace = "qs_sidebar" },
+
+        blur         = true,
+        ignore_alpha = ignore_alpha,
+        no_anim      = true,
+    })
 end
 
 lyne_set_blur_ignore_alpha(0.45)

@@ -367,6 +367,11 @@
         "autoHide": true,
         "magnify": true
     },
+    "sidebar": {
+        "enabled": true,
+        "side": "auto",
+        "width": 400
+    },
     "desktopWidgets": {
         "enabled": false,
         "clock": true,

@@ -287,6 +287,17 @@ Singleton {
             }
         },
         Tile {
+            tileId: "sidebar"
+            label: I18n.tr("Sidebar")
+            icon: "▤"
+            status: SidebarService.open ? I18n.tr("Open") : I18n.tr("Closed")
+            active: SidebarService.open
+            toggle: () => {
+                root.close();
+                SidebarService.toggle();
+            }
+        },
+        Tile {
             tileId: "mic"
             label: I18n.tr("Microphone")
             icon: AudioService.sourceIcon

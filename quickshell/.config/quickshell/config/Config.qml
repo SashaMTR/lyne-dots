@@ -185,6 +185,11 @@ Singleton {
     // The bell in the bar's right side, opening the notification history
     readonly property bool barShowNotifications: getState("bar.showNotifications", true)
     readonly property bool barShowTiling: getState("bar.showTiling", true)
+
+    // Full-height sidebar overlay (SUPER+CTRL+S or Quick Settings)
+    readonly property bool sidebarEnabled: getState("sidebar.enabled", true)
+    readonly property string sidebarSide: getState("sidebar.side", "auto")
+    readonly property int sidebarWidth: getState("sidebar.width", 400)
     // Order of the right-side widgets; drag them on the bar to rearrange.
     // Keys added by a later version are appended once.
     readonly property var barRightOrderDefault: ["tray", "health", "focus", "recorder", "quickSettings", "notifications", "tiling"]

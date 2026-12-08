@@ -214,6 +214,7 @@ bind("power-menu",        "Shell", "Power menu",        mainMod .. " + End",    
 bind("lock-screen",       "Shell", "Lock screen",       mainMod .. " + Escape",    hl.dsp.global("quickshell:lock_screen"))
 bind("wallpapers",        "Shell", "Wallpaper picker",  mainMod .. " + B",         hl.dsp.global("quickshell:wallpaper_picker"))
 bind("settings",          "Shell", "Settings",          mainMod .. " + I",         hl.dsp.global("quickshell:settings"))
+bind("sidebar",           "Shell", "Sidebar",           mainMod .. " + CTRL + S",  hl.dsp.global("quickshell:sidebar"))
 bind("keybinds",          "Shell", "Keybinds",          "",                        hl.dsp.global("quickshell:keybinds_help"))
 -- Dashboard: no keys by default (set them in Settings › Keybinds)
 bind("dashboard",          "Shell", "Dashboard",            "", hl.dsp.global("quickshell:dashboard"))

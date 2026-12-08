@@ -7,6 +7,7 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.services
 import "./modules/bar/"
+import "./modules/sidebar/"
 import "./modules/power/"
 import "./modules/lock/"
 import "./modules/screenshot/"
@@ -230,6 +231,9 @@ ShellRoot {
 
         AmbientMode {}
     }
+
+    // Full-height sidebar overlay (SUPER+CTRL+S)
+    Sidebar {}
 
     // Optional click-through widgets on the wallpaper
     DesktopWidgets {}
@@ -498,6 +502,14 @@ ShellRoot {
     }
 
     // Shortcut: Settings
+    // Shortcut: Sidebar overlay
+    GlobalShortcut {
+        name: "sidebar"
+        description: "Sidebar" // i18n-ignore
+
+        onPressed: SidebarService.toggle()
+    }
+
     GlobalShortcut {
         name: "settings"
         description: "Settings" // i18n-ignore

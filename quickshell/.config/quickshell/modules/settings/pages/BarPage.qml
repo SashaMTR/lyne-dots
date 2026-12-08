@@ -895,6 +895,47 @@ ColumnLayout {
     }
 
     SettingsGroup {
+        title: I18n.tr("Sidebar")
+
+        ToggleRow {
+            label: I18n.tr("Sidebar overlay")
+            description: I18n.tr("A full-height panel with quick controls, media, system stats and notifications")
+            path: "sidebar.enabled"
+        }
+
+        SelectRow {
+            label: I18n.tr("Side")
+            description: I18n.tr("Edge the sidebar slides from")
+            path: "sidebar.side"
+            enabled: Config.sidebarEnabled
+            options: [
+                {
+                    label: I18n.tr("Auto"),
+                    value: "auto"
+                },
+                {
+                    label: I18n.tr("Left"),
+                    value: "left"
+                },
+                {
+                    label: I18n.tr("Right"),
+                    value: "right"
+                }
+            ]
+        }
+
+        SliderRow {
+            label: I18n.tr("Width")
+            description: I18n.tr("How wide the sidebar opens")
+            path: "sidebar.width"
+            enabled: Config.sidebarEnabled
+            from: 320
+            to: 520
+            format: v => v + "px"
+        }
+    }
+
+    SettingsGroup {
         title: I18n.tr("Effects")
 
         ToggleRow {
