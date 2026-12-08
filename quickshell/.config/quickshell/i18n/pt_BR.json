@@ -1273,6 +1273,7 @@
     "Copy link": "Copiar link",
     "Please wait…": "Aguarde…",
     "Start": "Iniciar",
+    "On Android, the noVNC page has a key bar with Caps Lock, Super and Alt+Tab. Tap a modifier once to hold it, twice to release.": "No Android, a página noVNC tem uma barra de teclas com Caps Lock, Super e Alt+Tab. Toque uma vez em um modificador para mantê-lo pressionado e duas vezes para soltá-lo.",
     "QR unavailable": "QR indisponível",
     "The link opens an SSH session with the address filled in. Termius, JuiceSSH and Blink accept ssh:// links; otherwise type the command above.": "O link abre uma sessão SSH com o endereço preenchido. Termius, JuiceSSH e Blink aceitam links ssh://; caso contrário, digite o comando acima.",
     "Authorize a device": "Autorizar um dispositivo",

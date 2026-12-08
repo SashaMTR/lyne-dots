@@ -169,6 +169,15 @@ ColumnLayout {
         }
     }
 
+    Text {
+        Layout.fillWidth: true
+        text: I18n.tr("On Android, the noVNC page has a key bar with Caps Lock, Super and Alt+Tab. Tap a modifier once to hold it, twice to release.")
+        wrapMode: Text.WordWrap
+        font.family: Config.font
+        font.pixelSize: Config.fontSizeSmall
+        color: Config.subtextColor
+    }
+
     Card {
         Layout.fillWidth: true
 
