@@ -83,7 +83,7 @@ Singleton {
         StateService.set("desktopWidgets.appWidgets", next);
         const key = appKey(desktopId);
         const saved = Object.assign({}, StateService.get("desktopWidgets.positions", {}));
-        saved[key] = appDefaultPosition(appWidgets.length);
+        saved[key] = appDefaultPosition(next.length - 1);
         StateService.set("desktopWidgets.positions", saved);
     }
 
