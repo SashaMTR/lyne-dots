@@ -211,6 +211,10 @@ Singleton {
         visible = true;
         selectCurrent();
         _centerOnLoad = true;
+        // Characters are cut out once per wallpaper, in the background: the
+        // first apply then finds the outline ready instead of waiting.
+        if (!warmProc.running)
+            warmProc.running = true;
     }
 
     function hide() {
@@ -342,6 +346,15 @@ Singleton {
                 }
             }
         }
+    }
+
+    // One outline pass over the library; the script's own lock makes a
+    // second picker open a no-op while this one runs.
+    Process {
+        id: warmProc
+
+        // Low priority: the cut-out is a background nicety, the picker is not.
+        command: ["nice", "-n", "15", WallpaperService.wallfxScript, "warm", WallpaperService.wallpaperDir]
     }
 
     Process {

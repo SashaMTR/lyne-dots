@@ -110,11 +110,17 @@ Singleton {
     property var _thumbQueue: []
 
     readonly property string _setScript: Qt.resolvedUrl("../scripts/wallpaper-set.sh").toString().replace("file://", "")
+    readonly property string _fxScript: Qt.resolvedUrl("../scripts/wallpaper-fx.sh").toString().replace("file://", "")
+    // The picker warms the character outlines with it in the background
+    readonly property string wallfxScript: Qt.resolvedUrl("../scripts/wallfx").toString().replace("file://", "")
     // Transition of every wallpaper change (Settings › Wallpaper): none, fade,
     // grow, wipe, wave or random, and fast, normal or slow. Its rows store
     // them in the state and set these
     property string transition: getState("wallpaper.transition", "fade")
     property string transitionSpeed: getState("wallpaper.transitionSpeed", "normal")
+    // Shader transitions (outline / pixel colonies) for image wallpapers.
+    // Videos and the fallback keep awww's transition.
+    readonly property bool fxEnabled: getState("wallpaper.fx", true)
 
     // Pause rules of a video wallpaper (Settings › Wallpaper › Animated
     // wallpapers): every screen covered by a fullscreen window, the session
@@ -485,6 +491,13 @@ Singleton {
     function setWallpaper(path: string, keepDayNight = false) {
         if (!keepDayNight)
             setState("wallpaper.dayNight.enabled", false);
+        // Image-to-image changes get the shell shader. The script falls back to
+        // awww on its own when the effect cannot run, and updates the state
+        // through the usual setWallpaperProc completion.
+        if (fxEnabled && transition !== "none" && !isVideo(path) && !isVideo(currentWallpaper) && path !== currentWallpaper) {
+            setWallpaperProc.run([_fxScript, path, transition, transitionSpeed], path);
+            return;
+        }
         setWallpaperProc.run([_setScript, path, transition, transitionSpeed], path);
     }
 

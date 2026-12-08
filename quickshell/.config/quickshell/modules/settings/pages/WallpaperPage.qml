@@ -507,9 +507,15 @@ ColumnLayout {
     SettingsGroup {
         title: I18n.tr("Transition")
 
+        ToggleRow {
+            label: I18n.tr("Animated reveal")
+            description: I18n.tr("Outline or pixel colonies drawn by the shell; image wallpapers only")
+            path: "wallpaper.fx"
+        }
+
         SelectRow {
             label: I18n.tr("Effect")
-            description: I18n.tr("How a new wallpaper replaces the one on screen, also when switching theme and at login")
+            description: I18n.tr("Fallback for videos, and for image wallpapers when the reveal is off")
             path: "wallpaper.transition"
             segmentWidth: Config.fontSizeNormal * 4.5
             value: WallpaperService.transition
@@ -546,7 +552,7 @@ ColumnLayout {
         SelectRow {
             visible: WallpaperService.transition !== "none"
             label: I18n.tr("Speed")
-            description: I18n.tr("How long the transition takes")
+            description: I18n.tr("How long the reveal or fallback transition takes")
             path: "wallpaper.transitionSpeed"
             value: WallpaperService.transitionSpeed
             options: [

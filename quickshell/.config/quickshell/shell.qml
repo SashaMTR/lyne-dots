@@ -235,6 +235,9 @@ ShellRoot {
     // Full-height sidebar overlay (SUPER+CTRL+S)
     Sidebar {}
 
+    // Shader wallpaper transitions (above awww, below the desktop widgets)
+    WallpaperFx {}
+
     // Optional click-through widgets on the wallpaper
     DesktopWidgets {}
 
