@@ -701,6 +701,10 @@ ColumnLayout {
                     value: "minimal"
                 },
                 {
+                    label: I18n.tr("Transparent"),
+                    value: "transparent"
+                },
+                {
                     label: I18n.tr("Sharp"),
                     value: "sharp"
                 },

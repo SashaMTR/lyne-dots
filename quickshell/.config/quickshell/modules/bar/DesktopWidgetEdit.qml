@@ -55,6 +55,8 @@ Scope {
             return I18n.tr("iOS");
         case "ios-glass":
             return I18n.tr("iOS Glass");
+        case "transparent":
+            return I18n.tr("Transparent");
         default:
             return I18n.tr("Glass");
         }
@@ -78,6 +80,28 @@ Scope {
             return I18n.tr("Outline");
         default:
             return I18n.tr("Compact");
+        }
+    }
+
+    function builtinLabel(value): string {
+        switch (value) {
+        case "info":
+            return I18n.tr("Weather & tasks");
+        case "media":
+            return I18n.tr("Now playing");
+        default:
+            return I18n.tr("Clock");
+        }
+    }
+
+    function builtinEnabled(value): bool {
+        switch (value) {
+        case "info":
+            return Config.desktopWidgetInfo;
+        case "media":
+            return Config.desktopWidgetMedia;
+        default:
+            return Config.desktopWidgetClock;
         }
     }
 
@@ -121,7 +145,11 @@ Scope {
                 focus: true
 
                 Keys.onEscapePressed: {
-                    if (DesktopWidgetsService.stylePickerScreen !== "")
+                    if (widgetAppPicker.visible)
+                        widgetAppPicker.close();
+                    else if (DesktopWidgetsService.widgetManagerScreen !== "")
+                        DesktopWidgetsService.closeWidgetManager();
+                    else if (DesktopWidgetsService.stylePickerScreen !== "")
                         DesktopWidgetsService.closeStylePicker();
                     else
                         DesktopWidgetsService.edit = false;
@@ -272,13 +300,23 @@ Scope {
                 color: Qt.rgba(1, 1, 1, 0.75)
             }
 
-            ActionButton {
+            Row {
                 anchors.top: parent.top
                 anchors.left: parent.left
                 anchors.margins: Config.spacing * 2
-                icon: "Aa"
-                text: I18n.tr("Style")
-                onClicked: DesktopWidgetsService.openStylePicker(edit.screen.name)
+                spacing: Config.spacing
+
+                ActionButton {
+                    icon: "Aa"
+                    text: I18n.tr("Style")
+                    onClicked: DesktopWidgetsService.openStylePicker(edit.screen.name)
+                }
+
+                ActionButton {
+                    icon: "+"
+                    text: I18n.tr("Widgets")
+                    onClicked: DesktopWidgetsService.openWidgetManager(edit.screen.name)
+                }
             }
 
             ActionButton {
@@ -322,6 +360,12 @@ Scope {
                             font.pixelSize: Config.fontSizeLarge
                             font.bold: true
                             color: Config.textColor
+                        }
+
+                        ActionButton {
+                            icon: "+"
+                            text: I18n.tr("Widgets")
+                            onClicked: DesktopWidgetsService.openWidgetManager(edit.screen.name, DesktopWidgetsService.stylePickerFromDesktop)
                         }
 
                         ActionButton {
@@ -486,6 +530,275 @@ Scope {
                     }
                 }
             }
+
+            Rectangle {
+                id: widgetsModal
+
+                anchors.fill: parent
+                z: 1000
+                visible: DesktopWidgetsService.widgetManagerScreen === (edit.screen.name)
+                color: Qt.rgba(0, 0, 0, 0.58)
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: DesktopWidgetsService.closeWidgetManager()
+                }
+
+                Card {
+                    anchors.centerIn: parent
+                    width: Math.min(parent.width - Config.spacing * 8, Config.fontSizeNormal * 42)
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: Config.spacing
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: I18n.tr("Widgets")
+                            font.family: Config.font
+                            font.pixelSize: Config.fontSizeLarge
+                            font.bold: true
+                            color: Config.textColor
+                        }
+
+                        ActionButton {
+                            icon: "✓"
+                            text: I18n.tr("Done")
+                            baseColor: Config.accentColor
+                            hoverColor: Qt.lighter(Config.accentColor, 1.1)
+                            textColor: Config.textReverseColor
+                            hoverTextColor: Config.textReverseColor
+                            onClicked: DesktopWidgetsService.closeWidgetManager()
+                        }
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: I18n.tr("Show, hide or remove the cards on your desktop.")
+                        wrapMode: Text.WordWrap
+                        font.family: Config.font
+                        font.pixelSize: Config.fontSizeSmall
+                        color: Config.subtextColor
+                    }
+
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: Config.spacing
+
+                        Repeater {
+                            model: ["clock", "info", "media"]
+
+                            Rectangle {
+                                id: builtinRow
+
+                                required property string modelData
+
+                                readonly property bool on: root.builtinEnabled(builtinRow.modelData)
+
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: Config.fontSizeNormal * 2.8
+                                radius: Config.radius
+                                color: builtinMouse.containsMouse ? Config.surface1Color : "transparent"
+
+                                RowLayout {
+                                    anchors.fill: parent
+                                    anchors.leftMargin: Config.padding * 2
+                                    anchors.rightMargin: Config.padding * 2
+                                    spacing: Config.spacing
+
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: root.builtinLabel(builtinRow.modelData)
+                                        font.family: Config.font
+                                        font.pixelSize: Config.fontSizeNormal
+                                        color: builtinRow.on ? Config.textColor : Config.subtextColor
+                                    }
+
+                                    Rectangle {
+                                        Layout.preferredWidth: Config.fontSizeNormal * 2.2
+                                        Layout.preferredHeight: Config.fontSizeNormal * 1.2
+                                        radius: height / 2
+                                        color: builtinRow.on ? Config.accentColor : Config.surface2Color
+
+                                        Rectangle {
+                                            width: parent.height - 4
+                                            height: width
+                                            radius: width / 2
+                                            y: 2
+                                            x: builtinRow.on ? parent.width - width - 2 : 2
+                                            color: Config.textReverseColor
+
+                                            Behavior on x {
+                                                NumberAnimation {
+                                                    duration: Config.animDurationShort
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                MouseArea {
+                                    id: builtinMouse
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: DesktopWidgetsService.setBuiltinWidget(builtinRow.modelData, !builtinRow.on)
+                                }
+                            }
+                        }
+
+                        Repeater {
+                            model: DesktopWidgetsService.appWidgets
+
+                            Rectangle {
+                                id: managerAppRow
+
+                                required property string modelData
+
+                                readonly property var entry: DesktopEntries.applications.values.find(e => e.id === managerAppRow.modelData) ?? null
+
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: Config.fontSizeNormal * 2.8
+                                radius: Config.radius
+                                color: "transparent"
+
+                                RowLayout {
+                                    anchors.fill: parent
+                                    anchors.leftMargin: Config.padding * 2
+                                    anchors.rightMargin: Config.padding * 2
+                                    spacing: Config.spacing
+
+                                    Rectangle {
+                                        Layout.preferredWidth: Config.fontSizeIconSmall * 1.8
+                                        Layout.preferredHeight: Layout.preferredWidth
+                                        radius: Math.min(Config.radius, height / 2)
+                                        color: Qt.alpha(Config.textColor, 0.08)
+
+                                        Image {
+                                            anchors.fill: parent
+                                            anchors.margins: Config.padding / 2
+                                            source: IconService.url(managerAppRow.entry?.icon || "application-x-executable", "application-x-executable")
+                                            sourceSize: Qt.size(width * 2, height * 2)
+                                            fillMode: Image.PreserveAspectFit
+                                            asynchronous: true
+                                        }
+                                    }
+
+                                    ColumnLayout {
+                                        Layout.fillWidth: true
+                                        spacing: 0
+
+                                        Text {
+                                            Layout.fillWidth: true
+                                            text: managerAppRow.entry ? managerAppRow.entry.name : managerAppRow.modelData
+                                            elide: Text.ElideRight
+                                            font.family: Config.font
+                                            font.pixelSize: Config.fontSizeNormal
+                                            color: Config.textColor
+                                        }
+
+                                        Text {
+                                            Layout.fillWidth: true
+                                            text: managerAppRow.entry ? (managerAppRow.entry.comment || managerAppRow.entry.genericName || I18n.tr("Launch")) : I18n.tr("Not installed")
+                                            elide: Text.ElideRight
+                                            font.family: Config.font
+                                            font.pixelSize: Config.fontSizeSmall
+                                            color: Config.subtextColor
+                                        }
+                                    }
+
+                                    Rectangle {
+                                        Layout.preferredWidth: Config.fontSizeIconSmall * 2
+                                        Layout.preferredHeight: Layout.preferredWidth
+                                        radius: width / 2
+                                        color: appRowMouse.containsMouse && appRowMouse.mouseX > appRowMouse.width - Config.fontSizeNormal * 3 ? Qt.alpha(Config.errorColor, 0.24) : Qt.alpha(Config.errorColor, 0.14)
+
+                                        Text {
+                                            anchors.centerIn: parent
+                                            text: "✕"
+                                            font.family: Config.font
+                                            font.pixelSize: Config.fontSizeSmall
+                                            font.bold: true
+                                            color: Config.errorColor
+                                        }
+                                    }
+                                }
+
+                                MouseArea {
+                                    id: appRowMouse
+
+                                    x: 0
+                                    y: 0
+                                    width: parent.width
+                                    height: parent.height
+                                    z: 10
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: function(mouse) {
+                                        if (mouse.x > width - Config.fontSizeNormal * 3)
+                                            DesktopWidgetsService.removeAppWidget(managerAppRow.modelData);
+                                    }
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: Config.fontSizeNormal * 2.8
+                            radius: Config.radius
+                            color: addAppMouse.containsMouse ? Config.surface1Color : "transparent"
+
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.leftMargin: Config.padding * 2
+                                anchors.rightMargin: Config.padding * 2
+                                spacing: Config.spacing
+
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: I18n.tr("Add an app widget")
+                                    font.family: Config.font
+                                    font.pixelSize: Config.fontSizeNormal
+                                    color: Config.textColor
+                                }
+
+                                Text {
+                                    text: "+"
+                                    font.family: Config.font
+                                    font.pixelSize: Config.fontSizeLarge
+                                    font.bold: true
+                                    color: Config.accentColor
+                                }
+                            }
+
+                            MouseArea {
+                                id: addAppMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: widgetAppPicker.openWith("")
+                            }
+                        }
+
+                        Text {
+                            Layout.fillWidth: true
+                            visible: DesktopWidgetsService.appWidgets.length === 0
+                            text: I18n.tr("No app widgets yet.")
+                            wrapMode: Text.WordWrap
+                            font.family: Config.font
+                            font.pixelSize: Config.fontSizeSmall
+                            color: Config.subtextColor
+                        }
+                    }
+                }
+            }
+
+            AppPicker {
+                id: widgetAppPicker
+                title: I18n.tr("Add an app widget")
+                onPicked: entry => DesktopWidgetsService.addAppWidget(entry.id)
+            }
         }
     }
 }
+

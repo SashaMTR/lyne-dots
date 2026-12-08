@@ -38,7 +38,7 @@ Card {
             Layout.preferredWidth: Config.fontSizeIconLarge * 2.1
             Layout.preferredHeight: Layout.preferredWidth
             radius: Math.min(Config.radiusLarge, WidgetTheme.current.radius)
-            color: Qt.alpha(Config.textColor, 0.08)
+            color: WidgetTheme.transparent ? "transparent" : Qt.alpha(Config.textColor, 0.08)
 
             Image {
                 anchors.fill: parent

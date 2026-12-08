@@ -16,6 +16,10 @@ Singleton {
     // to it instead of staying in arrange mode)
     property string stylePickerScreen: ""
     property bool stylePickerFromDesktop: false
+    // Screen showing the widget manager (add/remove cards), and whether it
+    // was opened from a desktop long-press so closing returns to the desktop.
+    property string widgetManagerScreen: ""
+    property bool widgetManagerFromDesktop: false
 
     readonly property var defaultPositions: ({
             clock: {
@@ -152,6 +156,29 @@ Singleton {
         stylePickerFromDesktop = false;
     }
 
+    function openWidgetManager(screenName: string, fromDesktop = false): void {
+        stylePickerScreen = "";
+        stylePickerFromDesktop = false;
+        widgetManagerScreen = screenName;
+        widgetManagerFromDesktop = fromDesktop;
+        edit = true;
+    }
+
+    function closeWidgetManager(): void {
+        widgetManagerScreen = "";
+        if (widgetManagerFromDesktop)
+            edit = false;
+        widgetManagerFromDesktop = false;
+    }
+
+    // Built-in desktop cards (clock, weather/tasks, now playing). Removing
+    // one hides it; it stays listed in the manager so it can be added back.
+    function setBuiltinWidget(key: string, enabled: bool): void {
+        if (key !== "clock" && key !== "info" && key !== "media")
+            return;
+        StateService.set("desktopWidgets." + key, enabled);
+    }
+
     function style(value: string): void {
         StateService.set("desktopWidgets.style", value);
     }
@@ -191,6 +218,18 @@ Singleton {
 
         function closeStylePicker(): void {
             root.closeStylePicker();
+        }
+
+        function widgetManager(screenName: string): void {
+            root.openWidgetManager(screenName);
+        }
+
+        function closeWidgetManager(): void {
+            root.closeWidgetManager();
+        }
+
+        function setBuiltinWidget(key: string, enabled: bool): void {
+            root.setBuiltinWidget(key, enabled);
         }
 
         function move(key: string, x: real, y: real): void {

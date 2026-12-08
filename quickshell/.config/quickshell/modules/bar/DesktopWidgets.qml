@@ -70,6 +70,31 @@ Scope {
             readonly property real availW: Math.max(1, width - originX - Config.spacing * 2)
             readonly property real availH: Math.max(1, height - originY - Config.spacing * 2)
 
+            // Empty desktop long-press: open Arrange, which has the Style and
+            // Widgets buttons. The cards are later siblings, so they keep
+            // their own long-press for the style picker.
+            MouseArea {
+                width: desktop.width
+                height: desktop.height
+                acceptedButtons: Qt.LeftButton
+
+                onPressed: backgroundHold.restart()
+                onReleased: backgroundHold.stop()
+                onPressAndHold: {
+                    backgroundHold.stop();
+                    DesktopWidgetsService.edit = true;
+                }
+
+                Timer {
+                    id: backgroundHold
+
+                    interval: 600
+                    onTriggered: {
+                        DesktopWidgetsService.edit = true;
+                    }
+                }
+            }
+
             Repeater {
                 model: root.widgets
 
