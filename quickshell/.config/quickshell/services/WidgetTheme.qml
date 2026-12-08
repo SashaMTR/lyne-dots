@@ -12,6 +12,7 @@ Singleton {
     id: root
 
     readonly property var styleIds: ["glass", "material", "pill", "outline", "accent", "minimal", "sharp", "ios", "ios-glass"]
+    readonly property var clockLayoutIds: ["compact", "hero", "ios", "android", "analog", "flip", "orb", "outline"]
     readonly property var current: root.data(Config.desktopWidgetStyle)
 
     function data(value): var {

@@ -106,6 +106,10 @@ Singleton {
         StateService.set("desktopWidgets.style", value);
     }
 
+    function clockLayout(value: string): void {
+        StateService.set("desktopWidgets.clockLayout", value);
+    }
+
     function reset(): void {
         StateService.set("desktopWidgets.positions", defaultPositions);
         StateService.set("desktopWidgets.scales", defaultScales);
@@ -148,7 +152,7 @@ Singleton {
         }
 
         function clockLayout(value: string): void {
-            StateService.set("desktopWidgets.clockLayout", value);
+            root.clockLayout(value);
         }
 
         function clockFormat(value: string): void {

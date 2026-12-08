@@ -6,6 +6,7 @@ import Quickshell.Wayland
 import qs.config
 import qs.services
 import "../../components/"
+import "../settings/pages"
 
 // Top-layer editing pass for the desktop widgets. The normal click-through
 // layer hides while this is open, so the cards can be dragged, long-pressed
@@ -48,6 +49,27 @@ Scope {
             return I18n.tr("iOS Glass");
         default:
             return I18n.tr("Glass");
+        }
+    }
+
+    function clockLabel(value): string {
+        switch (value) {
+        case "hero":
+            return I18n.tr("Hero");
+        case "ios":
+            return I18n.tr("iOS");
+        case "android":
+            return I18n.tr("Android");
+        case "analog":
+            return I18n.tr("Analog");
+        case "flip":
+            return I18n.tr("Flip");
+        case "orb":
+            return I18n.tr("Orb");
+        case "outline":
+            return I18n.tr("Outline");
+        default:
+            return I18n.tr("Compact");
         }
     }
 
@@ -295,8 +317,12 @@ Scope {
                         }
 
                         ActionButton {
-                            icon: "✕"
-                            size: Config.fontSizeIconSmall * 1.8
+                            icon: "✓"
+                            text: I18n.tr("Done")
+                            baseColor: Config.accentColor
+                            hoverColor: Qt.lighter(Config.accentColor, 1.1)
+                            textColor: Config.textReverseColor
+                            hoverTextColor: Config.textReverseColor
                             onClicked: DesktopWidgetsService.closeStylePicker()
                         }
                     }
@@ -371,10 +397,81 @@ Scope {
                                 MouseArea {
                                     anchors.fill: parent
                                     cursorShape: Qt.PointingHandCursor
-                                    onClicked: {
-                                        DesktopWidgetsService.style(styleTile.modelData);
-                                        DesktopWidgetsService.closeStylePicker();
+                                    onClicked: DesktopWidgetsService.style(styleTile.modelData)
+                                }
+                            }
+                        }
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        Layout.topMargin: Config.spacing
+                        visible: Config.desktopWidgetClock
+                        text: I18n.tr("Clock shape")
+                        font.family: Config.font
+                        font.pixelSize: Config.fontSizeNormal
+                        font.bold: true
+                        color: Config.textColor
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        visible: Config.desktopWidgetClock
+                        text: I18n.tr("Only the clock widget. iOS is light and airy; Android is large and stacked.")
+                        wrapMode: Text.WordWrap
+                        font.family: Config.font
+                        font.pixelSize: Config.fontSizeSmall
+                        color: Config.subtextColor
+                    }
+
+                    GridLayout {
+                        Layout.fillWidth: true
+                        visible: Config.desktopWidgetClock
+                        columns: 3
+                        columnSpacing: Config.spacing
+                        rowSpacing: Config.spacing
+
+                        Repeater {
+                            model: WidgetTheme.clockLayoutIds
+
+                            Rectangle {
+                                id: clockTile
+
+                                required property string modelData
+
+                                readonly property bool selected: Config.desktopClockLayout === clockTile.modelData
+
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: Config.fontSizeNormal * 6
+                                radius: Config.radiusLarge
+                                color: selected ? Qt.alpha(WidgetTheme.current.accent, 0.18) : Config.surface1Color
+                                border.width: 1
+                                border.color: selected ? WidgetTheme.current.accent : Config.barGlassBorder
+
+                                ColumnLayout {
+                                    anchors.fill: parent
+                                    anchors.margins: Config.padding
+
+                                    ClockLayoutPreview {
+                                        Layout.fillWidth: true
+                                        Layout.preferredHeight: Config.fontSizeNormal * 3.6
+                                        value: clockTile.modelData
                                     }
+
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: root.clockLabel(clockTile.modelData)
+                                        font.family: Config.font
+                                        font.pixelSize: Config.fontSizeSmall
+                                        color: clockTile.selected ? WidgetTheme.current.accent : Config.textColor
+                                        elide: Text.ElideRight
+                                    }
+                                }
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: DesktopWidgetsService.clockLayout(clockTile.modelData)
                                 }
                             }
                         }

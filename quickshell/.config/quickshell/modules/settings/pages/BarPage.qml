@@ -719,7 +719,7 @@ ColumnLayout {
 
         TemplatePicker {
             label: I18n.tr("Clock layout")
-            description: I18n.tr("Compact row, big hero time, large analog face, flip clock or circular orb")
+            description: I18n.tr("Compact row, hero, iOS, Android, analog, flip, orb or outline time")
             path: "desktopWidgets.clockLayout"
             columns: 3
             thumbHeight: 64
@@ -733,6 +733,14 @@ ColumnLayout {
                     value: "hero"
                 },
                 {
+                    label: I18n.tr("iOS"),
+                    value: "ios"
+                },
+                {
+                    label: I18n.tr("Android"),
+                    value: "android"
+                },
+                {
                     label: I18n.tr("Analog"),
                     value: "analog"
                 },
@@ -743,6 +751,10 @@ ColumnLayout {
                 {
                     label: I18n.tr("Orb"),
                     value: "orb"
+                },
+                {
+                    label: I18n.tr("Outline"),
+                    value: "outline"
                 }
             ]
             preview: Component {

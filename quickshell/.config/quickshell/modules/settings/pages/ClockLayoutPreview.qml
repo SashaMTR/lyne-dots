@@ -13,6 +13,9 @@ Item {
     readonly property bool orb: value === "orb"
     readonly property bool flip: value === "flip"
     readonly property bool hero: value === "hero"
+    readonly property bool ios: value === "ios"
+    readonly property bool android: value === "android"
+    readonly property bool outline: value === "outline"
 
     implicitHeight: 64
 
@@ -28,7 +31,7 @@ Item {
         // Big time / compact
         Text {
             anchors.centerIn: parent
-            visible: !root.flip && root.value !== "analog"
+            visible: !root.flip && root.value !== "analog" && !root.ios && !root.android && !root.outline
             text: "12:30"
             font.family: Config.font
             font.pixelSize: root.hero ? Config.fontSizeIconLarge : Config.fontSizeSmall
@@ -53,6 +56,66 @@ Item {
                 height: 10
                 color: Config.accentColor
             }
+        }
+
+        Column {
+            visible: root.ios
+            anchors.centerIn: parent
+            spacing: 0
+
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: I18n.tr("Tue 8")
+                font.family: Config.font
+                font.pixelSize: 5
+                font.capitalization: Font.AllUppercase
+                color: Config.subtextColor
+            }
+
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: "12:30"
+                font.family: Config.font
+                font.pixelSize: 13
+                font.weight: Font.Light
+                color: Config.textColor
+            }
+        }
+
+        Column {
+            visible: root.android
+            anchors.centerIn: parent
+            spacing: -1
+
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: "12"
+                font.family: Config.font
+                font.pixelSize: 13
+                font.bold: true
+                color: Config.textColor
+            }
+
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: "30"
+                font.family: Config.font
+                font.pixelSize: 13
+                font.bold: true
+                color: Config.textColor
+            }
+        }
+
+        Text {
+            visible: root.outline
+            anchors.centerIn: parent
+            text: "12:30"
+            font.family: Config.font
+            font.pixelSize: 12
+            font.bold: true
+            color: "transparent"
+            style: Text.Outline
+            styleColor: Config.accentColor
         }
 
         Row {
