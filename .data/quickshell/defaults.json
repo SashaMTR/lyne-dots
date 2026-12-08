@@ -369,7 +369,7 @@
     },
     "sidebar": {
         "enabled": true,
-        "side": "auto",
+        "side": "right",
         "width": 400
     },
     "desktopWidgets": {

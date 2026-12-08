@@ -11,10 +11,21 @@ BarButton {
 
     readonly property string screenName: QsWindow.window?.screen?.name ?? ""
 
-    active: QuickSettingsService.screen !== "" && QuickSettingsService.screen === screenName
+    active: (QuickSettingsService.screen !== "" && QuickSettingsService.screen === screenName) || (SidebarService.open && SidebarService.screen === screenName)
     contentItem: style
-    onClicked: QuickSettingsService.toggle("", screenName)
-    onRightClicked: NotificationService.toggleDnd()
+    // The status cluster opens the sidebar on the right; the existing Quick
+    // Settings menu stays on right-click, DND on middle-click.
+    onClicked: {
+        if (QuickSettingsService.screen !== "")
+            QuickSettingsService.close();
+        SidebarService.toggle(screenName);
+    }
+    onRightClicked: {
+        if (SidebarService.open)
+            SidebarService.hide();
+        QuickSettingsService.toggle("", screenName);
+    }
+    onMiddleClicked: NotificationService.toggleDnd()
 
     QsIndicatorsModel {
         id: indicators
