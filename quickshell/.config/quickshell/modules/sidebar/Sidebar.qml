@@ -42,6 +42,11 @@ Scope {
 
             property bool shown: false
             property real progress: 0
+            // Quick-control pagination: 2x2 tiles at a time
+            property int togglePage: 0
+            readonly property int togglePageSize: 4
+            readonly property int togglePageCount: Math.max(1, Math.ceil(SidebarService.availableToggleIds.length / togglePageSize))
+            readonly property var togglePageIds: SidebarService.availableToggleIds.slice(togglePage * togglePageSize, togglePage * togglePageSize + togglePageSize)
 
             screen: modelData
             visible: shown
@@ -62,6 +67,7 @@ Scope {
                 if (shown) {
                     keyCatcher.forceActiveFocus();
                     WeatherService.refresh(false);
+                    togglePage = 0;
                 }
             }
 
@@ -76,6 +82,10 @@ Scope {
 
                 function onScreenChanged() {
                     panelWindow.sync();
+                }
+
+                function onAvailableToggleIdsChanged() {
+                    panelWindow.togglePage = 0;
                 }
             }
 
@@ -145,6 +155,14 @@ Scope {
                 const screenName = panelWindow.screen.name;
                 SidebarService.hide();
                 QuickSettingsService.open(page, screenName);
+            }
+
+            function nextTogglePage(): void {
+                panelWindow.togglePage = (panelWindow.togglePage + 1) % panelWindow.togglePageCount;
+            }
+
+            function previousTogglePage(): void {
+                panelWindow.togglePage = (panelWindow.togglePage - 1 + panelWindow.togglePageCount) % panelWindow.togglePageCount;
             }
 
             function runShortcut(action: string): void {
@@ -559,8 +577,45 @@ Scope {
                         }
 
                         // ================= QUICK CONTROLS =================
-                        SectionTitle {
-                            text: I18n.tr("Quick controls")
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Layout.topMargin: Config.spacing
+                            spacing: Config.spacing
+
+                            SectionTitle {
+                                Layout.fillWidth: true
+                                Layout.topMargin: 0
+                                text: I18n.tr("Quick controls")
+                            }
+
+                            Row {
+                                spacing: 3
+
+                                Repeater {
+                                    model: panelWindow.togglePageCount
+
+                                    Rectangle {
+                                        required property int index
+
+                                        width: 5
+                                        height: 5
+                                        radius: 2.5
+                                        color: index === panelWindow.togglePage ? Config.accentColor : Qt.alpha(Config.textColor, 0.25)
+                                    }
+                                }
+                            }
+
+                            ActionButton {
+                                visible: panelWindow.togglePageCount > 1
+                                icon: "…"
+                                size: 32
+                                iconSize: Config.fontSizeNormal
+                                baseColor: Qt.alpha(Config.surface1Color, 0.55)
+                                hoverColor: Qt.alpha(Config.accentColor, 0.18)
+                                textColor: Config.subtextColor
+                                hoverTextColor: Config.accentColor
+                                onClicked: panelWindow.nextTogglePage()
+                            }
                         }
 
                         GridLayout {
@@ -570,10 +625,23 @@ Scope {
                             rowSpacing: Config.spacing
 
                             Repeater {
-                                model: SidebarService.availableToggleIds
+                                model: panelWindow.togglePageIds
 
                                 ToggleTile {
                                     id: toggleTile
+                                }
+                            }
+
+                            WheelHandler {
+                                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                                onWheel: function(event) {
+                                    if (panelWindow.togglePageCount <= 1)
+                                        return;
+                                    if (event.angleDelta.y < 0 || event.angleDelta.x > 0)
+                                        panelWindow.nextTogglePage();
+                                    else
+                                        panelWindow.previousTogglePage();
+                                    event.accepted = true;
                                 }
                             }
                         }
