@@ -6,8 +6,9 @@ import qs.config
 import qs.services
 import "../../components/"
 
-// Freeform click-through desktop widgets on the wallpaper: clock, weather/
-// tasks and now-playing. Positions are edited from Settings › Bar › Desktop.
+// Freeform desktop widgets on the wallpaper: clock, weather/tasks and
+// now-playing. Long-press one for the style picker; Arrange mode moves and
+// resizes them.
 Scope {
     id: root
 
@@ -47,9 +48,12 @@ Scope {
             WlrLayershell.layer: WlrLayer.Bottom
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             WlrLayershell.namespace: "qs_desktop_widgets"
+            // The widgets are the only thing on this layer: take input so a
+            // long press can open the style picker. Windows and the bar are
+            // above this bottom layer and keep their own input.
             mask: Region {
-                width: 0
-                height: 0
+                width: desktop.width
+                height: desktop.height
             }
 
             readonly property int railSpace: Config.barVertical && Config.barVerticalSide === "left" ? Config.barHeight + Config.barMargin * 2 : 0
@@ -67,14 +71,27 @@ Scope {
                     required property var modelData
 
                     visible: modelData.on
-                    width: card.implicitWidth
-                    height: card.implicitHeight
+                    readonly property real widgetScale: DesktopWidgetsService.scaleFor(modelData.key)
+                    width: card.implicitWidth * widgetScale
+                    height: card.implicitHeight * widgetScale
                     x: Math.max(desktop.originX, Math.min(desktop.originX + DesktopWidgetsService.positionFor(modelData.key).x * desktop.availW, desktop.width - width - Config.spacing))
                     y: Math.max(desktop.originY, Math.min(desktop.originY + DesktopWidgetsService.positionFor(modelData.key).y * desktop.availH, desktop.height - height - Config.spacing))
 
                     DesktopWidgetCard {
                         id: card
+                        width: implicitWidth
+                        height: implicitHeight
                         widgetKey: slot.modelData.key
+                        widgetScale: slot.widgetScale
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.LeftButton
+                        onPressAndHold: {
+                            DesktopWidgetsService.edit = true;
+                            DesktopWidgetsService.openStylePicker(desktop.screen.name, true);
+                        }
                     }
                 }
             }

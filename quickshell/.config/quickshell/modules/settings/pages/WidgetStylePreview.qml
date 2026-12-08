@@ -45,7 +45,7 @@ Item {
                     width: 5
                     height: 5
                     radius: 2.5
-                    color: index === 0 ? Config.accentColor : Qt.alpha(Config.textColor, 0.35)
+                    color: index === 0 ? root.style.accent : Qt.alpha(Config.textColor, 0.35)
                 }
             }
         }

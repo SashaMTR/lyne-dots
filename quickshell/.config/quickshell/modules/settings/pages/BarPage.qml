@@ -670,7 +670,7 @@ ColumnLayout {
 
         TemplatePicker {
             label: I18n.tr("Widget theme")
-            description: I18n.tr("Fill, border and corner shape of the desktop widgets")
+            description: I18n.tr("Fill, border, accent and shape of the desktop widgets. Long-press a widget on the desktop to change it; drag its corner in Arrange mode to resize.")
             path: "desktopWidgets.style"
             columns: 3
             thumbHeight: 58
@@ -702,6 +702,14 @@ ColumnLayout {
                 {
                     label: I18n.tr("Sharp"),
                     value: "sharp"
+                },
+                {
+                    label: I18n.tr("iOS"),
+                    value: "ios"
+                },
+                {
+                    label: I18n.tr("iOS Glass"),
+                    value: "ios-glass"
                 }
             ]
             preview: Component {

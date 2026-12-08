@@ -11,6 +11,11 @@ Singleton {
     id: root
 
     property bool edit: false
+    // Screen showing the long-press style picker ("" = closed), and whether
+    // it was opened straight from the desktop (so choosing/canceling returns
+    // to it instead of staying in arrange mode)
+    property string stylePickerScreen: ""
+    property bool stylePickerFromDesktop: false
 
     readonly property var defaultPositions: ({
             clock: {
@@ -56,8 +61,55 @@ Singleton {
         StateService.set("desktopWidgets.positions", next);
     }
 
+    // Uniform size of a widget (1 = its natural size). The desktop layers
+    // scale the card around its top-left corner, so the saved position stays
+    // valid when it grows or shrinks.
+    readonly property var defaultScales: ({
+            clock: 1,
+            info: 1,
+            media: 1
+        })
+
+    readonly property var scales: {
+        const saved = StateService.get("desktopWidgets.scales", {});
+        const out = {};
+        for (const key in defaultScales) {
+            const value = Number(saved?.[key]);
+            out[key] = Number.isFinite(value) ? Math.max(0.65, Math.min(2, value)) : defaultScales[key];
+        }
+        return out;
+    }
+
+    function scaleFor(key: string): real {
+        return scales[key] ?? defaultScales[key] ?? 1;
+    }
+
+    function setScale(key: string, value: real): void {
+        const next = Object.assign({}, scales);
+        next[key] = Math.max(0.65, Math.min(2, value));
+        StateService.set("desktopWidgets.scales", next);
+    }
+
+    function openStylePicker(screenName: string, fromDesktop = false): void {
+        stylePickerScreen = screenName;
+        stylePickerFromDesktop = fromDesktop;
+    }
+
+    function closeStylePicker(): void {
+        stylePickerScreen = "";
+        if (stylePickerFromDesktop)
+            edit = false;
+        stylePickerFromDesktop = false;
+    }
+
+    function style(value: string): void {
+        StateService.set("desktopWidgets.style", value);
+    }
+
     function reset(): void {
         StateService.set("desktopWidgets.positions", defaultPositions);
+        StateService.set("desktopWidgets.scales", defaultScales);
+        closeStylePicker();
     }
 
     IpcHandler {
@@ -75,12 +127,24 @@ Singleton {
             root.reset();
         }
 
+        function scale(key: string, value: real): void {
+            root.setScale(key, value);
+        }
+
+        function stylePicker(screenName: string): void {
+            root.openStylePicker(screenName);
+        }
+
+        function closeStylePicker(): void {
+            root.closeStylePicker();
+        }
+
         function move(key: string, x: real, y: real): void {
             root.move(key, x, y);
         }
 
         function style(value: string): void {
-            StateService.set("desktopWidgets.style", value);
+            root.style(value);
         }
 
         function clockLayout(value: string): void {

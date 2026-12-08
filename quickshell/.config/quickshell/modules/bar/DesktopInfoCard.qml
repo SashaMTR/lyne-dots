@@ -30,7 +30,7 @@ Card {
             text: "󰄱"
             font.family: Config.font
             font.pixelSize: Config.fontSizeIconSmall
-            color: Config.accentColor
+            color: WidgetTheme.current.accent
         }
 
         Text {

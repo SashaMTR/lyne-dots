@@ -7,6 +7,14 @@ Item {
     id: root
 
     property string widgetKey
+    property real widgetScale: 1
+
+    transform: Scale {
+        origin.x: 0
+        origin.y: 0
+        xScale: root.widgetScale
+        yScale: root.widgetScale
+    }
 
     implicitWidth: loader.item ? loader.item.implicitWidth : Config.fontSizeNormal * 23
     implicitHeight: loader.item ? loader.item.implicitHeight : Config.fontSizeNormal * 8

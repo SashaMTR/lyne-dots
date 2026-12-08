@@ -82,7 +82,7 @@ Card {
         font.family: Config.font
         font.pixelSize: Config.fontSizeSmall
         font.italic: root.currentLyric !== ""
-        color: root.currentLyric !== "" ? Config.accentColor : Config.subtextColor
+        color: root.currentLyric !== "" ? WidgetTheme.current.accent : Config.subtextColor
     }
 
     Item {
@@ -98,7 +98,7 @@ Card {
                 width: parent.width * (MprisService.length > 0 ? Math.min(1, MprisService.position / MprisService.length) : 0)
                 height: parent.height
                 radius: parent.radius
-                color: Config.accentColor
+                color: WidgetTheme.current.accent
             }
         }
     }

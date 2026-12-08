@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import qs.config
@@ -7,7 +8,8 @@ import qs.services
 import "../../components/"
 
 // Top-layer editing pass for the desktop widgets. The normal click-through
-// layer hides while this is open, so the cards can be dragged.
+// layer hides while this is open, so the cards can be dragged, long-pressed
+// for the style picker, and resized from their bottom-right corner.
 Scope {
     id: root
 
@@ -25,6 +27,29 @@ Scope {
             on: Config.desktopWidgetMedia && MprisService.hasPlayer
         }
     ]
+
+    function styleLabel(value): string {
+        switch (value) {
+        case "material":
+            return I18n.tr("Material");
+        case "pill":
+            return I18n.tr("Pill");
+        case "outline":
+            return I18n.tr("Outline");
+        case "accent":
+            return I18n.tr("Accent");
+        case "minimal":
+            return I18n.tr("Minimal");
+        case "sharp":
+            return I18n.tr("Sharp");
+        case "ios":
+            return I18n.tr("iOS");
+        case "ios-glass":
+            return I18n.tr("iOS Glass");
+        default:
+            return I18n.tr("Glass");
+        }
+    }
 
     Variants {
         model: Quickshell.screens
@@ -65,7 +90,12 @@ Scope {
                 anchors.fill: parent
                 focus: true
 
-                Keys.onEscapePressed: DesktopWidgetsService.edit = false
+                Keys.onEscapePressed: {
+                    if (DesktopWidgetsService.stylePickerScreen !== "")
+                        DesktopWidgetsService.closeStylePicker();
+                    else
+                        DesktopWidgetsService.edit = false;
+                }
             }
 
             Repeater {
@@ -77,36 +107,39 @@ Scope {
                     required property var modelData
 
                     visible: modelData.on
-                    width: card.implicitWidth
-                    height: card.implicitHeight
-                    z: drag.active ? 100 : 0
+                    readonly property real widgetScale: DesktopWidgetsService.scaleFor(modelData.key)
+                    width: card.implicitWidth * widgetScale
+                    height: card.implicitHeight * widgetScale
+                    z: dragArea.drag.active ? 100 : 0
 
                     Binding {
                         target: slot
                         property: "x"
                         value: edit.originX + DesktopWidgetsService.positionFor(slot.modelData.key).x * edit.availW
-                        when: !drag.active
+                        when: !dragArea.drag.active
                     }
 
                     Binding {
                         target: slot
                         property: "y"
                         value: edit.originY + DesktopWidgetsService.positionFor(slot.modelData.key).y * edit.availH
-                        when: !drag.active
+                        when: !dragArea.drag.active
                     }
 
                     DesktopWidgetCard {
                         id: card
-                        anchors.fill: parent
+                        width: implicitWidth
+                        height: implicitHeight
                         widgetKey: slot.modelData.key
+                        widgetScale: slot.widgetScale
                     }
 
                     Rectangle {
                         anchors.fill: parent
                         radius: Config.radiusLarge
-                        color: Qt.alpha(Config.accentColor, drag.active ? 0.14 : 0.08)
+                        color: Qt.alpha(Config.accentColor, dragArea.drag.active ? 0.14 : 0.08)
                         border.width: 2
-                        border.color: Qt.alpha(Config.accentColor, drag.active ? 0.95 : 0.7)
+                        border.color: Qt.alpha(Config.accentColor, dragArea.drag.active ? 0.95 : 0.7)
                     }
 
                     Rectangle {
@@ -128,20 +161,72 @@ Scope {
                         }
                     }
 
-                    HoverHandler {
-                        cursorShape: drag.active ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                    MouseArea {
+                        id: dragArea
+
+                        anchors.fill: parent
+                        enabled: !resizeArea.pressed
+                        hoverEnabled: true
+                        cursorShape: dragArea.drag.active ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                        drag.target: slot
+                        drag.axis: Drag.XAndYAxis
+                        drag.threshold: 6
+
+                        property bool wasDragged: false
+
+                        onPressed: wasDragged = false
+                        onPositionChanged: function(mouse) { if (drag.active) wasDragged = true; }
+                        onReleased: {
+                            if (wasDragged)
+                                DesktopWidgetsService.move(slot.modelData.key, (slot.x - edit.originX) / edit.availW, (slot.y - edit.originY) / edit.availH);
+                            wasDragged = false;
+                        }
+                        onPressAndHold: DesktopWidgetsService.openStylePicker(edit.screen.name)
                     }
 
-                    DragHandler {
-                        id: drag
-                        target: slot
-                        xAxis.enabled: true
-                        yAxis.enabled: true
+                    // Bottom-right resize grip. It grows the card around its
+                    // top-left corner, so the saved position stays valid.
+                    Rectangle {
+                        id: resizeHandle
 
-                        onActiveChanged: {
-                            if (active)
-                                return;
-                            DesktopWidgetsService.move(slot.modelData.key, (slot.x - edit.originX) / edit.availW, (slot.y - edit.originY) / edit.availH);
+                        anchors.right: parent.right
+                        anchors.bottom: parent.bottom
+                        anchors.margins: -Math.round(Config.padding / 2)
+                        width: Config.fontSizeIconSmall * 1.5
+                        height: width
+                        radius: Math.round(width / 3)
+                        color: Config.accentColor
+                        z: 20
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: "◢"
+                            font.family: Config.font
+                            font.pixelSize: Config.fontSizeSmall
+                            color: Config.textReverseColor
+                        }
+
+                        MouseArea {
+                            id: resizeArea
+
+                            anchors.fill: parent
+                            cursorShape: Qt.SizeFDiagCursor
+                            preventStealing: true
+
+                            property real startScale: 1
+                            property point startGlobal
+
+                            onPressed: function(mouse) {
+                                resizeArea.startScale = DesktopWidgetsService.scaleFor(slot.modelData.key);
+                                resizeArea.startGlobal = mapToItem(null, mouse.x, mouse.y);
+                            }
+                            onPositionChanged: function(mouse) {
+                                if (!pressed)
+                                    return;
+                                const p = mapToItem(null, mouse.x, mouse.y);
+                                const delta = ((p.x - resizeArea.startGlobal.x) + (p.y - resizeArea.startGlobal.y)) / 2;
+                                DesktopWidgetsService.setScale(slot.modelData.key, resizeArea.startScale + delta / 160);
+                            }
                         }
                     }
                 }
@@ -151,10 +236,19 @@ Scope {
                 anchors.top: parent.top
                 anchors.topMargin: Config.spacing * 2
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: I18n.tr("Drag the desktop widgets · Done when finished")
+                text: I18n.tr("Drag to move · hold for style · corner to resize")
                 font.family: Config.font
                 font.pixelSize: Config.fontSizeSmall
                 color: Qt.rgba(1, 1, 1, 0.75)
+            }
+
+            ActionButton {
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.margins: Config.spacing * 2
+                icon: "Aa"
+                text: I18n.tr("Style")
+                onClicked: DesktopWidgetsService.openStylePicker(edit.screen.name)
             }
 
             ActionButton {
@@ -168,6 +262,124 @@ Scope {
                 textColor: Config.textReverseColor
                 hoverTextColor: Config.textReverseColor
                 onClicked: DesktopWidgetsService.edit = false
+            }
+
+            Rectangle {
+                id: styleModal
+
+                anchors.fill: parent
+                z: 1000
+                visible: DesktopWidgetsService.stylePickerScreen === (edit.screen.name)
+                color: Qt.rgba(0, 0, 0, 0.58)
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: DesktopWidgetsService.closeStylePicker()
+                }
+
+                Card {
+                    anchors.centerIn: parent
+                    width: Math.min(parent.width - Config.spacing * 8, Config.fontSizeNormal * 42)
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: Config.spacing
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: I18n.tr("Widget style")
+                            font.family: Config.font
+                            font.pixelSize: Config.fontSizeLarge
+                            font.bold: true
+                            color: Config.textColor
+                        }
+
+                        ActionButton {
+                            icon: "✕"
+                            size: Config.fontSizeIconSmall * 1.8
+                            onClicked: DesktopWidgetsService.closeStylePicker()
+                        }
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: I18n.tr("Applies to every desktop widget. Long-press a widget to reopen this picker.")
+                        wrapMode: Text.WordWrap
+                        font.family: Config.font
+                        font.pixelSize: Config.fontSizeSmall
+                        color: Config.subtextColor
+                    }
+
+                    GridLayout {
+                        Layout.fillWidth: true
+                        columns: 3
+                        columnSpacing: Config.spacing
+                        rowSpacing: Config.spacing
+
+                        Repeater {
+                            model: WidgetTheme.styleIds
+
+                            Rectangle {
+                                id: styleTile
+
+                                required property string modelData
+
+                                readonly property var theme: WidgetTheme.data(styleTile.modelData)
+                                readonly property bool selected: Config.desktopWidgetStyle === styleTile.modelData
+
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: Config.fontSizeNormal * 6
+                                radius: Config.radiusLarge
+                                color: selected ? Qt.alpha(styleTile.theme.accent, 0.18) : Config.surface1Color
+                                border.width: 1
+                                border.color: selected ? styleTile.theme.accent : Config.barGlassBorder
+
+                                ColumnLayout {
+                                    anchors.fill: parent
+                                    anchors.margins: Config.padding
+
+                                    Rectangle {
+                                        Layout.fillWidth: true
+                                        Layout.preferredHeight: Config.fontSizeNormal * 3
+                                        radius: Math.min(styleTile.theme.radius, 20)
+                                        color: styleTile.theme.background
+                                        border.width: styleTile.theme.borderWidth
+                                        border.color: styleTile.theme.borderColor
+
+                                        Text {
+                                            anchors.left: parent.left
+                                            anchors.leftMargin: Config.padding
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            text: "12:30"
+                                            font.family: Config.font
+                                            font.pixelSize: Config.fontSizeSmall
+                                            font.bold: true
+                                            color: Config.textColor
+                                        }
+                                    }
+
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: root.styleLabel(styleTile.modelData)
+                                        font.family: Config.font
+                                        font.pixelSize: Config.fontSizeSmall
+                                        color: styleTile.selected ? styleTile.theme.accent : Config.textColor
+                                        elide: Text.ElideRight
+                                    }
+                                }
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        DesktopWidgetsService.style(styleTile.modelData);
+                                        DesktopWidgetsService.closeStylePicker();
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
