@@ -14,20 +14,28 @@ import "../settings/pages"
 Scope {
     id: root
 
-    readonly property var widgets: [
-        {
-            key: "clock",
-            on: Config.desktopWidgetClock
-        },
-        {
-            key: "info",
-            on: Config.desktopWidgetInfo
-        },
-        {
-            key: "media",
-            on: Config.desktopWidgetMedia && MprisService.hasPlayer
-        }
-    ]
+    readonly property var widgets: {
+        const list = [
+            {
+                key: "clock",
+                on: Config.desktopWidgetClock
+            },
+            {
+                key: "info",
+                on: Config.desktopWidgetInfo
+            },
+            {
+                key: "media",
+                on: Config.desktopWidgetMedia && MprisService.hasPlayer
+            }
+        ];
+        for (const desktop of DesktopWidgetsService.appWidgets)
+            list.push({
+                key: DesktopWidgetsService.appKey(desktop),
+                on: true
+            });
+        return list;
+    }
 
     function styleLabel(value): string {
         switch (value) {

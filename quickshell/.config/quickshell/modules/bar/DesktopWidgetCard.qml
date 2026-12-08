@@ -19,10 +19,18 @@ Item {
     implicitWidth: loader.item ? loader.item.implicitWidth : Config.fontSizeNormal * 23
     implicitHeight: loader.item ? loader.item.implicitHeight : Config.fontSizeNormal * 8
 
+    readonly property var loadedItem: loader.item
+
+    function activate(): void {
+        const item = loadedItem;
+        if (item && typeof item.activate === "function")
+            item.activate();
+    }
+
     Loader {
         id: loader
 
-        sourceComponent: root.widgetKey === "clock" ? clockComponent : root.widgetKey === "info" ? infoComponent : root.widgetKey === "media" ? mediaComponent : null
+        sourceComponent: root.widgetKey === "clock" ? clockComponent : root.widgetKey === "info" ? infoComponent : root.widgetKey === "media" ? mediaComponent : root.widgetKey.startsWith("app:") ? appComponent : null
     }
 
     Component {
@@ -38,5 +46,12 @@ Item {
     Component {
         id: mediaComponent
         DesktopMediaCard {}
+    }
+
+    Component {
+        id: appComponent
+        AppWidgetCard {
+            desktopId: root.widgetKey.slice(4)
+        }
     }
 }

@@ -372,6 +372,7 @@
         "clock": true,
         "info": true,
         "media": true,
+        "appWidgets": [],
         "analogClock": true,
         "style": "glass",
         "clockLayout": "hero",

@@ -127,6 +127,8 @@ Item {
                 model: ["12", "30"]
 
                 Rectangle {
+                    required property string modelData
+
                     width: 16
                     height: 22
                     radius: 3

@@ -163,7 +163,6 @@ Warning: modules/settings/pages/ThemeMock.qml: Member "spacing" not found on typ
 Warning: modules/settings/pages/ThemePage.qml: Member "confirmLeave" not found on type "QObject" [missing-property]
 Warning: modules/settings/pages/ThemePage.qml: Member "contentY" not found on type conversion to QQuickItem [missing-property]
 Warning: modules/settings/pages/ThemePage.qml: Member "contentY" not found on type "QQuickItem" [missing-property]
-Warning: modules/settings/pages/WidgetStylePreview.qml: Unqualified access [unqualified]
 Warning: modules/settings/rows/TemplateTile.qml: Member "value" not found on type (component in modules/settings/rows/TemplateTile.qml)::item with type QObject [missing-property]
 Warning: modules/settings/WindowSizeControls.qml: Member "height" not found on type "QuickshellScreenInfo" [missing-property]
 Warning: modules/settings/WindowSizeControls.qml: Member "width" not found on type "QuickshellScreenInfo" [missing-property]

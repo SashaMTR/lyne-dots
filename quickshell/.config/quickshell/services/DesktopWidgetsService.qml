@@ -32,24 +32,73 @@ Singleton {
             }
         })
 
+    // Installed apps turned into desktop widgets, by .desktop id. They are
+    // discovered from DesktopEntries, so apps installed later appear in the
+    // picker without a restart.
+    readonly property var appWidgets: {
+        const saved = StateService.get("desktopWidgets.appWidgets", []);
+        return Array.isArray(saved) ? saved.filter(id => typeof id === "string" && id !== "") : [];
+    }
+
+    function appKey(desktopId: string): string {
+        return "app:" + desktopId;
+    }
+
+    function appDefaultPosition(index: int): var {
+        return {
+            x: Math.min(0.86, 0.04 + (index % 3) * 0.08),
+            y: Math.min(0.82, 0.36 + Math.floor(index / 3) * 0.14)
+        };
+    }
+
     readonly property var positions: {
         const saved = StateService.get("desktopWidgets.positions", {});
         const out = {};
-        for (const key in defaultPositions) {
+        const keys = Object.keys(defaultPositions).concat(appWidgets.map(id => appKey(id)));
+        for (let i = 0; i < keys.length; i++) {
+            const key = keys[i];
             const p = saved?.[key] ?? {};
+            const fallback = defaultPositions[key] ?? appDefaultPosition(appWidgets.indexOf(key.slice(4)));
             out[key] = {
-                x: Number.isFinite(p.x) ? p.x : defaultPositions[key].x,
-                y: Number.isFinite(p.y) ? p.y : defaultPositions[key].y
+                x: Number.isFinite(p.x) ? p.x : fallback.x,
+                y: Number.isFinite(p.y) ? p.y : fallback.y
             };
         }
         return out;
     }
 
     function positionFor(key: string): var {
-        return positions[key] ?? defaultPositions[key] ?? {
-            x: 0.02,
-            y: 0.1
-        };
+        if (positions[key] !== undefined)
+            return positions[key];
+        if (defaultPositions[key] !== undefined)
+            return defaultPositions[key];
+        const index = appWidgets.indexOf(key.slice(4));
+        return appDefaultPosition(index >= 0 ? index : appWidgets.length);
+    }
+
+    function addAppWidget(desktopId: string): void {
+        if (desktopId === "" || appWidgets.includes(desktopId))
+            return;
+        const next = appWidgets.concat([desktopId]);
+        StateService.set("desktopWidgets.appWidgets", next);
+        const key = appKey(desktopId);
+        const saved = Object.assign({}, StateService.get("desktopWidgets.positions", {}));
+        saved[key] = appDefaultPosition(appWidgets.length);
+        StateService.set("desktopWidgets.positions", saved);
+    }
+
+    function removeAppWidget(desktopId: string): void {
+        const next = appWidgets.filter(id => id !== desktopId);
+        if (next.length === appWidgets.length)
+            return;
+        StateService.set("desktopWidgets.appWidgets", next);
+        const key = appKey(desktopId);
+        const savedPositions = Object.assign({}, StateService.get("desktopWidgets.positions", {}));
+        delete savedPositions[key];
+        StateService.set("desktopWidgets.positions", savedPositions);
+        const savedScales = Object.assign({}, StateService.get("desktopWidgets.scales", {}));
+        delete savedScales[key];
+        StateService.set("desktopWidgets.scales", savedScales);
     }
 
     function move(key: string, x: real, y: real): void {
@@ -73,9 +122,10 @@ Singleton {
     readonly property var scales: {
         const saved = StateService.get("desktopWidgets.scales", {});
         const out = {};
-        for (const key in defaultScales) {
+        const keys = Object.keys(defaultScales).concat(appWidgets.map(id => appKey(id)));
+        for (const key of keys) {
             const value = Number(saved?.[key]);
-            out[key] = Number.isFinite(value) ? Math.max(0.65, Math.min(2, value)) : defaultScales[key];
+            out[key] = Number.isFinite(value) ? Math.max(0.65, Math.min(2, value)) : (defaultScales[key] ?? 1);
         }
         return out;
     }
@@ -153,6 +203,14 @@ Singleton {
 
         function clockLayout(value: string): void {
             root.clockLayout(value);
+        }
+
+        function addAppWidget(desktopId: string): void {
+            root.addAppWidget(desktopId);
+        }
+
+        function removeAppWidget(desktopId: string): void {
+            root.removeAppWidget(desktopId);
         }
 
         function clockFormat(value: string): void {

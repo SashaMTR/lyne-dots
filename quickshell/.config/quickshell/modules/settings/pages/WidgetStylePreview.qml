@@ -42,6 +42,8 @@ Item {
             Repeater {
                 model: 3
                 Rectangle {
+                    required property int index
+
                     width: 5
                     height: 5
                     radius: 2.5

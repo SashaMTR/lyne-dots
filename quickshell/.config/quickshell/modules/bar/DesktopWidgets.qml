@@ -12,20 +12,28 @@ import "../../components/"
 Scope {
     id: root
 
-    readonly property var widgets: [
-        {
-            key: "clock",
-            on: Config.desktopWidgetClock
-        },
-        {
-            key: "info",
-            on: Config.desktopWidgetInfo
-        },
-        {
-            key: "media",
-            on: Config.desktopWidgetMedia && MprisService.hasPlayer
-        }
-    ]
+    readonly property var widgets: {
+        const list = [
+            {
+                key: "clock",
+                on: Config.desktopWidgetClock
+            },
+            {
+                key: "info",
+                on: Config.desktopWidgetInfo
+            },
+            {
+                key: "media",
+                on: Config.desktopWidgetMedia && MprisService.hasPlayer
+            }
+        ];
+        for (const desktop of DesktopWidgetsService.appWidgets)
+            list.push({
+                key: DesktopWidgetsService.appKey(desktop),
+                on: true
+            });
+        return list;
+    }
 
     Variants {
         model: Quickshell.screens
@@ -88,9 +96,23 @@ Scope {
                     MouseArea {
                         anchors.fill: parent
                         acceptedButtons: Qt.LeftButton
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+
+                        property bool held: false
+
+                        onPressed: held = false
                         onPressAndHold: {
+                            held = true;
                             DesktopWidgetsService.edit = true;
                             DesktopWidgetsService.openStylePicker(desktop.screen.name, true);
+                        }
+                        onClicked: {
+                            if (held) {
+                                held = false;
+                                return;
+                            }
+                            card.activate();
                         }
                     }
                 }

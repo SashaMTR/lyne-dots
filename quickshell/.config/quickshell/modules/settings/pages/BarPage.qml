@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.config
 import qs.services
 import "../rows/"
@@ -837,6 +838,59 @@ ColumnLayout {
     }
 
     SettingsGroup {
+        title: I18n.tr("App widgets")
+
+        Repeater {
+            model: DesktopWidgetsService.appWidgets
+
+            SettingRow {
+                id: appWidgetRow
+
+                required property string modelData
+                readonly property var entry: DesktopEntries.applications.values.find(e => e.id === appWidgetRow.modelData) ?? null
+
+                label: appWidgetRow.entry ? appWidgetRow.entry.name : appWidgetRow.modelData
+                description: appWidgetRow.entry ? AppsService.commandOf(appWidgetRow.entry) : I18n.tr("Not installed")
+                resettable: false
+
+                leading: Image {
+                    Layout.preferredWidth: Config.fontSizeIconSmall * 1.6
+                    Layout.preferredHeight: Layout.preferredWidth
+                    source: IconService.url(appWidgetRow.entry?.icon || appWidgetRow.modelData, "application-x-executable")
+                    sourceSize: Qt.size(Config.fontSizeIconSmall * 3.2, Config.fontSizeIconSmall * 3.2)
+                    fillMode: Image.PreserveAspectFit
+                }
+
+                ActionButton {
+                    icon: "\u{f01b4}" // md-delete
+                    text: I18n.tr("Remove")
+                    baseColor: Qt.alpha(Config.errorColor, 0.14)
+                    hoverColor: Qt.alpha(Config.errorColor, 0.24)
+                    textColor: Config.errorColor
+                    hoverTextColor: Config.errorColor
+                    onClicked: DesktopWidgetsService.removeAppWidget(appWidgetRow.modelData)
+                }
+            }
+        }
+
+        SettingRow {
+            label: I18n.tr("Add an app widget")
+            description: I18n.tr("Turn any installed app into a desktop widget. Apps installed later appear here too.")
+            resettable: false
+
+            ActionButton {
+                icon: "+"
+                text: I18n.tr("Add")
+                baseColor: Config.accentColor
+                hoverColor: Qt.lighter(Config.accentColor, 1.1)
+                textColor: Config.textReverseColor
+                hoverTextColor: Config.textReverseColor
+                onClicked: appPicker.openWith("")
+            }
+        }
+    }
+
+    SettingsGroup {
         title: I18n.tr("Effects")
 
         ToggleRow {
@@ -870,6 +924,12 @@ ColumnLayout {
             description: I18n.tr("Hide the bar until the pointer reaches its edge of the screen")
             path: "bar.autoHide"
         }
+    }
+
+    AppPicker {
+        id: appPicker
+        title: I18n.tr("Add an app widget")
+        onPicked: entry => DesktopWidgetsService.addAppWidget(entry.id)
     }
 
     // Tray item icon in a rounded box, like the launcher's app rows
