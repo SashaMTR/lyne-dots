@@ -18,6 +18,9 @@ OLD = "// Lyne: physical AZERTY mapping"
 BLOCK = r'''// LYNE_FR_START
 // Lyne: physical AZERTY mapping, enabled by ?layout=fr
 const LYNE_LAYOUT = new URLSearchParams(window.location.search).get("layout") || "";
+// Android already maps the physical keyboard through its own layout (and
+// handles Caps Lock itself), so leave its KeyboardEvent.key untouched.
+const LYNE_ANDROID = /Android/i.test(navigator.userAgent);
 const LYNE_FR_LAYOUT = {
     Backquote: ["²", "²"],
     Digit1: ["&", "1"], Digit2: ["é", "2"], Digit3: ["\"", "3"],
@@ -42,7 +45,7 @@ function lyneFrenchKeysym(evt) {
 
 HOOK_OLD = "export function getKeysym(evt) {\n    const key = getKey(evt);"
 HOOK_NEW = ('export function getKeysym(evt) {\n'
-            '    if (LYNE_LAYOUT === "fr") {\n'
+            '    if (LYNE_LAYOUT === "fr" && !LYNE_ANDROID) {\n'
             '        const fr = lyneFrenchKeysym(evt);\n'
             '        if (fr !== null) return fr;\n'
             '    }\n'
@@ -81,6 +84,12 @@ def main():
             print("noVNC getKeysym anchor not found", file=sys.stderr)
             return 1
         text = text.replace(HOOK_OLD, HOOK_NEW, 1)
+
+    # Upgrade the hook installed by an older version of this script.
+    old_hook = '    if (LYNE_LAYOUT === "fr") {\n'
+    new_hook = '    if (LYNE_LAYOUT === "fr" && !LYNE_ANDROID) {\n'
+    if old_hook in text:
+        text = text.replace(old_hook, new_hook, 1)
 
     if text != original:
         with open(path, "w", encoding="utf-8") as f:
