@@ -23,6 +23,7 @@ Singleton {
     readonly property real eqHigh: StateService.get("audio.fx.eqHigh", 0)
 
     readonly property bool mic: StateService.get("audio.fx.mic", false)
+    readonly property bool noise: StateService.get("audio.fx.noise", false)
     readonly property real micHighpass: StateService.get("audio.fx.micHighpass", 100)
     readonly property real micLow: StateService.get("audio.fx.micLow", 0)
     readonly property real micMid: StateService.get("audio.fx.micMid", 0)
@@ -30,6 +31,7 @@ Singleton {
 
     property bool applying: false
     property string lastError: ""
+    property bool noiseAvailable: false
     property bool _pending: false
 
     function schedule(): void {
@@ -52,6 +54,7 @@ Singleton {
     onEqHighMidChanged: schedule()
     onEqHighChanged: schedule()
     onMicChanged: schedule()
+    onNoiseChanged: schedule()
     onMicHighpassChanged: schedule()
     onMicLowChanged: schedule()
     onMicMidChanged: schedule()
@@ -64,6 +67,15 @@ Singleton {
 
         interval: 350
         onTriggered: root.apply()
+    }
+
+    Process {
+        id: noiseCheck
+
+        command: ["sh", "-c", "for p in /usr/lib/ladspa/librnnoise_ladspa.so /usr/lib64/ladspa/librnnoise_ladspa.so; do [ -f \"$p\" ] && exit 0; done; exit 1"]
+        running: true
+
+        onExited: code => root.noiseAvailable = code === 0
     }
 
     Process {
@@ -104,6 +116,8 @@ Singleton {
             return JSON.stringify({
                 eq: root.eq,
                 mic: root.mic,
+                noise: root.noise,
+                noiseAvailable: root.noiseAvailable,
                 applying: root.applying,
                 error: root.lastError
             });

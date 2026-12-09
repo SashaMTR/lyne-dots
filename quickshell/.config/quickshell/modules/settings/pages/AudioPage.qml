@@ -235,6 +235,13 @@ ColumnLayout {
             path: "audio.fx.mic"
         }
 
+        ToggleRow {
+            enabled: AudioFxService.mic
+            label: I18n.tr("Noise suppression")
+            description: AudioFxService.noiseAvailable ? I18n.tr("RNNoise removes steady background noise") : I18n.tr("Install noise-suppression-for-voice to enable RNNoise")
+            path: "audio.fx.noise"
+        }
+
         SliderRow {
             enabled: AudioFxService.mic
             label: I18n.tr("High-pass")

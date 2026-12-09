@@ -395,6 +395,7 @@
             "eqHighMid": 0,
             "eqHigh": 0,
             "mic": false,
+            "noise": false,
             "micHighpass": 100,
             "micLow": 0,
             "micMid": 0,

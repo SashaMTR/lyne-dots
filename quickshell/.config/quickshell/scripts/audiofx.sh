@@ -25,6 +25,7 @@ jqr() {
 
 eq=$(jqr '.audio.fx.eq // false')
 mic=$(jqr '.audio.fx.mic // false')
+noise=$(jqr '.audio.fx.noise // false')
 eq_low=$(jqr '.audio.fx.eqLow // 0')
 eq_low_mid=$(jqr '.audio.fx.eqLowMid // 0')
 eq_mid=$(jqr '.audio.fx.eqMid // 0')
@@ -34,6 +35,18 @@ mic_hp=$(jqr '.audio.fx.micHighpass // 100')
 mic_low=$(jqr '.audio.fx.micLow // 0')
 mic_mid=$(jqr '.audio.fx.micMid // 0')
 mic_high=$(jqr '.audio.fx.micHigh // 0')
+
+rnnoise_path=""
+for path in /usr/lib/ladspa/librnnoise_ladspa.so /usr/lib64/ladspa/librnnoise_ladspa.so; do
+    [ -f "$path" ] && rnnoise_path="$path"
+done
+
+noise_node=""
+noise_link=""
+if [ "$noise" = "true" ] && [ -n "$rnnoise_path" ]; then
+    noise_node='{ type = ladspa name = rnnoise plugin = "librnnoise_ladspa" label = "noise_suppressor_stereo" control = { "VAD Threshold (%)" = 50.0 } }'
+    noise_link='{ output = "rnnoise:Out" input = "hp:In" }'
+fi
 
 default_sink=$(pactl get-default-sink 2>/dev/null)
 if [ -z "$default_sink" ] || [ "$default_sink" = "lyne_eq_sink" ]; then
@@ -97,12 +110,14 @@ context.modules = [
             media.name = "Lyne Microphone"
             filter.graph = {
                 nodes = [
+                    $noise_node
                     { type = builtin name = hp label = bq_highpass control = { "Freq" = $mic_hp "Q" = 0.7 } }
                     { type = builtin name = low label = bq_peaking control = { "Freq" = 200.0 "Q" = 1.0 "Gain" = $mic_low } }
                     { type = builtin name = mid label = bq_peaking control = { "Freq" = 1200.0 "Q" = 1.0 "Gain" = $mic_mid } }
                     { type = builtin name = high label = bq_peaking control = { "Freq" = 4000.0 "Q" = 1.0 "Gain" = $mic_high } }
                 ]
                 links = [
+                    $noise_link
                     { output = "hp:Out" input = "low:In" }
                     { output = "low:Out" input = "mid:In" }
                     { output = "mid:Out" input = "high:In" }
