@@ -37,6 +37,26 @@ PanelWindow {
             id: "toggles",
             label: I18n.tr("Toggles"),
             icon: "󰒓"
+        },
+        {
+            id: "resources",
+            label: I18n.tr("Resources"),
+            icon: "󰍛"
+        },
+        {
+            id: "tasks",
+            label: I18n.tr("Tasks"),
+            icon: "󰘬"
+        },
+        {
+            id: "gallery",
+            label: I18n.tr("Gallery"),
+            icon: "󰋩"
+        },
+        {
+            id: "discord",
+            label: I18n.tr("Discord"),
+            icon: "󰙯"
         }
     ]
 
@@ -60,9 +80,9 @@ PanelWindow {
     Rectangle {
         id: surface
 
-        anchors.horizontalCenter: parent.horizontalCenter
         y: Config.barReservedHeight + Config.spacing * 2
-        width: Math.min(760, Math.max(320, root.width - 32))
+        width: Math.min(GameBarService.width, Math.max(480, root.width - 32))
+        x: Math.max(8, Math.min(root.width - width - 8, Math.round((root.width - width) / 2) + GameBarService.offsetX))
         height: content.implicitHeight + Config.padding * 2
         radius: Config.radiusLarge
         color: Qt.alpha(Config.surface0Color, 0.96)
@@ -103,6 +123,38 @@ PanelWindow {
                     Layout.fillWidth: true
                 }
 
+                Item {
+                    Layout.preferredWidth: 18
+                    Layout.preferredHeight: 28
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "⠿"
+                        font.family: Config.font
+                        font.pixelSize: Config.fontSizeNormal
+                        color: Config.subtextColor
+                    }
+
+                    MouseArea {
+                        id: dragHandle
+
+                        anchors.fill: parent
+                        cursorShape: Qt.SizeAllCursor
+                        property real startX: 0
+                        property real startOffset: 0
+
+                        onPressed: mouse => {
+                            dragHandle.startX = mouse.x;
+                            dragHandle.startOffset = GameBarService.offsetX;
+                        }
+
+                        onPositionChanged: mouse => {
+                            if (dragHandle.pressed)
+                                GameBarService.setOffsetX(dragHandle.startOffset + mouse.x - dragHandle.startX);
+                        }
+                    }
+                }
+
                 Rectangle {
                     Layout.preferredWidth: 28
                     Layout.preferredHeight: 28
@@ -128,7 +180,7 @@ PanelWindow {
                 }
             }
 
-            Row {
+            Flow {
                 width: content.width
                 spacing: Config.spacing
 
@@ -171,7 +223,43 @@ PanelWindow {
 
                 width: content.width
                 height: item ? item.implicitHeight : 0
-                sourceComponent: GameBarService.card === "capture" ? captureComponent : GameBarService.card === "media" ? mediaComponent : GameBarService.card === "audio" ? audioComponent : GameBarService.card === "toggles" ? togglesComponent : performanceComponent
+                sourceComponent: GameBarService.card === "resources" ? resourcesComponent : GameBarService.card === "tasks" ? tasksComponent : GameBarService.card === "capture" ? captureComponent : GameBarService.card === "media" ? mediaComponent : GameBarService.card === "audio" ? audioComponent : GameBarService.card === "toggles" ? togglesComponent : GameBarService.card === "gallery" ? galleryComponent : GameBarService.card === "discord" ? discordComponent : performanceComponent
+            }
+        }
+
+        Item {
+            width: 18
+            height: 18
+            anchors {
+                right: parent.right
+                bottom: parent.bottom
+            }
+
+            Text {
+                anchors.centerIn: parent
+                text: "◢"
+                font.family: Config.font
+                font.pixelSize: Config.fontSizeSmall - 1
+                color: Config.subtextColor
+            }
+
+            MouseArea {
+                id: resizeHandle
+
+                anchors.fill: parent
+                cursorShape: Qt.SizeFDiagCursor
+                property real startX: 0
+                property real startWidth: 0
+
+                onPressed: mouse => {
+                    resizeHandle.startX = mouse.x;
+                    resizeHandle.startWidth = surface.width;
+                }
+
+                onPositionChanged: mouse => {
+                    if (resizeHandle.pressed)
+                        GameBarService.setWidth(resizeHandle.startWidth + mouse.x - resizeHandle.startX);
+                }
             }
         }
     }
@@ -179,6 +267,26 @@ PanelWindow {
     Component {
         id: performanceComponent
         PerformanceCard { width: card.width }
+    }
+
+    Component {
+        id: resourcesComponent
+        ResourcesCard { width: card.width }
+    }
+
+    Component {
+        id: tasksComponent
+        TasksCard { width: card.width }
+    }
+
+    Component {
+        id: galleryComponent
+        GalleryCard { width: card.width }
+    }
+
+    Component {
+        id: discordComponent
+        DiscordCard { width: card.width }
     }
 
     Component {

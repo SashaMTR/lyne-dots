@@ -14,9 +14,19 @@ Singleton {
     id: root
 
     readonly property bool enabled: StateService.get("gamebar.enabled", true)
+    readonly property int width: StateService.get("gamebar.width", 760)
+    readonly property int offsetX: StateService.get("gamebar.offsetX", 0)
     property bool open: false
     property string screen: ""
     property string card: StateService.get("gamebar.card", "performance")
+
+    function setWidth(value: real): void {
+        StateService.set("gamebar.width", Math.max(480, Math.min(1400, Math.round(value))));
+    }
+
+    function setOffsetX(value: real): void {
+        StateService.set("gamebar.offsetX", Math.round(value));
+    }
 
     function focusedScreen(): string {
         return Hyprland.focusedMonitor?.name ?? (Quickshell.screens[0]?.name ?? "");
@@ -44,7 +54,7 @@ Singleton {
     }
 
     function setCard(id: string): void {
-        if (["performance", "capture", "media", "audio", "toggles"].indexOf(id) >= 0) {
+        if (["performance", "resources", "tasks", "capture", "media", "audio", "toggles", "gallery", "discord"].indexOf(id) >= 0) {
             root.card = id;
             StateService.set("gamebar.card", id);
         }
@@ -107,7 +117,9 @@ Singleton {
                 enabled: root.enabled,
                 open: root.open,
                 screen: root.screen,
-                card: root.card
+                card: root.card,
+                width: root.width,
+                offsetX: root.offsetX
             });
         }
     }

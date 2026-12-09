@@ -421,7 +421,9 @@
     },
     "gamebar": {
         "enabled": true,
-        "card": "performance"
+        "card": "performance",
+        "width": 760,
+        "offsetX": 0
     },
     "frame": {
         "enabled": false,
