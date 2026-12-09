@@ -142,6 +142,13 @@ Singleton {
             category: "Shell"
         },
         {
+            id: "quickSettings",
+            label: I18n.noop("Quick settings"),
+            icon: "\u{f0493}",
+            description: I18n.noop("The tiles of the Quick Settings panel and their order"),
+            category: "Shell"
+        },
+        {
             id: "screenshot",
             label: I18n.noop("Screenshot"),
             icon: "\u{f0e51}",

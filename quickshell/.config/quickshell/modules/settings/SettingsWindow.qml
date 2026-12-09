@@ -52,6 +52,7 @@ FloatingWindow {
             osd: osdPage,
             audio: audioPage,
             dictation: dictationPage,
+            quickSettings: quickSettingsPage,
             screenshot: screenshotPage,
             windows: windowsPage,
             input: inputPage,
@@ -322,6 +323,11 @@ FloatingWindow {
     Component {
         id: dictationPage
         DictationPage {}
+    }
+
+    Component {
+        id: quickSettingsPage
+        QuickSettingsPage {}
     }
 
     Component {

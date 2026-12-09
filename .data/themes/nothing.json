@@ -1,0 +1,63 @@
+{
+  "name": "Nothing",
+  "palette": {
+    "background": "#000000",
+    "surface0": "#0a0a0a",
+    "surface1": "#121212",
+    "surface2": "#1f1f1f",
+    "surface3": "#333333",
+    "text": "#f2f2f2",
+    "textReverse": "#000000",
+    "subtext": "#b3b3b3",
+    "subtextReverse": "#4d4d4d",
+    "accent": "#d71921",
+    "success": "#8fbf8f",
+    "warning": "#d7b45a",
+    "error": "#ff5a5a",
+    "muted": "#6b6b6b",
+    "greyBlue": "#161616",
+    "blueDark": "#000000"
+  },
+  "opacity": {
+    "background": 1.0
+  },
+  "hyprland": {
+    "activeBorder": "d71921ff",
+    "inactiveBorder": "2a2a2aaa",
+    "shadowColor": "000000ee"
+  },
+  "terminal": {
+    "background": "#000000",
+    "foreground": "#f2f2f2",
+    "selectionBackground": "#1f1f1f",
+    "selectionForeground": "#f2f2f2",
+    "urlColor": "#d71921",
+    "cursor": "#d71921",
+    "cursorTextColor": "#000000",
+    "activeTabBackground": "#d71921",
+    "activeTabForeground": "#000000",
+    "inactiveTabBackground": "#121212",
+    "inactiveTabForeground": "#6b6b6b",
+    "activeBorderColor": "#d71921",
+    "inactiveBorderColor": "#121212",
+    "color0": "#0a0a0a",
+    "color1": "#d71921",
+    "color2": "#8fbf8f",
+    "color3": "#d7b45a",
+    "color4": "#8faed0",
+    "color5": "#c79ab3",
+    "color6": "#8fc7c7",
+    "color7": "#b3b3b3",
+    "color8": "#4d4d4d",
+    "color9": "#ff5a5a",
+    "color10": "#aad0aa",
+    "color11": "#e6c97a",
+    "color12": "#a4c8ee",
+    "color13": "#d8b7df",
+    "color14": "#90d2d5",
+    "color15": "#f2f2f2",
+    "color16": "#c9a187",
+    "color17": "#ba817c"
+  },
+  "wallpaper": "themes/nothing/lyne-nothing-contour.jpg"
+}

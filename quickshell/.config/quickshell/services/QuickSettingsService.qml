@@ -334,6 +334,25 @@ Singleton {
     // User order of tile ids, edited by dragging in the panel
     property bool editTiles: false
     readonly property var tileOrder: StateService.get("quickSettings.order", [])
+    readonly property var hidden: StateService.get("quickSettings.hidden", [])
+
+    function isHidden(id: string): bool {
+        return Array.from(root.hidden).indexOf(id) >= 0;
+    }
+
+    function setHidden(id: string, hidden: bool): void {
+        const list = Array.from(root.hidden);
+        const index = list.indexOf(id);
+        if (hidden && index < 0)
+            list.push(id);
+        else if (!hidden && index >= 0)
+            list.splice(index, 1);
+        StateService.set("quickSettings.hidden", list);
+    }
+
+    function showAllTiles(): void {
+        StateService.set("quickSettings.hidden", []);
+    }
 
     // Tiles the panel shows, in order: the saved ids first, then any tile
     // that wasn't in the list (new version, or unavailable when saved)
@@ -344,7 +363,7 @@ Singleton {
         const out = [];
         for (const id of tileOrder) {
             const tile = byId[id];
-            if (tile && tile.available && !out.includes(tile))
+            if (tile && tile.available && !root.isHidden(id) && !out.includes(tile))
                 out.push(tile);
         }
         for (let i = 0; i < allTiles.length; i++) {
