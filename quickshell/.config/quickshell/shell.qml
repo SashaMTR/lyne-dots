@@ -9,6 +9,7 @@ import qs.services
 import "./modules/bar/"
 import "./modules/stage/"
 import "./modules/sidebar/"
+import "./modules/gamebar/"
 import "./modules/power/"
 import "./modules/lock/"
 import "./modules/screenshot/"
@@ -236,11 +237,17 @@ ShellRoot {
     // Full-height sidebar overlay (SUPER+CTRL+S)
     Sidebar {}
 
+    // Game Bar overlay (SUPER+SHIFT+G)
+    GameBar {}
+
     // Stage backdrop: the wallpaper with its subject filled in, above awww
     StageBackdrop {}
 
     // Shader wallpaper transitions (above awww, below the desktop widgets)
     WallpaperFx {}
+
+    // Ryoku-style monitor frame around the desktop
+    Frame {}
 
     // Optional click-through widgets on the wallpaper
     DesktopWidgets {}
@@ -518,6 +525,13 @@ ShellRoot {
         description: "Sidebar" // i18n-ignore
 
         onPressed: SidebarService.toggle()
+    }
+
+    GlobalShortcut {
+        name: "gamebar"
+        description: "Game Bar" // i18n-ignore
+
+        onPressed: GameBarService.toggle()
     }
 
     GlobalShortcut {

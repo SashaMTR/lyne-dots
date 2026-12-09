@@ -298,6 +298,18 @@ Singleton {
             }
         },
         Tile {
+            tileId: "gamebar"
+            label: I18n.tr("Game bar")
+            icon: "󰍹"
+            status: GameBarService.open ? I18n.tr("Open") : I18n.tr("Closed")
+            active: GameBarService.open
+            available: GameBarService.enabled
+            toggle: () => {
+                root.close();
+                GameBarService.toggle();
+            }
+        },
+        Tile {
             tileId: "mic"
             label: I18n.tr("Microphone")
             icon: AudioService.sourceIcon

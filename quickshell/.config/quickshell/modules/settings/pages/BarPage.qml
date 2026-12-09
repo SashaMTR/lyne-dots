@@ -76,6 +76,75 @@ ColumnLayout {
     }
 
     SettingsGroup {
+        title: I18n.tr("Frame")
+
+        ToggleRow {
+            label: I18n.tr("Frame around the screen")
+            description: I18n.tr("A rounded rail around the monitor, above the wallpaper and below the windows")
+            path: "frame.enabled"
+        }
+
+        SliderRow {
+            enabled: Config.frameEnabled
+            label: I18n.tr("Width")
+            path: "frame.width"
+            from: 1
+            to: 8
+            format: v => v + "px"
+        }
+
+        SliderRow {
+            enabled: Config.frameEnabled
+            label: I18n.tr("Inset")
+            description: I18n.tr("Space between the screen edge and the rail")
+            path: "frame.inset"
+            from: 0
+            to: 24
+            format: v => v + "px"
+        }
+
+        SliderRow {
+            enabled: Config.frameEnabled
+            label: I18n.tr("Corner radius")
+            path: "frame.radius"
+            from: 0
+            to: 40
+            format: v => v + "px"
+        }
+
+        SliderRow {
+            enabled: Config.frameEnabled
+            label: I18n.tr("Opacity")
+            path: "frame.opacity"
+            from: 5
+            to: 100
+            stepSize: 5
+            format: v => v + "%"
+        }
+
+        SelectRow {
+            enabled: Config.frameEnabled
+            label: I18n.tr("Tone")
+            description: I18n.tr("The rail's colour: text, a surface, or the accent")
+            path: "frame.tone"
+            options: [
+                {
+                    label: I18n.tr("Text"),
+                    value: "text"
+                },
+                {
+                    label: I18n.tr("Surface"),
+                    value: "surface"
+                },
+                {
+                    label: I18n.tr("Accent"),
+                    value: "accent"
+                }
+            ]
+        }
+    }
+
+    SettingsGroup {
         title: I18n.tr("Layout")
 
         SelectRow {
@@ -604,6 +673,28 @@ ColumnLayout {
                 icon: "\u{f0453}" // md-restore
                 text: I18n.tr("Reset")
                 onClicked: BarEditService.reset()
+            }
+        }
+    }
+
+    SettingsGroup {
+        title: I18n.tr("Game Bar")
+
+        ToggleRow {
+            label: I18n.tr("Enable the Game Bar")
+            description: I18n.tr("Performance, capture, media, audio and quick toggles in a game overlay, opened with Super + Shift + G")
+            path: "gamebar.enabled"
+        }
+
+        SettingRow {
+            label: I18n.tr("Open")
+            description: I18n.tr("Show the bar on the focused monitor")
+            path: ""
+
+            ActionButton {
+                icon: "󰍹"
+                text: I18n.tr("Open")
+                onClicked: GameBarService.show()
             }
         }
     }

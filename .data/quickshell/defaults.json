@@ -405,6 +405,18 @@
         "side": "right",
         "width": 400
     },
+    "gamebar": {
+        "enabled": true,
+        "card": "performance"
+    },
+    "frame": {
+        "enabled": false,
+        "width": 2,
+        "inset": 8,
+        "radius": 22,
+        "opacity": 45,
+        "tone": "text"
+    },
     "stage": {
         "enabled": false,
         "parallax": true,

@@ -145,6 +145,14 @@ Singleton {
     readonly property int barMargin: barFloating ? getState("bar.margin", 8) : 0
     // Size of the concave corners hanging under a docked bar
     readonly property int barCornerSize: barCorners ? radiusLarge : 0
+
+    // Ryoku-style monitor frame around the desktop
+    readonly property bool frameEnabled: getState("frame.enabled", false)
+    readonly property int frameWidth: getState("frame.width", 1)
+    readonly property int frameInset: getState("frame.inset", 6)
+    readonly property int frameRadius: getState("frame.radius", 18)
+    readonly property int frameOpacity: getState("frame.opacity", 30)
+    readonly property string frameTone: getState("frame.tone", "text")
     // Screen space taken by the bar: popups and the exclusive zone start below it
     readonly property int barReservedHeight: barHeight + barMargin
     // Vertical rail instead of the top/bottom bar
