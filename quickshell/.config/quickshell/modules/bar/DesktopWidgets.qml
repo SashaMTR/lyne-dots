@@ -120,17 +120,10 @@ Scope {
                 height: desktop.height
                 z: 1
                 visible: StageService.active
-                property real phase: 0
-                x: StageService.parallax ? Math.sin(phase) * StageService.amplitude : 0
-                y: StageService.parallax ? Math.cos(phase * 0.73) * StageService.amplitude * 0.55 : 0
-
-                NumberAnimation on phase {
-                    running: StageService.active && StageService.parallax && !DesktopWidgetsService.edit
-                    from: 0
-                    to: Math.PI * 2
-                    duration: 18000
-                    loops: Animation.Infinite
-                }
+                scale: StageService.spatial ? 1 + StageService.depth / 100 * 0.08 : 1
+                transformOrigin: Item.Center
+                x: StageService.parallax ? Math.sin(StageService.phase) * StageService.amplitude * (1 + (StageService.spatial ? StageService.depth / 100 : 0)) : 0
+                y: StageService.parallax ? Math.cos(StageService.phase * 0.73) * StageService.amplitude * 0.55 * (1 + (StageService.spatial ? StageService.depth / 100 : 0)) : 0
 
                 Image {
                     anchors.fill: parent

@@ -38,6 +38,11 @@ Scope {
                 asynchronous: true
                 cache: false
                 smooth: true
+                // The backdrop moves a little against the subject in depth mode
+                scale: StageService.spatial ? 1 + StageService.depth / 100 * 0.04 : 1
+                transformOrigin: Item.Center
+                x: StageService.spatial && StageService.parallax ? -Math.sin(StageService.phase) * StageService.amplitude * StageService.depth / 100 * 0.35 : 0
+                y: StageService.spatial && StageService.parallax ? -Math.cos(StageService.phase * 0.73) * StageService.amplitude * StageService.depth / 100 * 0.2 : 0
             }
         }
     }

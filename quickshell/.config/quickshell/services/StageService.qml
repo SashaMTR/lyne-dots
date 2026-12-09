@@ -16,6 +16,10 @@ Singleton {
     readonly property bool enabled: StateService.get("stage.enabled", false)
     readonly property bool parallax: StateService.get("stage.parallax", true)
     readonly property real amplitude: StateService.get("stage.amplitude", 5)
+    readonly property bool spatial: StateService.get("stage.spatial", false)
+    readonly property real depth: StateService.get("stage.depth", 30)
+    // Shared by the backdrop and the subject, so the two layers move together
+    property real phase: 0
     // Desktop widget keys drawn above the character
     readonly property var front: StateService.get("stage.front", [])
 
@@ -31,6 +35,14 @@ Singleton {
         else
             list.push(key);
         StateService.set("stage.front", list);
+    }
+
+    NumberAnimation on phase {
+        running: root.active && root.parallax
+        from: 0
+        to: Math.PI * 2
+        duration: 18000
+        loops: Animation.Infinite
     }
 
     property string subjectPath: ""
@@ -116,6 +128,14 @@ Singleton {
             root.prepare();
         }
 
+        function spatial(value: bool): void {
+            StateService.set("stage.spatial", value);
+        }
+
+        function depth(value: int): void {
+            StateService.set("stage.depth", value);
+        }
+
         function state(): string {
             return JSON.stringify({
                 enabled: root.enabled,
@@ -123,6 +143,8 @@ Singleton {
                 status: root.status,
                 subject: root.subjectPath,
                 background: root.backgroundPath,
+                spatial: root.spatial,
+                depth: root.depth,
                 front: root.front
             });
         }

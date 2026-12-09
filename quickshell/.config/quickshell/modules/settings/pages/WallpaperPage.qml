@@ -601,6 +601,23 @@ ColumnLayout {
             format: v => v + "px"
         }
 
+        ToggleRow {
+            enabled: StageService.enabled
+            label: I18n.tr("Spatial depth")
+            description: I18n.tr("Scale the backdrop and the character apart for a 3D feel")
+            path: "stage.spatial"
+        }
+
+        SliderRow {
+            enabled: StageService.enabled && StageService.spatial
+            label: I18n.tr("Depth")
+            description: I18n.tr("How much the background and the character separate")
+            path: "stage.depth"
+            from: 0
+            to: 100
+            format: v => v + "%"
+        }
+
         SettingRow {
             label: I18n.tr("Subject")
             description: StageService.status === "preparing" ? I18n.tr("Preparing the cut-out… the first time can take a few seconds") : StageService.status === "ready" ? I18n.tr("Cut out and ready on this wallpaper") : StageService.status === "none" ? I18n.tr("No character found, or the cut-out engine isn't installed") : I18n.tr("Off")
