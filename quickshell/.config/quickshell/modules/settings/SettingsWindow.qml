@@ -51,6 +51,7 @@ FloatingWindow {
             notifications: notificationsPage,
             osd: osdPage,
             audio: audioPage,
+            dictation: dictationPage,
             screenshot: screenshotPage,
             windows: windowsPage,
             input: inputPage,
@@ -316,6 +317,11 @@ FloatingWindow {
     Component {
         id: audioPage
         AudioPage {}
+    }
+
+    Component {
+        id: dictationPage
+        DictationPage {}
     }
 
     Component {

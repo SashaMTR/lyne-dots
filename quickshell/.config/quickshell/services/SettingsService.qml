@@ -135,6 +135,13 @@ Singleton {
             category: "Shell"
         },
         {
+            id: "dictation",
+            label: I18n.noop("Dictation"),
+            icon: "\u{f036c}",
+            description: I18n.noop("Speech to text with the local Whisper model"),
+            category: "Shell"
+        },
+        {
             id: "screenshot",
             label: I18n.noop("Screenshot"),
             icon: "\u{f0e51}",

@@ -535,6 +535,13 @@ ShellRoot {
     }
 
     GlobalShortcut {
+        name: "dictation"
+        description: "Dictation" // i18n-ignore
+
+        onPressed: DictationService.toggle()
+    }
+
+    GlobalShortcut {
         name: "settings"
         description: "Settings" // i18n-ignore
 

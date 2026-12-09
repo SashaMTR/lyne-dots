@@ -310,6 +310,18 @@ Singleton {
             }
         },
         Tile {
+            tileId: "dictation"
+            label: I18n.tr("Dictation")
+            icon: DictationService.recording ? "󰓛" : "󰍬"
+            status: !DictationService.enabled ? I18n.tr("Off") : DictationService.recording ? I18n.tr("Recording") : DictationService.status === "transcribing" ? I18n.tr("Transcribing…") : I18n.tr("Ready")
+            active: DictationService.enabled && DictationService.recording
+            available: DictationService.enabled
+            toggle: () => {
+                root.close();
+                DictationService.toggle();
+            }
+        },
+        Tile {
             tileId: "mic"
             label: I18n.tr("Microphone")
             icon: AudioService.sourceIcon

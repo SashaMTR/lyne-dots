@@ -405,6 +405,12 @@
         "side": "right",
         "width": 400
     },
+    "dictation": {
+        "enabled": false,
+        "model": "small",
+        "language": "fr",
+        "insert": "type"
+    },
     "gamebar": {
         "enabled": true,
         "card": "performance"
