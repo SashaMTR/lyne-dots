@@ -2639,6 +2639,9 @@
         },
         "time": {
             "now": "maintenant"
+        },
+        "state": {
+            "Open": "Ouvert"
         }
     }
 }

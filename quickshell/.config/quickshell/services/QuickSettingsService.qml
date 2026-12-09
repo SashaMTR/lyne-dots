@@ -290,7 +290,7 @@ Singleton {
             tileId: "sidebar"
             label: I18n.tr("Sidebar")
             icon: "▤"
-            status: SidebarService.open ? I18n.tr("Open") : I18n.tr("Closed")
+            status: SidebarService.open ? I18n.trc("state", "Open") : I18n.tr("Closed")
             active: SidebarService.open
             toggle: () => {
                 root.close();
@@ -301,7 +301,7 @@ Singleton {
             tileId: "gamebar"
             label: I18n.tr("Game bar")
             icon: "󰍹"
-            status: GameBarService.open ? I18n.tr("Open") : I18n.tr("Closed")
+            status: GameBarService.open ? I18n.trc("state", "Open") : I18n.tr("Closed")
             active: GameBarService.open
             available: GameBarService.enabled
             toggle: () => {
