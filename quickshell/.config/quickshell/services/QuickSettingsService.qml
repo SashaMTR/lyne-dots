@@ -358,16 +358,17 @@ Singleton {
     // that wasn't in the list (new version, or unavailable when saved)
     readonly property var tiles: {
         const byId = {};
+        const hidden = Array.from(root.hidden);
         for (let i = 0; i < allTiles.length; i++)
             byId[allTiles[i].tileId] = allTiles[i];
         const out = [];
         for (const id of tileOrder) {
             const tile = byId[id];
-            if (tile && tile.available && !root.isHidden(id) && !out.includes(tile))
+            if (tile && tile.available && hidden.indexOf(id) < 0 && !out.includes(tile))
                 out.push(tile);
         }
         for (let i = 0; i < allTiles.length; i++) {
-            if (allTiles[i].available && !out.includes(allTiles[i]))
+            if (allTiles[i].available && hidden.indexOf(allTiles[i].tileId) < 0 && !out.includes(allTiles[i]))
                 out.push(allTiles[i]);
         }
         return out;
@@ -409,6 +410,21 @@ Singleton {
 
         function moveTile(fromId: string, toId: string): void {
             root.moveTile(fromId, toId);
+        }
+
+        function hideTile(id: string, hidden: bool): void {
+            root.setHidden(id, hidden);
+        }
+
+        function showAllTiles(): void {
+            root.showAllTiles();
+        }
+
+        function state(): string {
+            return JSON.stringify({
+                hidden: root.hidden,
+                tiles: root.tiles.map(t => t.tileId)
+            });
         }
     }
 }

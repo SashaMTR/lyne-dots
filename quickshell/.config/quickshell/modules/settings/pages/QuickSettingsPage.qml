@@ -26,7 +26,7 @@ ColumnLayout {
                 label: modelData.label
                 description: modelData.available ? I18n.tr("Show %1 in the panel", modelData.label) : I18n.tr("Unavailable right now")
                 enabled: modelData.available
-                checked: QuickSettingsService.isHidden(modelData.tileId) === false
+                checked: Array.from(QuickSettingsService.hidden).indexOf(modelData.tileId) < 0
                 onToggled: value => QuickSettingsService.setHidden(modelData.tileId, !value)
             }
         }
