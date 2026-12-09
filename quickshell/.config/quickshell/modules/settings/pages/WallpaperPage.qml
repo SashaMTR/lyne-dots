@@ -574,6 +574,47 @@ ColumnLayout {
         }
     }
 
+    // ================= STAGE =================
+    SettingsGroup {
+        title: I18n.tr("Stage")
+
+        ToggleRow {
+            label: I18n.tr("Depth and parallax")
+            description: I18n.tr("Cut the character out of the wallpaper, fill the background and draw the character above the desktop widgets")
+            path: "stage.enabled"
+        }
+
+        ToggleRow {
+            enabled: StageService.enabled
+            label: I18n.tr("Parallax")
+            description: I18n.tr("Let the cut-out drift slowly; turn it off for a still depth layer")
+            path: "stage.parallax"
+        }
+
+        SliderRow {
+            enabled: StageService.enabled && StageService.parallax
+            label: I18n.tr("Parallax amount")
+            description: I18n.tr("How far the character moves")
+            path: "stage.amplitude"
+            from: 0
+            to: 12
+            format: v => v + "px"
+        }
+
+        SettingRow {
+            label: I18n.tr("Subject")
+            description: StageService.status === "preparing" ? I18n.tr("Preparing the cut-out… the first time can take a few seconds") : StageService.status === "ready" ? I18n.tr("Cut out and ready on this wallpaper") : StageService.status === "none" ? I18n.tr("No character found, or the cut-out engine isn't installed") : I18n.tr("Off")
+            path: ""
+
+            ActionButton {
+                visible: StageService.enabled && StageService.status !== "preparing"
+                icon: "󰑐"
+                text: I18n.tr("Prepare")
+                onClicked: StageService.prepare()
+            }
+        }
+    }
+
     // ================= ANIMATED WALLPAPERS =================
     SettingsGroup {
         title: I18n.tr("Animated wallpapers")

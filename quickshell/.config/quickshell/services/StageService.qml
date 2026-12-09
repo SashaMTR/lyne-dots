@@ -1,0 +1,113 @@
+pragma Singleton
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import qs.services
+
+// Ryoku-style Stage: the character is cut out of the wallpaper, the hole is
+// filled, and the character is drawn above the desktop widgets with a slow
+// drift. The two images are made once per wallpaper by scripts/wallfx.
+Singleton {
+    id: root
+
+    readonly property string script: Qt.resolvedUrl("../scripts/wallfx").toString().replace("file://", "")
+    readonly property bool enabled: StateService.get("stage.enabled", false)
+    readonly property bool parallax: StateService.get("stage.parallax", true)
+    readonly property real amplitude: StateService.get("stage.amplitude", 5)
+
+    property string subjectPath: ""
+    property string backgroundPath: ""
+    property string preparedFor: ""
+    // idle | preparing | ready | none
+    property string status: "idle"
+
+    readonly property string current: WallpaperService.currentWallpaper
+    readonly property bool active: enabled && !WallpaperService.fxActive
+        && preparedFor === current && subjectPath !== "" && backgroundPath !== ""
+
+    function refresh(): void {
+        subjectPath = "";
+        backgroundPath = "";
+        preparedFor = "";
+        if (!enabled || current === "" || WallpaperService.isVideo(current)) {
+            status = "idle";
+            return;
+        }
+        status = "preparing";
+        prepareProc.run([root.script, "stage", current], current);
+    }
+
+    function prepare(): void {
+        refresh();
+    }
+
+    onEnabledChanged: refresh()
+
+    Connections {
+        target: WallpaperService
+
+        function onCurrentWallpaperChanged() {
+            root.refresh();
+        }
+    }
+
+    Component.onCompleted: refresh()
+
+    QueuedProcess {
+        id: prepareProc
+
+        stdout: StdioCollector {
+            id: output
+        }
+        stderr: StdioCollector {
+            id: errors
+        }
+        onExited: code => {
+            if (prepareProc.superseded || !root.enabled)
+                return;
+            const path = prepareProc.request;
+            if (path !== root.current)
+                return;
+            const parts = output.text.trim().split(/\s+/).filter(l => l !== "");
+            if (code === 0 && parts.length >= 2) {
+                root.subjectPath = parts[0];
+                root.backgroundPath = parts[1];
+                root.preparedFor = path;
+                root.status = "ready";
+            } else {
+                root.subjectPath = "";
+                root.backgroundPath = "";
+                root.preparedFor = path;
+                root.status = "none";
+            }
+        }
+    }
+
+    IpcHandler {
+        target: "stage"
+
+        function enable(value: bool): void {
+            StateService.set("stage.enabled", value);
+        }
+
+        function toggle(): void {
+            StateService.set("stage.enabled", !root.enabled);
+        }
+
+        function prepare(): void {
+            root.prepare();
+        }
+
+        function state(): string {
+            return JSON.stringify({
+                enabled: root.enabled,
+                active: root.active,
+                status: root.status,
+                subject: root.subjectPath,
+                background: root.backgroundPath
+            });
+        }
+    }
+}

@@ -171,6 +171,8 @@ Warning: modules/settings/WindowSizeControls.qml: Member "y" not found on type "
 Warning: modules/settings/WindowSizeControls.qml: Redundant optional chaining for lookup on non-voidable and non-nullable type QVariantMap [redundant-optional-chaining]
 Warning: modules/sidebar/Sidebar.qml: Member "name" not found on type "QuickshellScreenInfo" [missing-property]
 Warning: modules/sidebar/Sidebar.qml: Type PanelWindow is not creatable. [uncreatable-type]
+Warning: modules/stage/StageBackdrop.qml: Type PanelWindow is not creatable. [uncreatable-type]
+Warning: modules/stage/StageSubject.qml: Type PanelWindow is not creatable. [uncreatable-type]
 Warning: modules/systemMonitor/CpuCard.qml: Unqualified access [unqualified]
 Warning: modules/systemMonitor/ProcessCard.qml: Unqualified access [unqualified]
 Warning: modules/systemMonitor/SystemMonitorButton.qml: Member "screen" not found on type "QObject" [missing-property]

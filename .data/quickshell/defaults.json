@@ -405,6 +405,11 @@
         "side": "right",
         "width": 400
     },
+    "stage": {
+        "enabled": false,
+        "parallax": true,
+        "amplitude": 5
+    },
     "desktopWidgets": {
         "enabled": false,
         "clock": true,

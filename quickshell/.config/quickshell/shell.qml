@@ -7,6 +7,7 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.services
 import "./modules/bar/"
+import "./modules/stage/"
 import "./modules/sidebar/"
 import "./modules/power/"
 import "./modules/lock/"
@@ -235,11 +236,17 @@ ShellRoot {
     // Full-height sidebar overlay (SUPER+CTRL+S)
     Sidebar {}
 
+    // Stage backdrop: the wallpaper with its subject filled in, above awww
+    StageBackdrop {}
+
     // Shader wallpaper transitions (above awww, below the desktop widgets)
     WallpaperFx {}
 
     // Optional click-through widgets on the wallpaper
     DesktopWidgets {}
+
+    // Stage subject: the cut-out character, above the desktop widgets
+    StageSubject {}
 
     // Desktop widget arrange overlay
     LazyLoader {

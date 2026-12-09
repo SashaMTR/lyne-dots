@@ -63,7 +63,7 @@ Bar, launcher, Quick Settings, OSD, lock screen and power menu each come in seve
 <td valign="top">
 
 **Wallpapers, still or moving**<br>
-Images or videos (mp4, webm, mkv) with a frame rate cap and a pause on battery. Image changes get a shader reveal: the character's outline draws first, or pixel colonies eat through the old wallpaper. A library with favorites, renaming and folder imports, and a picker on <kbd>Super</kbd> + <kbd>B</kbd>.
+Images or videos (mp4, webm, mkv) with a frame rate cap and a pause on battery. Image changes get a shader reveal: the character's outline draws first, or pixel colonies eat through the old wallpaper. Stage can lift the character out of the wallpaper, fill the background and float it in front of the desktop widgets with a slow parallax. A library with favorites, renaming and folder imports, and a picker on <kbd>Super</kbd> + <kbd>B</kbd>.
 
 </td>
 <td valign="top">
@@ -381,7 +381,7 @@ Each top-level folder is a [GNU Stow](https://www.gnu.org/software/stow/) packag
 - **Language**: English or Português (Brasil), in Settings › Profile & Region (Automatic follows your system). Dates and numbers follow it.
 - **Machine-specific Hyprland files** live in `~/.config/hypr/local/` (not tracked). Settings writes `settings.lua`, `monitors.lua` and `gpus.lua` there; any other `.lua` file you add is loaded too.
 - **Themes** are JSON files in `~/.local/themes/`. Create one in Settings › Theme › New theme, or copy a file from `.data/themes/`.
-- **Wallpapers** live in `~/.local/wallpapers/`, with each theme's in `themes/<theme>/`. `.data/wallpapers/generator/generate.py --theme-file <json>` renders the contour wallpaper for any palette. Character outlines for the reveal are prepared once per wallpaper and cached; `quickshell/.config/quickshell/scripts/wallfx instalar` sets up the cut-out (~1 GB, via uv), and the picker warms it in the background. Without it, every wallpaper uses pixel colonies.
+- **Wallpapers** live in `~/.local/wallpapers/`, with each theme's in `themes/<theme>/`. `.data/wallpapers/generator/generate.py --theme-file <json>` renders the contour wallpaper for any palette. Character outlines for the reveal are prepared once per wallpaper and cached; `quickshell/.config/quickshell/scripts/wallfx instalar` sets up the cut-out (~1 GB, via uv), and the picker warms it in the background. Without it, every wallpaper uses pixel colonies. Stage reuses that cut-out, fills the hole once and is enabled in Settings › Wallpaper › Stage.
 
 </details>
 
@@ -406,6 +406,7 @@ Partial translations work (untranslated strings show in English). [i18n/README.m
 - [HyprQuickFrame](https://github.com/Ronin-CK/HyprQuickFrame): the screenshot tool's starting point
 - [pocket-dots](https://github.com/diegoMalagrida/pocket-dots): the shader wallpaper transitions (`wallfx`, GPL-3.0)
 - [Monolith Dotfiles](https://github.com/jhonatanoliveira2/monolith-dotfiles): the live Hyprland settings page and the Audio page layout
+- [Ryoku](https://github.com/Ryoku-dev/ryoku): the Stage depth and parallax idea
 - [DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell): inspiration for the installer's TUI layout and its questions before installing
 - [Quickshell](https://quickshell.org), [Hyprland](https://hypr.land), [matugen](https://github.com/InioX/matugen), [awww](https://codeberg.org/LGFae/awww), [cliphist](https://github.com/sentriz/cliphist), [cava](https://github.com/karlstav/cava), [tesseract](https://github.com/tesseract-ocr/tesseract)
 - Weather from [Open-Meteo](https://open-meteo.com); lyrics from [LRCLIB](https://lrclib.net) and NetEase

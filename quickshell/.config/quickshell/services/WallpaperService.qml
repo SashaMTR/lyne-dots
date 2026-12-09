@@ -121,6 +121,9 @@ Singleton {
     // Shader transitions (outline / pixel colonies) for image wallpapers.
     // Videos and the fallback keep awww's transition.
     readonly property bool fxEnabled: getState("wallpaper.fx", true)
+    // Set by WallpaperFx while its reveal is on screen. Stage hides until
+    // the transition has handed the new wallpaper over.
+    property bool fxActive: false
 
     // Pause rules of a video wallpaper (Settings › Wallpaper › Animated
     // wallpapers): every screen covered by a fullscreen window, the session

@@ -80,6 +80,8 @@ Scope {
     property int readyCount: 0
     readonly property int screenCount: screens.instances.length
     readonly property bool active: phase !== "idle"
+    onActiveChanged: WallpaperService.fxActive = root.active
+    Component.onCompleted: WallpaperService.fxActive = false
     function lifted(c) {
         // A palette colour can be dark; the burning edge has to light up.
         return Qt.hsla(c.hslHue, Math.max(c.hslSaturation, 0.55),
