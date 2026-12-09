@@ -214,6 +214,16 @@ ColumnLayout {
             format: v => Math.round(v * 100) + "%"
         }
 
+        SliderRow {
+            label: I18n.tr("Fullscreen opacity")
+            description: I18n.tr("Opacity of a fullscreen window")
+            path: "hyprland.decoration.fullscreen_opacity"
+            from: 0.5
+            to: 1
+            stepSize: 0.05
+            format: v => Math.round(v * 100) + "%"
+        }
+
         ToggleRow {
             label: I18n.tr("Dim inactive windows")
             description: I18n.tr("Darken windows without focus")
@@ -271,6 +281,28 @@ ColumnLayout {
             path: "hyprland.decoration.blur.noise"
             from: 0
             to: 0.2
+            stepSize: 0.01
+            format: v => Number(v).toFixed(2)
+        }
+
+        SliderRow {
+            enabled: root.blurEnabled
+            label: I18n.tr("Blur brightness")
+            description: I18n.tr("Lighten or darken what is behind the window")
+            path: "hyprland.decoration.blur.brightness"
+            from: 0.5
+            to: 1.5
+            stepSize: 0.01
+            format: v => Number(v).toFixed(2)
+        }
+
+        SliderRow {
+            enabled: root.blurEnabled
+            label: I18n.tr("Blur contrast")
+            description: I18n.tr("Contrast of the blurred colours")
+            path: "hyprland.decoration.blur.contrast"
+            from: 0.5
+            to: 1.5
             stepSize: 0.01
             format: v => Number(v).toFixed(2)
         }

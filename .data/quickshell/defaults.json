@@ -263,6 +263,8 @@
                 "size": 8,
                 "passes": 2,
                 "noise": 0.0,
+                "brightness": 1.0,
+                "contrast": 1.0,
                 "vibrancy": 0.1696,
                 "xray": false,
                 "popups": true
@@ -275,6 +277,7 @@
             },
             "rounding_power": 6,
             "active_opacity": 1.0,
+            "fullscreen_opacity": 1.0,
             "dim_inactive": false,
             "dim_strength": 0.5
         },

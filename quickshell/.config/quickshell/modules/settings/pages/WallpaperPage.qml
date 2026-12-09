@@ -619,6 +619,23 @@ ColumnLayout {
         }
 
         SettingRow {
+            enabled: StageService.enabled
+            label: I18n.tr("Arrange widgets")
+            description: I18n.tr("Move the desktop widgets while the character stays behind them")
+            path: ""
+
+            ActionButton {
+                enabled: StageService.enabled
+                icon: "󰕘"
+                text: I18n.tr("Arrange")
+                onClicked: {
+                    SettingsService.close();
+                    DesktopWidgetsService.edit = true;
+                }
+            }
+        }
+
+        SettingRow {
             label: I18n.tr("Subject")
             description: StageService.status === "preparing" ? I18n.tr("Preparing the cut-out… the first time can take a few seconds") : StageService.status === "ready" ? I18n.tr("Cut out and ready on this wallpaper") : StageService.status === "none" ? I18n.tr("No character found, or the cut-out engine isn't installed") : I18n.tr("Off")
             path: ""
