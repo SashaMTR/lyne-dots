@@ -21,9 +21,10 @@ Rectangle {
     signal clicked
 
     implicitHeight: size
-    implicitWidth: root.text !== "" ? contentRow.implicitWidth + 16 : size
+    implicitWidth: root.text !== "" ? Math.min(contentRow.implicitWidth + 16, Config.fontSizeNormal * 18) : size
     Layout.preferredHeight: size
     Layout.preferredWidth: implicitWidth
+    clip: true
     radius: Config.radius
 
     color: mouseArea.containsMouse ? root.hoverColor : root.baseColor
@@ -64,7 +65,9 @@ Rectangle {
 
         Text {
             visible: root.text !== ""
+            Layout.maximumWidth: root.width - 16 - (root.icon !== "" ? contentRow.children[0].implicitWidth + contentRow.spacing : 0)
             text: root.text
+            elide: Text.ElideRight
             font.family: Config.font
             font.pixelSize: Config.fontSizeSmall
             font.bold: true

@@ -2,7 +2,11 @@
 
 The shell (bar, Settings, Quick Settings, launcher, notifications, lock
 screen…) is written in English, and every string it shows goes through
-`I18n` (`services/I18n.qml`). The English text is the key; each language is
+`I18n` (`services/I18n.qml`).
+
+Do not translate product names, commands, flags, paths or acronyms. Keep
+Discord, Hyprland, Quickshell, Zen Browser, Unbound, VRR, iOS, AUR helper,
+files like `~/.config/hypr/...`, and command lines exactly as written. The English text is the key; each language is
 one JSON file here:
 
 ```

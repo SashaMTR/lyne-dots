@@ -27,7 +27,9 @@ ColumnLayout {
 
     Text {
         visible: root.title !== ""
+        Layout.fillWidth: true
         Layout.leftMargin: Config.padding
+        elide: Text.ElideRight
         text: root.title.toUpperCase()
         font.family: Config.font
         font.pixelSize: Config.fontSizeSmall

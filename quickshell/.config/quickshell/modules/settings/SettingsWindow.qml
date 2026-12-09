@@ -658,8 +658,10 @@ FloatingWindow {
                                 spacing: Math.round(Config.padding / 3)
 
                                 Text {
+                                    Layout.fillWidth: true
                                     Layout.leftMargin: Config.padding
                                     Layout.bottomMargin: Config.padding
+                                    elide: Text.ElideRight
                                     text: I18n.translate(category.modelData).toUpperCase()
                                     font.family: Config.font
                                     font.pixelSize: Config.fontSizeSmall
