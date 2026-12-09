@@ -582,6 +582,30 @@ ColumnLayout {
             checked: Number(StateService.get(optionPath, StateService.getDefault(optionPath, 0))) !== 0
             onToggled: value => StateService.set(optionPath, value ? 1 : 0)
         }
+
+        SelectRow {
+            label: I18n.tr("VRR")
+            description: I18n.tr("Variable refresh rate: Off, always On, fullscreen, or games only")
+            path: "hyprland.misc.vrr"
+            options: [
+                {
+                    label: I18n.tr("Off"),
+                    value: 0
+                },
+                {
+                    label: I18n.tr("On"),
+                    value: 1
+                },
+                {
+                    label: I18n.tr("Fullscreen"),
+                    value: 2
+                },
+                {
+                    label: I18n.tr("Game"),
+                    value: 3
+                }
+            ]
+        }
     }
 
     ContextMenu {

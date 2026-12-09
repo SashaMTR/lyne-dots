@@ -128,6 +128,13 @@ Singleton {
             category: "Shell"
         },
         {
+            id: "audio",
+            label: I18n.noop("Audio"),
+            icon: "\u{f057e}",
+            description: I18n.noop("Outputs, inputs and per-application volume"),
+            category: "Shell"
+        },
+        {
             id: "screenshot",
             label: I18n.noop("Screenshot"),
             icon: "\u{f0e51}",

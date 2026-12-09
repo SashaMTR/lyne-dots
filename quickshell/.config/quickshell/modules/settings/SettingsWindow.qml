@@ -50,6 +50,7 @@ FloatingWindow {
             power: powerPage,
             notifications: notificationsPage,
             osd: osdPage,
+            audio: audioPage,
             screenshot: screenshotPage,
             windows: windowsPage,
             input: inputPage,
@@ -310,6 +311,11 @@ FloatingWindow {
     Component {
         id: osdPage
         OsdPage {}
+    }
+
+    Component {
+        id: audioPage
+        AudioPage {}
     }
 
     Component {
