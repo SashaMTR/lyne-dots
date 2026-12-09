@@ -249,11 +249,9 @@ ShellRoot {
     // Ryoku-style monitor frame around the desktop
     Frame {}
 
-    // Optional click-through widgets on the wallpaper
+    // Optional click-through widgets on the wallpaper; Stage's subject
+    // is drawn in this layer, between the widgets
     DesktopWidgets {}
-
-    // Stage subject: the cut-out character, above the desktop widgets
-    StageSubject {}
 
     // Desktop widget arrange overlay
     LazyLoader {

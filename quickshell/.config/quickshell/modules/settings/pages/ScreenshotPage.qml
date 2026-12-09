@@ -227,6 +227,16 @@ ColumnLayout {
     }
 
     SettingsGroup {
+        title: I18n.tr("Capture sound")
+
+        ToggleRow {
+            label: I18n.tr("Sound")
+            description: I18n.tr("Play the desktop's screen-capture sound")
+            path: "screenshot.sound"
+        }
+    }
+
+    SettingsGroup {
         title: I18n.tr("Recording")
 
         TextFieldRow {

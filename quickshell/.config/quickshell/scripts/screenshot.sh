@@ -19,6 +19,7 @@ src="$2"
 geometry="$3"
 folder="$4"
 pattern="${5:-Screenshot_%Y-%m-%d_%H-%M-%S}"
+state="$HOME/.config/quickshell/state.json"
 shift 5
 
 # Copied-only shots stay here for the notification thumbnail, a day at most
@@ -55,6 +56,14 @@ shot="$(unique "$cache/$name.png")"
 magick "$src" -crop "$geometry" +repage "$shot"
 rm -f "$@"
 [ -f "$shot" ] || exit 1
+
+if command -v jq >/dev/null 2>&1 && [ "$(jq -r '.screenshot.sound // false' "$state" 2>/dev/null)" = "true" ]; then
+    if command -v canberra-gtk-play >/dev/null 2>&1; then
+        (canberra-gtk-play -i screen-capture >/dev/null 2>&1 &)
+    elif [ -f /usr/share/sounds/freedesktop/stereo/screen-capture.oga ] && command -v pw-play >/dev/null 2>&1; then
+        (pw-play /usr/share/sounds/freedesktop/stereo/screen-capture.oga >/dev/null 2>&1 &)
+    fi
+fi
 
 # OCR: the text goes to the clipboard, the image is dropped. The crop goes
 # in as it is: upscaling or greying it read worse in tests (screen fonts

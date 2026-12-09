@@ -16,6 +16,22 @@ Singleton {
     readonly property bool enabled: StateService.get("stage.enabled", false)
     readonly property bool parallax: StateService.get("stage.parallax", true)
     readonly property real amplitude: StateService.get("stage.amplitude", 5)
+    // Desktop widget keys drawn above the character
+    readonly property var front: StateService.get("stage.front", [])
+
+    function isFront(key: string): bool {
+        return Array.from(root.front).indexOf(key) >= 0;
+    }
+
+    function toggleFront(key: string): void {
+        const list = Array.from(root.front);
+        const index = list.indexOf(key);
+        if (index >= 0)
+            list.splice(index, 1);
+        else
+            list.push(key);
+        StateService.set("stage.front", list);
+    }
 
     property string subjectPath: ""
     property string backgroundPath: ""
@@ -106,8 +122,13 @@ Singleton {
                 active: root.active,
                 status: root.status,
                 subject: root.subjectPath,
-                background: root.backgroundPath
+                background: root.backgroundPath,
+                front: root.front
             });
+        }
+
+        function front(key: string): void {
+            root.toggleFront(key);
         }
     }
 }

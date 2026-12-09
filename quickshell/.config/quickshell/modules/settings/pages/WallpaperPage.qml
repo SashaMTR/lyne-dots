@@ -615,6 +615,59 @@ ColumnLayout {
         }
     }
 
+    SettingsGroup {
+        title: I18n.tr("In front of the character")
+
+        ToggleRow {
+            enabled: StageService.enabled
+            label: I18n.tr("Clock")
+            checked: StageService.isFront("clock")
+            onToggled: StageService.toggleFront("clock")
+        }
+
+        ToggleRow {
+            enabled: StageService.enabled
+            label: I18n.tr("Weather & tasks")
+            checked: StageService.isFront("info")
+            onToggled: StageService.toggleFront("info")
+        }
+
+        ToggleRow {
+            enabled: StageService.enabled
+            label: I18n.tr("Now playing")
+            checked: StageService.isFront("media")
+            onToggled: StageService.toggleFront("media")
+        }
+
+        ToggleRow {
+            enabled: StageService.enabled
+            label: I18n.tr("System")
+            checked: StageService.isFront("system")
+            onToggled: StageService.toggleFront("system")
+        }
+
+        ToggleRow {
+            enabled: StageService.enabled
+            label: I18n.tr("Agenda")
+            checked: StageService.isFront("agenda")
+            onToggled: StageService.toggleFront("agenda")
+        }
+
+        ToggleRow {
+            enabled: StageService.enabled
+            label: I18n.tr("Notes")
+            checked: StageService.isFront("notes")
+            onToggled: StageService.toggleFront("notes")
+        }
+
+        ToggleRow {
+            enabled: StageService.enabled
+            label: I18n.tr("Quick controls")
+            checked: StageService.isFront("toggles")
+            onToggled: StageService.toggleFront("toggles")
+        }
+    }
+
     // ================= ANIMATED WALLPAPERS =================
     SettingsGroup {
         title: I18n.tr("Animated wallpapers")

@@ -60,7 +60,7 @@ Scope {
             required property var modelData
 
             screen: modelData
-            visible: Config.desktopWidgets && !DesktopWidgetsService.edit && !AmbientService.visible
+            visible: (Config.desktopWidgets || StageService.active) && !DesktopWidgetsService.edit && !AmbientService.visible
             anchors {
                 top: true
                 bottom: true
@@ -111,6 +111,38 @@ Scope {
                 }
             }
 
+            // Stage's character lives in this same layer, between the
+            // widgets that stay behind it and the ones marked "in front".
+            Item {
+                id: stageSubject
+
+                width: desktop.width
+                height: desktop.height
+                z: 1
+                visible: StageService.active
+                property real phase: 0
+                x: StageService.parallax ? Math.sin(phase) * StageService.amplitude : 0
+                y: StageService.parallax ? Math.cos(phase * 0.73) * StageService.amplitude * 0.55 : 0
+
+                NumberAnimation on phase {
+                    running: StageService.active && StageService.parallax && !DesktopWidgetsService.edit
+                    from: 0
+                    to: Math.PI * 2
+                    duration: 18000
+                    loops: Animation.Infinite
+                }
+
+                Image {
+                    anchors.fill: parent
+                    source: StageService.subjectPath ? "file://" + StageService.subjectPath : ""
+                    sourceSize: Qt.size(width, height)
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    cache: false
+                    smooth: true
+                }
+            }
+
             Repeater {
                 model: root.widgets
 
@@ -119,7 +151,8 @@ Scope {
 
                     required property var modelData
 
-                    visible: modelData.on
+                    visible: Config.desktopWidgets && modelData.on
+                    z: StageService.active && StageService.isFront(modelData.key) ? 2 : 0
                     readonly property real widgetScale: DesktopWidgetsService.scaleFor(modelData.key)
                     width: card.implicitWidth * widgetScale
                     height: card.implicitHeight * widgetScale

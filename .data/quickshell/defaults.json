@@ -434,7 +434,8 @@
     "stage": {
         "enabled": false,
         "parallax": true,
-        "amplitude": 5
+        "amplitude": 5,
+        "front": []
     },
     "desktopWidgets": {
         "enabled": false,
@@ -498,7 +499,8 @@
         "guides": true,
         "hints": true,
         "animations": true,
-        "dim": 60
+        "dim": 60,
+        "sound": false
     },
     "settings": {
         "windowSize": "default"
