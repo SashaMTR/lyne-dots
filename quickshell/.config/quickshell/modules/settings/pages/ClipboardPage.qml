@@ -36,6 +36,30 @@ ColumnLayout {
     }
 
     SettingsGroup {
+        title: I18n.tr("Privacy")
+
+        ToggleRow {
+            label: I18n.tr("Pause the history")
+            description: I18n.tr("Copies are not stored until this is turned off")
+            path: "clipboard.pause"
+        }
+
+        ToggleRow {
+            label: I18n.tr("Skip sensitive copies")
+            description: I18n.tr("Password managers can mark a copy as secret; it never reaches the history")
+            path: "clipboard.skipSensitive"
+        }
+
+        TextFieldRow {
+            label: I18n.tr("Ignored apps")
+            description: I18n.tr("Window classes, separated by commas; their copies are not stored")
+            path: "clipboard.ignoreApps"
+            fieldWidth: Config.fontSizeNormal * 20
+            placeholder: I18n.tr("KeePassXC, Bitwarden, 1Password")
+        }
+    }
+
+    SettingsGroup {
         title: I18n.tr("Snippets")
 
         SettingRow {

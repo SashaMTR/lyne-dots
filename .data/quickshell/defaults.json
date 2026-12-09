@@ -117,7 +117,10 @@
     },
     "clipboard": {
         "storeImages": true,
-        "maxItems": 750
+        "maxItems": 750,
+        "pause": false,
+        "skipSensitive": true,
+        "ignoreApps": ""
     },
     "snippets": {
         "items": []
@@ -383,7 +386,12 @@
         "history": []
     },
     "recorder": {
-        "folder": ""
+        "folder": "",
+        "fps": 60,
+        "audio": "both",
+        "quality": "high",
+        "cursor": true,
+        "codec": "auto"
     },
     "replay": {
         "enabled": true,

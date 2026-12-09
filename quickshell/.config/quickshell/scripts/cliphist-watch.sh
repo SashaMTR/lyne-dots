@@ -16,9 +16,12 @@ fi
 
 command -v cliphist >/dev/null || exit 127
 
-pkill -u "$(id -u)" -f "wl-paste --type (text|image) --watch cliphist" 2>/dev/null
+here=$(dirname "$(readlink -f "$0")")
+store="$here/cliphist-store.sh"
 
-setsid -f wl-paste --type text --watch cliphist -max-items "$max_items" store >/dev/null 2>&1
+pkill -u "$(id -u)" -f "wl-paste --type (text|image) --watch .*cliphist" 2>/dev/null
+
+setsid -f wl-paste --type text --watch "$store" text >/dev/null 2>&1
 if [ "$images" = "true" ]; then
-    setsid -f wl-paste --type image --watch cliphist -max-items "$max_items" store >/dev/null 2>&1
+    setsid -f wl-paste --type image --watch "$store" image >/dev/null 2>&1
 fi

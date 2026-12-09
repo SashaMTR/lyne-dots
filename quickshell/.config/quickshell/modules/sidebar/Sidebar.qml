@@ -757,6 +757,64 @@ Scope {
                                     onMoved: val => AudioService.setSourceVolume(val)
                                     onIconClicked: AudioService.toggleSourceMute()
                                 }
+
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    Layout.topMargin: Config.padding
+                                    visible: BrightnessService.available
+                                    spacing: Config.padding + 2
+
+                                    Text {
+                                        text: BrightnessService.iconFor(BrightnessService.current ? BrightnessService.current.brightness : 1)
+                                        font.family: Config.font
+                                        font.pixelSize: Config.fontSizeIconSmall
+                                        color: Config.accentColor
+                                    }
+
+                                    ColumnLayout {
+                                        Layout.fillWidth: true
+                                        spacing: 0
+
+                                        Text {
+                                            Layout.fillWidth: true
+                                            text: I18n.tr("Brightness")
+                                            font.family: Config.font
+                                            font.pixelSize: Config.fontSizeSmall
+                                            font.bold: true
+                                            color: Config.textColor
+                                        }
+
+                                        Text {
+                                            Layout.fillWidth: true
+                                            text: BrightnessService.current ? BrightnessService.current.label : ""
+                                            font.family: Config.font
+                                            font.pixelSize: Config.fontSizeSmall - 2
+                                            color: Config.subtextColor
+                                            elide: Text.ElideRight
+                                        }
+                                    }
+
+                                    Text {
+                                        text: BrightnessService.current ? Math.round(BrightnessService.current.brightness * 100) + "%" : ""
+                                        font.family: Config.font
+                                        font.pixelSize: Config.fontSizeSmall
+                                        font.bold: true
+                                        color: Config.subtextColor
+                                    }
+                                }
+
+                                QsSlider {
+                                    Layout.fillWidth: true
+                                    visible: BrightnessService.available
+                                    icon: BrightnessService.iconFor(BrightnessService.current ? BrightnessService.current.brightness : 1)
+                                    value: BrightnessService.current ? BrightnessService.current.brightness : 0
+                                    fillColor: Config.accentColor
+                                    wheelEnabled: false
+                                    onMoved: val => {
+                                        if (BrightnessService.current)
+                                            BrightnessService.current.set(val);
+                                    }
+                                }
                             }
                         }
 

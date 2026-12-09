@@ -13,7 +13,12 @@ Singleton {
     id: root
 
     readonly property string script: Qt.resolvedUrl("../scripts/recorder.sh").toString().replace("file://", "")
-    readonly property string folder: StateService.get("recorder.folder", "") !== "" ? StateService.get("recorder.folder", "") : Quickshell.env("HOME") + "/Vidéos/Enregistrements"
+    readonly property string folder: {
+        const value = StateService.get("recorder.folder", "");
+        if (value === "")
+            return Quickshell.env("HOME") + "/Vidéos/Enregistrements";
+        return value.startsWith("~/") ? Quickshell.env("HOME") + value.slice(1) : value;
+    }
 
     property bool recording: false
     property bool starting: false

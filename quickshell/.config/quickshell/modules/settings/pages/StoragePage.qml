@@ -15,6 +15,7 @@ ColumnLayout {
     Component.onCompleted: {
         DiskUsageService.refresh();
         BtrfsService.refresh();
+        MaintenanceService.refresh();
     }
 
     SettingsGroup {
@@ -53,6 +54,67 @@ ColumnLayout {
                 icon: "󰑐"
                 text: I18n.tr("Refresh")
                 onClicked: DiskUsageService.refresh()
+            }
+        }
+    }
+
+    SettingsGroup {
+        title: I18n.tr("Cleanup")
+
+        SettingRow {
+            label: I18n.tr("Trash")
+            description: MaintenanceService.formatBytes(MaintenanceService.data.trashSize ?? 0) + " · " + I18n.trn("%n item", "%n items", MaintenanceService.data.trashCount ?? 0)
+
+            ActionButton {
+                icon: "󰃢"
+                text: I18n.tr("Empty")
+                onClicked: MaintenanceService.emptyTrash()
+            }
+        }
+
+        SettingRow {
+            label: I18n.tr("Thumbnails")
+            description: MaintenanceService.formatBytes(MaintenanceService.data.thumbSize ?? 0)
+
+            ActionButton {
+                icon: "󰃢"
+                text: I18n.tr("Clean")
+                onClicked: MaintenanceService.cleanThumbs()
+            }
+        }
+
+        SettingRow {
+            label: I18n.tr("Package cache")
+            description: MaintenanceService.formatBytes(MaintenanceService.data.pkgCache ?? 0)
+
+            ActionButton {
+                icon: "󰃢"
+                text: I18n.tr("Clean")
+                onClicked: MaintenanceService.cleanPacman()
+            }
+        }
+
+        SettingRow {
+            label: I18n.tr("Journal")
+            description: MaintenanceService.formatBytes(MaintenanceService.data.journalSize ?? 0)
+
+            ActionButton {
+                icon: "󰃢"
+                text: I18n.tr("Clean")
+                onClicked: MaintenanceService.cleanJournal()
+            }
+        }
+
+        SettingRow {
+            label: I18n.tr("Analyze")
+            description: I18n.tr("Read the sizes again; caches regenerate when needed")
+            path: ""
+
+            ActionButton {
+                icon: "󰑐"
+                text: MaintenanceService.loading ? I18n.tr("Reading…") : I18n.tr("Refresh")
+                enabled: !MaintenanceService.loading
+                onClicked: MaintenanceService.refresh()
             }
         }
     }

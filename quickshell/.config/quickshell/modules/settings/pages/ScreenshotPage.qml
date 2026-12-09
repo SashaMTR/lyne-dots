@@ -227,6 +227,116 @@ ColumnLayout {
     }
 
     SettingsGroup {
+        title: I18n.tr("Recording")
+
+        TextFieldRow {
+            label: I18n.tr("Folder")
+            description: I18n.tr("Empty uses ~/Vidéos/Enregistrements")
+            path: "recorder.folder"
+            fieldWidth: Config.fontSizeNormal * 20
+            placeholder: Quickshell.env("HOME") + "/Vidéos/Enregistrements"
+        }
+
+        SelectRow {
+            label: I18n.tr("Frame rate")
+            path: "recorder.fps"
+            segmentWidth: Config.fontSizeNormal * 4
+            options: [
+                {
+                    label: "30",
+                    value: 30
+                },
+                {
+                    label: "60",
+                    value: 60
+                },
+                {
+                    label: "120",
+                    value: 120
+                }
+            ]
+        }
+
+        SelectRow {
+            label: I18n.tr("Audio")
+            path: "recorder.audio"
+            segmentWidth: Config.fontSizeNormal * 5
+            options: [
+                {
+                    label: I18n.tr("None"),
+                    value: "none"
+                },
+                {
+                    label: I18n.tr("Output"),
+                    value: "output"
+                },
+                {
+                    label: I18n.tr("Microphone"),
+                    value: "mic"
+                },
+                {
+                    label: I18n.tr("Both"),
+                    value: "both"
+                }
+            ]
+        }
+
+        SelectRow {
+            label: I18n.tr("Quality")
+            path: "recorder.quality"
+            segmentWidth: Config.fontSizeNormal * 5
+            options: [
+                {
+                    label: I18n.tr("Medium"),
+                    value: "medium"
+                },
+                {
+                    label: I18n.tr("High"),
+                    value: "high"
+                },
+                {
+                    label: I18n.tr("Very high"),
+                    value: "very_high"
+                },
+                {
+                    label: I18n.tr("Ultra"),
+                    value: "ultra"
+                }
+            ]
+        }
+
+        ToggleRow {
+            label: I18n.tr("Cursor")
+            description: I18n.tr("Draw the pointer in the recording")
+            path: "recorder.cursor"
+        }
+
+        SelectRow {
+            label: I18n.tr("Codec")
+            path: "recorder.codec"
+            segmentWidth: Config.fontSizeNormal * 4
+            options: [
+                {
+                    label: I18n.tr("Auto"),
+                    value: "auto"
+                },
+                {
+                    label: "H.264",
+                    value: "h264"
+                },
+                {
+                    label: "HEVC",
+                    value: "hevc"
+                },
+                {
+                    label: "AV1",
+                    value: "av1"
+                }
+            ]
+        }
+    }
+
+    SettingsGroup {
         title: I18n.tr("Copy text")
 
         SettingRow {

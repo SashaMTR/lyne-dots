@@ -74,10 +74,12 @@ json_status() {
     local disk_used disk_total disk_free
     read -r disk_used disk_total disk_free <<<"$(df -B1 / | awk 'NR==2 {print $3, $2, $4}')"
 
-    local trash_size=0 trash_count=0 pkg_cache=0
+    local trash_size=0 trash_count=0 pkg_cache=0 thumb_size=0 journal_size=0
     if command -v du >/dev/null 2>&1; then
         trash_size=$(du -sb "$HOME/.local/share/Trash" 2>/dev/null | cut -f1)
         pkg_cache=$(du -sb /var/cache/pacman/pkg 2>/dev/null | cut -f1)
+        thumb_size=$(du -sb "$HOME/.cache/thumbnails" 2>/dev/null | cut -f1)
+        journal_size=$(du -sb /var/log/journal 2>/dev/null | cut -f1)
     fi
     if command -v gio >/dev/null 2>&1; then
         trash_count=$(gio trash --list 2>/dev/null | sed '/^$/d' | wc -l)
@@ -107,9 +109,21 @@ json_status() {
         --argjson trashSize "${trash_size:-0}" \
         --argjson trashCount "${trash_count:-0}" \
         --argjson pkgCache "${pkg_cache:-0}" \
+        --argjson thumbSize "${thumb_size:-0}" \
+        --argjson journalSize "${journal_size:-0}" \
         --arg kernel "$running" \
         --argjson uptime "$(cut -d. -f1 /proc/uptime)" \
-        '{repo: $repo, aur: $aur, backup: $backup, backupAge: $backupAge, backupSize: $backupSize, smart: $smart, nvmeTemp: $nvmeTemp, nvmeSpare: $nvmeSpare, nvmeUsed: $nvmeUsed, nvmeWritten: $nvmeWritten, nvmeCritical: $nvmeCritical, secureBoot: $secureBoot, bootEntry: $bootEntry, pacnew: $pacnew, failedSystem: $failedSystem, failedUser: $failedUser, reboot: $reboot, diskUsed: $diskUsed, diskTotal: $diskTotal, diskFree: $diskFree, trashSize: $trashSize, trashCount: $trashCount, pkgCache: $pkgCache, kernel: $kernel, uptime: $uptime}'
+        '{repo: $repo, aur: $aur, backup: $backup, backupAge: $backupAge, backupSize: $backupSize, smart: $smart, nvmeTemp: $nvmeTemp, nvmeSpare: $nvmeSpare, nvmeUsed: $nvmeUsed, nvmeWritten: $nvmeWritten, nvmeCritical: $nvmeCritical, secureBoot: $secureBoot, bootEntry: $bootEntry, pacnew: $pacnew, failedSystem: $failedSystem, failedUser: $failedUser, reboot: $reboot, diskUsed: $diskUsed, diskTotal: $diskTotal, diskFree: $diskFree, trashSize: $trashSize, trashCount: $trashCount, pkgCache: $pkgCache, thumbSize: $thumbSize, journalSize: $journalSize, kernel: $kernel, uptime: $uptime}'
+}
+
+clean_pacman() {
+    if command -v paccache >/dev/null 2>&1; then
+        sudo -n paccache -rk1 >/dev/null 2>&1 || true
+    fi
+}
+
+clean_journal() {
+    sudo -n journalctl --vacuum-size=256M >/dev/null 2>&1 || true
 }
 
 case "${1:-}" in
@@ -117,10 +131,20 @@ case "${1:-}" in
         json_status
         ;;
     cleanup)
-        if command -v paccache >/dev/null 2>&1; then
-            sudo -n paccache -rk1 >/dev/null 2>&1 || true
-        fi
-        sudo -n journalctl --vacuum-size=256M >/dev/null 2>&1 || true
+        clean_pacman
+        clean_journal
+        echo "ok"
+        ;;
+    clean-pacman)
+        clean_pacman
+        echo "ok"
+        ;;
+    clean-journal)
+        clean_journal
+        echo "ok"
+        ;;
+    clean-thumbs)
+        rm -rf "$HOME/.cache/thumbnails"/* 2>/dev/null || true
         echo "ok"
         ;;
     empty-trash)

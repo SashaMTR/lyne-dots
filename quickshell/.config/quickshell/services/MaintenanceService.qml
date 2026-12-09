@@ -87,6 +87,18 @@ Singleton {
         _run("empty-trash");
     }
 
+    function cleanThumbs(): void {
+        _run("clean-thumbs");
+    }
+
+    function cleanPacman(): void {
+        _run("clean-pacman");
+    }
+
+    function cleanJournal(): void {
+        _run("clean-journal");
+    }
+
     function backup(): void {
         _run("backup");
     }

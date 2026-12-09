@@ -5,6 +5,7 @@
 set -u
 
 state_dir="${XDG_RUNTIME_DIR:-/tmp}/lyne-recorder"
+state_json="$HOME/.config/quickshell/state.json"
 pidfile="$state_dir/pid"
 pathfile="$state_dir/path"
 startfile="$state_dir/started"
@@ -13,6 +14,10 @@ mkdir -p "$state_dir"
 
 usage() {
     echo "usage: recorder.sh start [screen|region [WxH+X+Y]] | stop | status | toggle" >&2
+}
+
+jget() {
+    jq -r "$1 // empty" "$state_json" 2>/dev/null || true
 }
 
 is_recording() {
@@ -66,24 +71,47 @@ start() {
     fi
     cleanup
 
-    local dir="${LYNE_RECORDER_DIR:-$HOME/Vidéos/Enregistrements}"
+    local dir="${LYNE_RECORDER_DIR:-$(jget '.recorder.folder')}"
+    [ -n "$dir" ] || dir="$HOME/Vidéos/Enregistrements"
+    case "$dir" in
+        ~/*) dir="$HOME/${dir#~/}" ;;
+    esac
     mkdir -p "$dir" || exit 1
     local file="$dir/Enregistrement_$(date +%Y-%m-%d_%H-%M-%S).mp4"
-    local fps="${LYNE_RECORDER_FPS:-60}"
-    local audio="${LYNE_RECORDER_AUDIO:-default_output|default_input}"
+    local fps="${LYNE_RECORDER_FPS:-$(jget '.recorder.fps')}"
+    [ -n "$fps" ] || fps=60
+    local audio_choice="${LYNE_RECORDER_AUDIO:-$(jget '.recorder.audio')}"
+    local audio=""
+    case "$audio_choice" in
+        none) audio="" ;;
+        output) audio="default_output" ;;
+        mic) audio="default_input" ;;
+        both|*) audio="default_output|default_input" ;;
+    esac
+    local quality="${LYNE_RECORDER_QUALITY:-$(jget '.recorder.quality')}"
+    [ -n "$quality" ] || quality=high
+    local cursor="no"
+    [ "$(jget '.recorder.cursor')" != "false" ] && cursor="yes"
+    local codec="${LYNE_RECORDER_CODEC:-$(jget '.recorder.codec')}"
+    [ -n "$codec" ] || codec=auto
 
-    local -a args=(-w screen -c mp4 -f "$fps" -a "$audio" -q high -cursor yes -o "$file")
+    local -a args
     if [ "$mode" = "region" ]; then
         if [ -z "$region" ]; then
             echo "recording=0"
             echo "error=no region selected"
             exit 2
         fi
-        args=(-w region -region "$region" -c mp4 -f "$fps" -a "$audio" -q high -cursor yes -o "$file")
-    elif [ "$mode" != "screen" ]; then
+        args=(-w region -region "$region" -c mp4 -f "$fps" -q "$quality" -cursor "$cursor")
+    elif [ "$mode" = "screen" ]; then
+        args=(-w screen -c mp4 -f "$fps" -q "$quality" -cursor "$cursor")
+    else
         usage
         exit 2
     fi
+    [ -n "$audio" ] && args+=(-a "$audio")
+    [ "$codec" != "auto" ] && args+=(-k "$codec")
+    args+=(-o "$file")
 
     setsid gpu-screen-recorder "${args[@]}" >"$logfile" 2>&1 &
     local pid=$!
