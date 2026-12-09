@@ -128,6 +128,20 @@ Singleton {
             label: I18n.tr("Clipboard"),
             icon: "\u{f014d}",
             placeholder: I18n.tr("Search the clipboard…")
+        },
+        {
+            id: "packages",
+            prefix: "%",
+            label: I18n.tr("Packages"),
+            icon: "󰏗",
+            placeholder: I18n.tr("Search Arch packages…  (Enter installs with pacman)")
+        },
+        {
+            id: "radio",
+            prefix: "&",
+            label: I18n.tr("Radio"),
+            icon: "󰓃",
+            placeholder: I18n.tr("Internet radio stations…")
         }
     ]
     readonly property var mode: modes.find(m => m.prefix !== "" && query.startsWith(m.prefix)) ?? modes[0]
@@ -408,6 +422,126 @@ Singleton {
             })) : _search(toolIndex, () => 0)) : []
 
     // ========================================================================
+    // RADIO
+    // ========================================================================
+
+    function playRadio(name, url) {
+        Quickshell.execDetached(["sh", "-c", "p=$(cat /tmp/lyne-radio.pid 2>/dev/null); [ -n \"$p\" ] && kill \"$p\" 2>/dev/null; mpv --no-video --force-window=no --audio-client-name=LyneRadio --title=\"$1\" \"$2\" >/dev/null 2>&1 & echo $! > /tmp/lyne-radio.pid", "sh", name, url]);
+    }
+
+    function stopRadio() {
+        Quickshell.execDetached(["sh", "-c", "p=$(cat /tmp/lyne-radio.pid 2>/dev/null); [ -n \"$p\" ] && kill \"$p\" 2>/dev/null; rm -f /tmp/lyne-radio.pid"]);
+    }
+
+    readonly property var radioItems: [
+        {
+            id: "radio-stop",
+            name: I18n.tr("Stop the radio"),
+            comment: I18n.tr("Stops the station started from here"),
+            glyph: "󰓛",
+            run: () => root.stopRadio()
+        },
+        {
+            id: "radio-fip",
+            name: "FIP",
+            comment: I18n.tr("Radio France · jazz and eclectic"),
+            glyph: "󰓃",
+            run: () => root.playRadio("FIP", "https://icecast.radiofrance.fr/fip-hifi.aac")
+        },
+        {
+            id: "radio-france-inter",
+            name: "France Inter",
+            comment: I18n.tr("Radio France · news and talk"),
+            glyph: "󰓃",
+            run: () => root.playRadio("France Inter", "https://icecast.radiofrance.fr/franceinter-hifi.aac")
+        },
+        {
+            id: "radio-france-musique",
+            name: "France Musique",
+            comment: I18n.tr("Radio France · classical"),
+            glyph: "󰓃",
+            run: () => root.playRadio("France Musique", "https://icecast.radiofrance.fr/francemusique-hifi.aac")
+        },
+        {
+            id: "radio-groove-salad",
+            name: "SomaFM Groove Salad",
+            comment: I18n.tr("SomaFM · ambient and downtempo"),
+            glyph: "󰓃",
+            run: () => root.playRadio("Groove Salad", "https://ice1.somafm.com/groovesalad-256-mp3")
+        },
+        {
+            id: "radio-drone-zone",
+            name: "SomaFM Drone Zone",
+            comment: I18n.tr("SomaFM · atmospheric ambient"),
+            glyph: "󰓃",
+            run: () => root.playRadio("Drone Zone", "https://ice1.somafm.com/dronezone-256-mp3")
+        },
+        {
+            id: "radio-deep-space-one",
+            name: "SomaFM Deep Space One",
+            comment: I18n.tr("SomaFM · deep ambient and space music"),
+            glyph: "󰓃",
+            run: () => root.playRadio("Deep Space One", "https://ice1.somafm.com/deepspaceone-128-mp3")
+        },
+        {
+            id: "radio-paradise",
+            name: "Radio Paradise",
+            comment: I18n.tr("Eclectic listener-supported radio"),
+            glyph: "󰓃",
+            run: () => root.playRadio("Radio Paradise", "https://stream.radioparadise.com/aac-320")
+        },
+        {
+            id: "radio-jazz24",
+            name: "Jazz24",
+            comment: I18n.tr("Jazz, all day"),
+            glyph: "󰓃",
+            run: () => root.playRadio("Jazz24", "https://live.wostreaming.net/direct/ppm-jazz24aac-ibc1")
+        },
+        {
+            id: "radio-nightride",
+            name: "Nightride FM",
+            comment: I18n.tr("Synthwave and dark electronic"),
+            glyph: "󰓃",
+            run: () => root.playRadio("Nightride FM", "https://stream.nightride.fm/nightride.m4a")
+        }
+    ]
+
+    readonly property var radioIndex: radioItems.map(item => ({
+                item: item,
+                id: item.id,
+                fields: [_field(item.name, 1, true), _field(item.comment, 0.4, false)]
+            }))
+
+    readonly property var radioMatches: mode.id === "radio" ? (term === "" ? radioItems.map(item => ({
+                item: item,
+                id: item.id,
+                positions: []
+            })) : _search(radioIndex, () => 0)) : []
+
+    // ========================================================================
+    // PACKAGES
+    // ========================================================================
+
+    property var packageItems: []
+    property bool packageLoading: false
+    property string packageError: ""
+    property string packageTerm: ""
+
+    function searchPackages(text: string): void {
+        packageTerm = text;
+        if (text === "") {
+            packageItems = [];
+            packageError = "";
+            packageLoading = false;
+            return;
+        }
+        packageLoading = true;
+        packageError = "";
+        packageProc.command = ["sh", "-c", "command -v pacman >/dev/null || exit 127; pacman -Ss --color=never -- \"$1\" | head -n 240", "sh", text];
+        packageProc.running = true;
+    }
+
+    // ========================================================================
     // RECENT FILES
     // ========================================================================
 
@@ -557,6 +691,10 @@ Singleton {
             return windowMatches.map(m => m.item);
         case "files":
             return fileItems;
+        case "packages":
+            return packageItems;
+        case "radio":
+            return radioMatches.map(m => m.item);
         default:
             return filteredApps;
         }
@@ -569,7 +707,7 @@ Singleton {
     // Matched name chars per item id, for highlighting
     readonly property var namePositions: {
         const map = {};
-        for (const m of [...appMatches, ...actionMatches, ...clipMatches, ...windowMatches, ...snippetMatches, ...recentMatches, ...toolMatches, ...noteMatches])
+        for (const m of [...appMatches, ...actionMatches, ...clipMatches, ...windowMatches, ...snippetMatches, ...recentMatches, ...toolMatches, ...noteMatches, ...radioMatches])
             map[m.id] = m.positions;
         return map;
     }
@@ -950,6 +1088,15 @@ Singleton {
             calcResult = "";
             calcError = "";
         }
+        if (mode.id === "packages") {
+            if (term === "") {
+                packageItems = [];
+                packageError = "";
+                packageLoading = false;
+            } else {
+                packageDelay.restart();
+            }
+        }
     }
 
     Timer {
@@ -1079,6 +1226,66 @@ Singleton {
         }
     }
 
+    // --- Packages: pacman -Ss runs a moment after typing stops ---
+
+    Timer {
+        id: packageDelay
+        interval: 300
+        onTriggered: {
+            if (mode.id === "packages" && term !== "")
+                root.searchPackages(term);
+        }
+    }
+
+    Process {
+        id: packageProc
+
+        stdout: StdioCollector {
+            id: packageOut
+        }
+        stderr: StdioCollector {
+            id: packageErr
+        }
+
+        onExited: code => {
+            if (root.packageTerm !== root.term)
+                return;
+            root.packageLoading = false;
+            if (code === 127) {
+                root.packageItems = [];
+                root.packageError = I18n.tr("pacman isn't available");
+                return;
+            }
+            if (code !== 0) {
+                root.packageItems = [];
+                root.packageError = packageErr.text.trim() || I18n.tr("Package search failed");
+                return;
+            }
+            const lines = packageOut.text.split("\n");
+            const items = [];
+            let current = null;
+            for (const line of lines) {
+                const header = line.match(/^(\S+)\/(\S+)\s+(\S+)/);
+                if (header) {
+                    current = {
+                        id: "pkg-" + header[1] + "/" + header[2],
+                        name: header[2],
+                        comment: header[1] + " " + header[3] + (line.includes("[installed]") ? " · " + I18n.tr("installed") : ""),
+                        glyph: "󰏗",
+                        run: () => Quickshell.execDetached(AppsService.floatingTerminalArgv(["sudo", "pacman", "-S", "--needed", header[2]]))
+                    };
+                    items.push(current);
+                } else if (current && line.startsWith(" ") && line.trim() !== "") {
+                    current.comment += " · " + line.trim();
+                }
+                if (items.length >= 20)
+                    break;
+            }
+            root.packageItems = items;
+            root.packageError = "";
+        }
+    }
+
     // The history is read when the clipboard mode opens (not while typing)
     onModeIdChanged: {
         if (modeId === "clipboard" && visible)
@@ -1092,6 +1299,15 @@ Singleton {
                 filesLoading = false;
             } else {
                 fileDelay.restart();
+            }
+        }
+        if (modeId === "packages") {
+            if (term === "") {
+                packageItems = [];
+                packageError = "";
+                packageLoading = false;
+            } else {
+                packageDelay.restart();
             }
         }
     }

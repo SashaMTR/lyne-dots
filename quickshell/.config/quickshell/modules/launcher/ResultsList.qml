@@ -108,6 +108,33 @@ ListView {
                 text: term === "" ? I18n.tr("Type to search the open windows") : I18n.tr("No window matches “%1”", term)
             };
         }
+        if (mode === "packages") {
+            if (LauncherService.packageError !== "")
+                return {
+                    icon: "\u{f0028}",
+                    text: LauncherService.packageError
+                };
+            if (LauncherService.packageLoading)
+                return {
+                    icon: "󰏗",
+                    text: I18n.tr("Searching packages…")
+                };
+            if (term === "")
+                return {
+                    icon: "󰏗",
+                    text: I18n.tr("Type a package name, then Enter installs it with pacman")
+                };
+            return {
+                icon: "󰏗",
+                text: I18n.tr("No package matches “%1”", term)
+            };
+        }
+        if (mode === "radio") {
+            return {
+                icon: "󰓃",
+                text: term === "" ? I18n.tr("No station") : I18n.tr("No station matches “%1”", term)
+            };
+        }
         if (mode === "files") {
             if (LauncherService.filesError !== "")
                 return {
