@@ -383,7 +383,20 @@
         "tiling": true
     },
     "audio": {
-        "maxVolume": 100
+        "maxVolume": 100,
+        "fx": {
+            "eq": false,
+            "eqLow": 0,
+            "eqLowMid": 0,
+            "eqMid": 0,
+            "eqHighMid": 0,
+            "eqHigh": 0,
+            "mic": false,
+            "micHighpass": 100,
+            "micLow": 0,
+            "micMid": 0,
+            "micHigh": 0
+        }
     },
     "focus": {
         "dnd": true,

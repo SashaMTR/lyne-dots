@@ -156,6 +156,131 @@ ColumnLayout {
     }
 
     SettingsGroup {
+        title: I18n.tr("Equalizer")
+
+        ToggleRow {
+            label: I18n.tr("Output equalizer")
+            description: I18n.tr("Play the output through a Lyne filter; the hardware volume stays as it is")
+            path: "audio.fx.eq"
+        }
+
+        SliderRow {
+            enabled: AudioFxService.eq
+            label: I18n.tr("Bass")
+            description: I18n.tr("80 Hz shelf")
+            path: "audio.fx.eqLow"
+            from: -12
+            to: 12
+            stepSize: 0.5
+            format: v => (v > 0 ? "+" : "") + v + " dB"
+        }
+
+        SliderRow {
+            enabled: AudioFxService.eq
+            label: I18n.tr("Low mids")
+            description: I18n.tr("250 Hz")
+            path: "audio.fx.eqLowMid"
+            from: -12
+            to: 12
+            stepSize: 0.5
+            format: v => (v > 0 ? "+" : "") + v + " dB"
+        }
+
+        SliderRow {
+            enabled: AudioFxService.eq
+            label: I18n.tr("Mids")
+            description: I18n.tr("1 kHz")
+            path: "audio.fx.eqMid"
+            from: -12
+            to: 12
+            stepSize: 0.5
+            format: v => (v > 0 ? "+" : "") + v + " dB"
+        }
+
+        SliderRow {
+            enabled: AudioFxService.eq
+            label: I18n.tr("High mids")
+            description: I18n.tr("4 kHz")
+            path: "audio.fx.eqHighMid"
+            from: -12
+            to: 12
+            stepSize: 0.5
+            format: v => (v > 0 ? "+" : "") + v + " dB"
+        }
+
+        SliderRow {
+            enabled: AudioFxService.eq
+            label: I18n.tr("Treble")
+            description: I18n.tr("12 kHz shelf")
+            path: "audio.fx.eqHigh"
+            from: -12
+            to: 12
+            stepSize: 0.5
+            format: v => (v > 0 ? "+" : "") + v + " dB"
+        }
+
+        SettingRow {
+            visible: AudioFxService.lastError !== ""
+            label: I18n.tr("Filter error")
+            description: AudioFxService.lastError
+        }
+    }
+
+    SettingsGroup {
+        title: I18n.tr("Microphone EQ")
+
+        ToggleRow {
+            label: I18n.tr("Microphone filter")
+            description: I18n.tr("Make a Lyne microphone the default input; Jarvis keeps its echo-cancelled source")
+            path: "audio.fx.mic"
+        }
+
+        SliderRow {
+            enabled: AudioFxService.mic
+            label: I18n.tr("High-pass")
+            description: I18n.tr("Cuts rumble and handling noise")
+            path: "audio.fx.micHighpass"
+            from: 40
+            to: 200
+            stepSize: 5
+            format: v => v + " Hz"
+        }
+
+        SliderRow {
+            enabled: AudioFxService.mic
+            label: I18n.tr("Warmth")
+            description: I18n.tr("200 Hz")
+            path: "audio.fx.micLow"
+            from: -12
+            to: 12
+            stepSize: 0.5
+            format: v => (v > 0 ? "+" : "") + v + " dB"
+        }
+
+        SliderRow {
+            enabled: AudioFxService.mic
+            label: I18n.tr("Presence")
+            description: I18n.tr("1.2 kHz")
+            path: "audio.fx.micMid"
+            from: -12
+            to: 12
+            stepSize: 0.5
+            format: v => (v > 0 ? "+" : "") + v + " dB"
+        }
+
+        SliderRow {
+            enabled: AudioFxService.mic
+            label: I18n.tr("Clarity")
+            description: I18n.tr("4 kHz")
+            path: "audio.fx.micHigh"
+            from: -12
+            to: 12
+            stepSize: 0.5
+            format: v => (v > 0 ? "+" : "") + v + " dB"
+        }
+    }
+
+    SettingsGroup {
         title: I18n.tr("Applications")
 
         Repeater {

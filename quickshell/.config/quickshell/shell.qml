@@ -47,6 +47,9 @@ ShellRoot {
     // Instant replay buffer, started after login by ReplayService
     property bool _replay: ReplayService.active
 
+    // Keeps the output/microphone filter chain applied across restarts
+    property bool _audioFx: AudioFxService.eq
+
     // USB storage watcher, also used by the Maintenance page
     property int _usbStorage: UsbStorageService.count
 
