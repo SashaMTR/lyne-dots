@@ -71,7 +71,7 @@ terminal() {
 apps_dir() {
     local dir="$BATS_TEST_TMPDIR/share/applications"
     mkdir -p "$dir"
-    printf '%s\n' '[Desktop Entry]' 'Name=Neovim' 'Name[pt_BR]=Neovim BR' 'Icon=nvim' 'Exec=nvim %F' 'Terminal=true' \
+    printf '%s\n' '[Desktop Entry]' 'Name=Neovim' 'Name[fr_FR]=Neovim FR' 'Icon=nvim' 'Exec=nvim %F' 'Terminal=true' \
         'MimeType=text/plain;' '[Desktop Action new]' 'Name=New file' 'Icon=other' >"$dir/nvim.desktop"
     printf '%s\n' '[Desktop Entry]' 'Name=kitty' 'Icon=kitty' 'Exec=kitty' >"$dir/kitty.desktop"
     printf '%s\n' '[Desktop Entry]' 'Name=Dolphin' 'Icon=system-file-manager' 'Exec=dolphin %u' >"$dir/org.kde.dolphin.desktop"

@@ -12,7 +12,7 @@
 //                                            arguments, files up to date,
 //                                            placeholders, complete languages
 //        node tools/i18n.js add <code> <name> start a language (pt_PT
-//                                            "Português (Portugal)")
+//                                            "Français (France)")
 //        node tools/i18n.js stats            translated share per language
 //        node tools/i18n.js lint [--list]    UI strings outside I18n (none
 //                                            may be left: the tests fail);
@@ -32,7 +32,7 @@ const SHELL = process.env.LYNE_I18N_SHELL || path.join(REPO, "quickshell/.config
 
 // Languages that must be fully translated (the tests fail otherwise);
 // others may be partial (English shows for the rest)
-const COMPLETE = ["pt_BR"];
+const COMPLETE = ["fr"];
 
 // The I18n helpers the shell uses (plural rules, placeholders)
 function loadLib(shell) {
@@ -453,7 +453,7 @@ function checkLanguage(code, data, found, lib) {
     const forms = lib.pluralForms(code);
     const complete = COMPLETE.includes(code);
     if (typeof data._meta?.name !== "string" || data._meta.name === "" || data._meta.name === code)
-        problems.push(`${code}: _meta.name must be the language's own name ("Português (Brasil)")`);
+        problems.push(`${code}: _meta.name must be the language's own name ("Français")`);
     const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
     const one = (label, entry, value) => {
         // Missing (an outdated file) reads as untranslated
@@ -659,7 +659,7 @@ function main(argv) {
     case "add": {
         const [code, name] = rest;
         if (!/^[a-z]{2,3}(_[A-Z]{2})?$/.test(code ?? "") || !name) {
-            console.error('usage: node tools/i18n.js add <code like pt_BR> "<its own name>"');
+            console.error('usage: node tools/i18n.js add <code like fr> "<its own name>"');
             return 2;
         }
         const file = path.join(i18nDir(SHELL), code + ".json");

@@ -8,7 +8,7 @@ one JSON file here:
 ```
 i18n/
 ├── languages.json     the list Settings shows (generated: don't edit)
-└── pt_BR.json         one file per language
+└── fr.json         one file per language
 ```
 
 The language is picked in Settings › Profile & Region › Language (or on the
@@ -21,7 +21,7 @@ You need `node` (the tools are plain Node.js, no packages).
 
 ```sh
 cd ~/.lyne-dots
-node tools/i18n.js add de "Deutsch"   # code like de or pt_BR, and its own name
+node tools/i18n.js add de "Deutsch"   # code like de or fr, and its own name
 ```
 
 That creates `i18n/de.json` with every string and an empty translation:
@@ -59,7 +59,7 @@ The shell reloads the file when it changes, so edits show up live.
   (`"%2 de %1"`). `check` fails when one is missing or extra.
 - **Plurals**: a value that is a list (`"%n update": ["…", "…"]`) has one
   form per plural category of your language, `%n` being the count. English
-  and Portuguese have two (1, the rest); Russian, Polish and Czech three;
+  and French have two (1, the rest); Russian, Polish and Czech three;
   Japanese, Korean and Chinese one. The rules live in `services/i18n.js`
   (`PLURALS`): add your language there if it isn't listed.
 - **Contexts** (`_context`) hold the same English word with another
@@ -94,7 +94,7 @@ label: I18n.noop("Theme")    // kept as data, shown later with I18n.translate(la
   source): `I18n.tr("a" + b)` or `I18n.tr(variable)` fail `check`.
 - Whole sentences, not pieces: a key starting or ending with a space fails.
 - After adding or changing strings: `node tools/i18n.js extract`, then
-  translate the new `""` in `pt_BR.json` (the tests want pt_BR complete).
+  translate the new `""` in `fr.json` (the tests want fr complete).
 - Text that isn't for people (ids, commands, file contents, brand names)
   gets `// i18n-ignore` on its line; `node tools/i18n.js lint --list` shows
   any UI string left outside `I18n`, and the tests fail on it.

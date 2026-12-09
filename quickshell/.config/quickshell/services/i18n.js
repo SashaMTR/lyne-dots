@@ -59,7 +59,7 @@ function slavic(n) {
     return 2;
 }
 
-// "pt_BR.UTF-8", "pt-BR", "pt_BR@euro" -> "pt_BR"; "" for C/POSIX
+// "fr_FR.UTF-8", "fr-FR", "fr_FR@euro" -> "fr_FR"; "" for C/POSIX
 function normalize(code) {
     const c = String(code ?? "").split(/[.@]/)[0].replace("-", "_");
     if (c === "" || c === "C" || c === "POSIX")
@@ -68,7 +68,7 @@ function normalize(code) {
     return parts.length > 1 ? parts[0].toLowerCase() + "_" + parts[1].toUpperCase() : parts[0].toLowerCase();
 }
 
-// "pt_BR" -> "pt"
+// "fr_FR" -> "fr"
 function languageOf(code) {
     return normalize(code).split("_")[0];
 }
@@ -87,7 +87,7 @@ function pluralIndex(code, n) {
 
 // The language to show among `available` (codes, "en" included) for the
 // wanted ones in order (a setting, or LANGUAGE/LC_ALL/LC_MESSAGES/LANG;
-// LANGUAGE may be a "pt_BR:pt:en" list): the exact code first, then the
+// LANGUAGE may be a "fr_FR:fr:en" list): the exact code first, then the
 // same language in another region, English when nothing matches
 function resolve(wanted, available) {
     const list = [].concat(wanted).reduce((all, w) => all.concat(String(w ?? "").split(":")), []).map(normalize).filter(w => w !== "");

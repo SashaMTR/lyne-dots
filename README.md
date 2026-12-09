@@ -37,7 +37,7 @@ curl -fsSL https://caioax.github.io/lyne-dots/install | bash
 <td width="33%" valign="top">
 
 **A Settings app for everything**<br>
-30 pages: appearance, bar, launcher, dashboard, lock screen, monitors, GPUs, workspaces, keybinds, autostart. Searchable, applied live, in English or Português (Brasil). No config files to edit.
+30 pages: appearance, bar, launcher, dashboard, lock screen, monitors, GPUs, workspaces, keybinds, autostart. Searchable, applied live, in English or French. No config files to edit.
 
 </td>
 <td width="33%" valign="top">
@@ -378,7 +378,7 @@ Each top-level folder is a [GNU Stow](https://www.gnu.org/software/stow/) packag
 <summary><b>Customization</b></summary>
 
 - **Settings first.** Almost everything is in Settings (<kbd>Super</kbd> + <kbd>I</kbd>). Its values live in `~/.config/quickshell/state.json`; `lyne state` opens it.
-- **Language**: English or Português (Brasil), in Settings › Profile & Region (Automatic follows your system). Dates and numbers follow it.
+- **Language**: English or French, in Settings › Profile & Region (Automatic follows your system). Dates and numbers follow it.
 - **Machine-specific Hyprland files** live in `~/.config/hypr/local/` (not tracked). Settings writes `settings.lua`, `monitors.lua` and `gpus.lua` there; any other `.lua` file you add is loaded too.
 - **Themes** are JSON files in `~/.local/themes/`. Create one in Settings › Theme › New theme, or copy a file from `.data/themes/`.
 - **Wallpapers** live in `~/.local/wallpapers/`, with each theme's in `themes/<theme>/`. `.data/wallpapers/generator/generate.py --theme-file <json>` renders the contour wallpaper for any palette. Character outlines for the reveal are prepared once per wallpaper and cached; `quickshell/.config/quickshell/scripts/wallfx instalar` sets up the cut-out (~1 GB, via uv), and the picker warms it in the background. Without it, every wallpaper uses pixel colonies. Stage reuses that cut-out, fills the hole once and is enabled in Settings › Wallpaper › Stage.
@@ -388,7 +388,7 @@ Each top-level folder is a [GNU Stow](https://www.gnu.org/software/stow/) packag
 <details>
 <summary><b>Languages and translations</b></summary>
 
-The shell speaks English and Português (Brasil). Every string goes through an `I18n` singleton with one JSON file per language in `quickshell/.config/quickshell/i18n/`, so a new language needs no code:
+The shell speaks English and French. Every string goes through an `I18n` singleton with one JSON file per language in `quickshell/.config/quickshell/i18n/`, so a new language needs no code:
 
 ```sh
 node tools/i18n.js add de "Deutsch"   # creates i18n/de.json, every value empty

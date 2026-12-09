@@ -32,7 +32,7 @@ theme() {
         esac
     done
     mkdir -p "$dir"
-    [[ -n "$name" ]] && printf '[Icon Theme]\nName=%s\nName[pt_BR]=Outro\nComment=x\n' "$name" >"$dir/index.theme"
+    [[ -n "$name" ]] && printf '[Icon Theme]\nName=%s\nName[fr_FR]=Autre\nComment=x\n' "$name" >"$dir/index.theme"
     if [[ $cursors == 1 ]]; then
         mkdir -p "$dir/cursors"
         printf 'xcur' >"$dir/cursors/$file"

@@ -1,7 +1,7 @@
 // The shell's translations: services/i18n.js (plural rules, language
 // resolution, formatting, pseudo-language), tools/i18n.js (extractor,
 // checks, bare-string lint) on small throwaway shells, and the real files:
-// complete pt_BR, nothing extra, placeholders matching, literal arguments,
+// complete fr, nothing extra, placeholders matching, literal arguments,
 // no UI strings outside I18n
 
 const test = require("node:test");
@@ -37,30 +37,30 @@ function fakeShell(t, files) {
 }
 
 test("locale codes normalize from LANG forms", () => {
-    assert.equal(lib.normalize("pt_BR.UTF-8"), "pt_BR");
-    assert.equal(lib.normalize("pt-br"), "pt_BR");
+    assert.equal(lib.normalize("fr_FR.UTF-8"), "fr_FR");
+    assert.equal(lib.normalize("fr-fr"), "fr_FR");
     assert.equal(lib.normalize("de_DE@euro"), "de_DE");
     assert.equal(lib.normalize("C"), "");
     assert.equal(lib.normalize("POSIX"), "");
     assert.equal(lib.normalize(undefined), "");
-    assert.equal(lib.languageOf("pt_BR"), "pt");
+    assert.equal(lib.languageOf("fr_FR"), "fr");
 });
 
 test("resolve: exact code, then the same language, then English", () => {
-    const available = ["en", "pt_BR"];
-    assert.equal(lib.resolve("pt_BR.UTF-8", available), "pt_BR");
-    assert.equal(lib.resolve("pt_PT.UTF-8", available), "pt_BR");
+    const available = ["en", "fr_FR"];
+    assert.equal(lib.resolve("fr_FR.UTF-8", available), "fr_FR");
+    assert.equal(lib.resolve("fr_CA.UTF-8", available), "fr_FR");
     assert.equal(lib.resolve("de_DE.UTF-8", available), "en");
     assert.equal(lib.resolve("C", available), "en");
     // LANGUAGE, LC_ALL, LC_MESSAGES, LANG in order; LANGUAGE as a list
-    assert.equal(lib.resolve(["", "", "", "pt_BR.UTF-8"], available), "pt_BR");
-    assert.equal(lib.resolve(["de:pt_BR:en", "", "", "en_US.UTF-8"], available), "pt_BR");
-    assert.equal(lib.resolve(["en_US", "", "", "pt_BR.UTF-8"], available), "en");
+    assert.equal(lib.resolve(["", "", "", "fr_FR.UTF-8"], available), "fr_FR");
+    assert.equal(lib.resolve(["de:fr_FR:en", "", "", "en_US.UTF-8"], available), "fr_FR");
+    assert.equal(lib.resolve(["en_US", "", "", "fr_FR.UTF-8"], available), "en");
 });
 
-test("plural rules: English and Portuguese 1 only (0 is plural), Russian three forms", () => {
+test("plural rules: English, French (0 and 1 singular), Russian three forms", () => {
     assert.deepEqual([0, 1, 2, 5].map(n => lib.pluralIndex("en", n)), [1, 0, 1, 1]);
-    assert.deepEqual([0, 1, 2, 5].map(n => lib.pluralIndex("pt_BR", n)), [1, 0, 1, 1]);
+    assert.deepEqual([0, 1, 2, 5].map(n => lib.pluralIndex("fr_FR", n)), [0, 0, 1, 1]);
     assert.deepEqual([1, 2, 5, 11, 21, 22, 25].map(n => lib.pluralIndex("ru", n)), [0, 1, 2, 2, 0, 1, 2]);
     assert.equal(lib.pluralForms("ja"), 1);
     assert.equal(lib.pluralIndex("ja", 7), 0);
@@ -79,9 +79,9 @@ test("format fills %1..%9 and leaves the rest", () => {
 
 test("lookup: untranslated is null, contexts apart", () => {
     const strings = {
-        Lock: "Bloquear",
+        Lock: "Verrouiller",
         Empty: "",
-        "%n file": ["%n arquivo", "%n arquivos"],
+        "%n file": ["%n fichier", "%n fichiers"],
         Blank: ["", ""],
         _context: {
             "keyboard key": {
@@ -89,13 +89,13 @@ test("lookup: untranslated is null, contexts apart", () => {
             }
         }
     };
-    assert.equal(lib.lookup(strings, "Lock", ""), "Bloquear");
+    assert.equal(lib.lookup(strings, "Lock", ""), "Verrouiller");
     assert.equal(lib.lookup(strings, "Lock", "keyboard key"), "Lock");
     assert.equal(lib.lookup(strings, "Empty", ""), null);
     assert.equal(lib.lookup(strings, "Missing", ""), null);
     assert.equal(lib.lookup(strings, "Missing", "nowhere"), null);
     assert.equal(lib.lookup(strings, "Blank", ""), null);
-    assert.deepEqual(lib.lookup(strings, "%n file", ""), ["%n arquivo", "%n arquivos"]);
+    assert.deepEqual(lib.lookup(strings, "%n file", ""), ["%n fichier", "%n fichiers"]);
 });
 
 test("pseudo-language: accented, ~40% longer, placeholders and tags kept", () => {
@@ -204,33 +204,33 @@ test("check: complete language, placeholders, plural forms, files up to date", t
     const qml = "text: I18n.tr(\"Open %1\", a)\ntext: I18n.trn(\"%n update\", \"%n updates\", n)\ntext: I18n.trc(\"menu\", \"Lock\")";
     const good = {
         _meta: {
-            name: "Português (Brasil)"
+            name: "Français"
         },
-        "Open %1": "Abrir %1",
-        "%n update": ["%n atualização", "%n atualizações"],
+        "Open %1": "Ouvrir %1",
+        "%n update": ["%n mise à jour", "%n mises à jour"],
         _context: {
             menu: {
-                Lock: "Bloquear"
+                Lock: "Verrouiller"
             }
         }
     };
     const index = [{
-        code: "pt_BR",
-        name: "Português (Brasil)",
+        code: "fr",
+        name: "Français",
         translated: 100
     }];
     const ok = fakeShell(t, {
         "A.qml": qml,
-        "i18n/pt_BR.json": good,
+        "i18n/fr.json": good,
         "i18n/languages.json": index
     });
     assert.deepEqual(tool.check(ok).problems, []);
 
     const bad = fakeShell(t, {
         "A.qml": qml,
-        "i18n/pt_BR.json": Object.assign({}, good, {
-            "Open %1": "Abrir",
-            "%n update": ["%n atualização"],
+        "i18n/fr.json": Object.assign({}, good, {
+            "Open %1": "Ouvrir",
+            "%n update": ["%n mise à jour"],
             _context: {
                 menu: {
                     Lock: ""
@@ -247,13 +247,13 @@ test("check: complete language, placeholders, plural forms, files up to date", t
     // A string gone from the code, a new one, a stale index
     const stale = fakeShell(t, {
         "A.qml": qml + "\ntext: I18n.tr(\"New\")",
-        "i18n/pt_BR.json": Object.assign({}, good, {
+        "i18n/fr.json": Object.assign({}, good, {
             Gone: "Sumiu"
         }),
         "i18n/languages.json": []
     });
     const staleProblems = tool.check(stale).problems.join("\n");
-    assert.match(staleProblems, /pt_BR\.json is out of date/);
+    assert.match(staleProblems, /fr\.json is out of date/);
     assert.match(staleProblems, /"New" isn't translated/);
     assert.match(staleProblems, /languages\.json is out of date/);
 });
@@ -268,7 +268,7 @@ test("check: pieces of sentences (a leading or trailing space) are refused", t =
     assert.match(problems, /A\.qml:2: "%n file" starts or ends with a space/);
 });
 
-test("check: other languages may be partial, pt_BR may not be missing", t => {
+test("check: other languages may be partial, fr may not be missing", t => {
     const dir = fakeShell(t, {
         "A.qml": "text: I18n.tr(\"Open\")\ntext: I18n.tr(\"Close\")",
         "i18n/de.json": {
@@ -284,7 +284,7 @@ test("check: other languages may be partial, pt_BR may not be missing", t => {
             translated: 50
         }]
     });
-    assert.deepEqual(tool.check(dir).problems, ["pt_BR.json is missing"]);
+    assert.deepEqual(tool.check(dir).problems, ["fr.json is missing"]);
     assert.deepEqual(tool.stats(dir).map(s => [s.code, s.done, s.total]), [["de", 1, 2]]);
 });
 
@@ -312,7 +312,7 @@ test("bare strings: UI properties with prose outside I18n, per file", t => {
     assert.deepEqual(lines.map(l => l.split(": ")[0]), ["A.qml:2", "A.qml:6", "A.qml:10"]);
 });
 
-test("the shell's translations pass the check (pt_BR complete, nothing extra, placeholders, literal arguments)", () => {
+test("the shell's translations pass the check (fr complete, nothing extra, placeholders, literal arguments)", () => {
     const {
         problems
     } = tool.check(SHELL);

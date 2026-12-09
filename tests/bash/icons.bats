@@ -37,7 +37,7 @@ icons() {
     {
         echo "[Icon Theme]"
         [[ -n "$name" ]] && echo "Name=$name"
-        echo "Name[pt_BR]=Outro"
+        echo "Name[fr_FR]=Autre"
         echo "Inherits=hicolor"
         [[ -n "$dirs" ]] && echo "Directories=$dirs"
         [[ $hidden == 1 ]] && echo "Hidden=true"

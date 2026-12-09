@@ -48,7 +48,7 @@ Singleton {
     readonly property var _index: _parse(indexFile.text(), "languages.json") ?? []
     readonly property var codes: languages.map(l => l.code)
 
-    // The language the shell shows: "en", "pt_BR"...
+    // The language the shell shows: "en", "fr"...
     readonly property string language: {
         if (pseudo)
             return "en";
