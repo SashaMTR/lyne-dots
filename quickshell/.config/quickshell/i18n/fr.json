@@ -2313,7 +2313,6 @@
     "Game mode": "Mode de jeu",
     "Performance · DND": "Rendement · MDN",
     "Moving": "Déménagement",
-    "Closed": "Fermé",
     "Game bar": "Barre de jeu",
     "Recording could not start": "L'enregistrement n'a pas pu démarrer",
     "Recording failed": "L'enregistrement a échoué",
@@ -2641,7 +2640,8 @@
             "now": "maintenant"
         },
         "state": {
-            "Open": "Ouvert"
+            "Open": "Ouverte",
+            "Closed": "Fermée"
         }
     }
 }
